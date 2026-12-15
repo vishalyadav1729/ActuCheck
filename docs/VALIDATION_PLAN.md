@@ -1,6 +1,6 @@
 # Validation plan
 
-The project brief confirms independent expected results, golden and deliberately corrupted data, unit and integration tests, SQL or Excel verification, boundary and regression tests, error-detection metrics, reproducibility and productivity measurement. Property-based and mutation testing are conditional. The procedures and release gates below are **proposed** until approved.
+The project brief confirms independent expected results, golden and deliberately corrupted data, unit and integration tests, SQL or Excel verification, boundary and regression tests, error-detection metrics, reproducibility and productivity measurement. The Phase 0 review requires mutation testing for selected critical logic and property-based testing where justified. The methods and numerical release targets below are **proposed** until approved.
 
 ## Data validation and software verification
 
@@ -11,15 +11,23 @@ The project brief confirms independent expected results, golden and deliberately
 
 A submitted workbook can fail validation while the software behaves correctly. A matching control can coexist with row errors or offsetting discrepancies. Verify record-level outcomes, inclusion decisions and financial totals.
 
+## Evaluation datasets
+
+| Dataset | Use and custody |
+| --- | --- |
+| Development | Synthetic cases and deliberate corruptions available during implementation, debugging and regression work. |
+| Acceptance | Independently derived synthetic cases, labels and reference results reviewed and approved by the owner. Version the inputs and approved expectations. |
+| Blind evaluation | Unseen synthetic cases and labels retained by the owner or designated reviewer outside the coding agent's accessible workspace until evaluation. Freeze the candidate version before the reviewer runs or releases the set for evaluation. Keep that result distinct from development and acceptance evidence. |
+
 ## Independent expected results
 
 1. Freeze a reviewed set of rule IDs, definitions, financial bases and tolerances before writing expected results for that version.
-2. Design small golden cases manually. Write expected source-level findings, links, eligible rows, totals and variances with a hand calculation or a reviewed, separately written Excel or SQL reference. Store the inputs, expectations and derivation together with a version and reviewer.
+2. Design small golden cases manually. Write expected source-level findings and severity, links, eligible rows, counts, totals and variances with a hand calculation or a reviewed, separately written Excel or SQL reference. Store the inputs, expectations and derivation together with a version and reviewer.
 3. Use independently prepared controls as a fixture input. Calculate expected application totals separately from the application and include cases where the authoritative control intentionally differs. In the reference calculation, start from the raw fixture or an independently prepared transcription. Rebuild the eligible population and join independently of ActuCheck's cleaned exports or helpers.
 4. For SQL, store money as integer minor units and compare with exact arithmetic. For Excel, use integer minor units within a verified exact range for the reference workbook. Check key cardinality, metric basis, scope and missing values before aggregating.
-5. Have the owner or designated reviewer check the derivation before treating results as golden. Changes to expectations require a documented rule change or a correction supported by independent evidence. Retain earlier versions to make changes traceable.
+5. Have the owner or designated reviewer check the derivation before treating results as golden. Changes to approved expectations require documented independent justification and explicit owner approval. A failing test alone gives no grounds to change an expectation. Retain earlier versions to make changes traceable.
 
-The reference results include policy earned premium, claim-level cumulative paid, case reserve, reported incurred, and the difference from each independent control. Include eligible record counts and review expected totals both by metric and by underlying record.
+The reference results include policy earned premium, claim-level cumulative paid, case reserve, reported incurred, and the difference from each independent control. Include independent policy-term and claim counts and expected identifier sets for suitable acceptance cases. Derive identifiers from the reference population and compare expected and observed sets for missing or unexpected records. Review expected values both by metric and by underlying record.
 
 ## Test design
 
@@ -32,25 +40,49 @@ The reference results include policy earned premium, claim-level cumulative paid
 | Failures and integrity | Exercise unreadable or incomplete files, repeated headers, ambiguous mappings, missing or repeated controls, mismatched financial bases, unusable claim links, stale approvals and interrupted output. Verify unchanged input hashes, accurate failure status, and source lineage. |
 | Regressions | Keep a minimal independent fixture for each confirmed defect. Run the checks through the same entry point and observed output that previously failed. |
 | Property-based, if justified | Consider Hypothesis for row-order independence of financial results and normalized findings, exactly-one coverage boundary behavior, conservation of signed sums over partitions, and stable canonical mapping when normalization is reapplied. Preserve the seed or minimal reproduction when a property fails. |
-| Mutation, optional | Once the suite is stable, check whether deliberate rule changes such as flipping a coverage boundary or dropping a sign are detected. Review surviving mutations against the approved behavior. |
+| Mutation, mandatory for selected critical logic | Agree the critical set before evaluation. Include changes such as flipping a coverage boundary, reversing a financial sign, omitting the reserve from incurred, or accepting a match with an unresolved duplicate or missing record. Run against a passing baseline and require a behavior-check failure for each selected mutation. Record surviving mutations and the missing coverage. |
 
-Include cases with offsetting errors that leave the grand total unchanged, a valid signed adjustment, a report date after valuation, a duplicated control key and a missing historical policy term. Verify that a partial subtotal can never be recorded as a match. Include a correction that changes metric eligibility and verify the rerun and approval evidence.
+Include cases with offsetting errors that leave the grand total unchanged, a valid signed adjustment, a report date after valuation, a duplicated control key and a missing historical policy term. Verify that incomplete populations prevent a match. Include a missing record replaced by an unexpected record with the same amount so aggregate counts and money agree, and verify that independent expected identifiers expose the substitution. Include a correction that changes metric eligibility and verify the rerun and approval evidence. Exercise attempted imputation, invented identifiers, unresolved duplicate removal and adjustments to force reconciliation.
 
 ## Precision, recall and error analysis
 
 - Label the evaluation cases before execution at the finding level. Match on rule ID and stable fixture record IDs, or on rule ID and the affected key set for group findings. Use fixture workbook roles and row IDs to keep label matching stable when a file hash changes. Include expected outcomes for legitimate business reviews.
-- A true positive is a matching labeled finding, a false positive is an unexpected finding, and a false negative is a missing expected finding. Count repeated emissions for the same label once as a detection and report emission duplicates as a reporting defect. Report erroneous blocking of a valid or review-only row as a severity error and review its financial impact.
-- Report precision as `TP / (TP + FP)` and recall as `TP / (TP + FN)`. Show counts, denominators and results by rule and overall, and mark a metric undefined when its denominator is zero. Review false positives and false negatives individually for causes, business impact and corrective action.
-- Keep a labeled evaluation set apart from cases used to revise rules. Publish case composition and limits of the synthetic evidence. Proposed release gate calls for exact expected financial totals and statuses on golden cases, all labeled blocking findings in the acceptance suite to be detected, and no false blocking of valid boundary or signed-adjustment cases. Approve broader precision and recall targets after reviewing the baseline and the number of labeled cases.
+- A true positive is a matching labeled finding, a false positive is an unexpected finding, and a false negative is a missing expected finding. Count repeated emissions for the same label once as a detection and report emission duplicates as a reporting defect. Compare severity independently for matched findings and report both over-classification and under-classification. Flag erroneous blocking of valid or review-only records, missed critical blocks and their financial impacts.
+- Report precision as `TP / (TP + FP)` and recall as `TP / (TP + FN)`. Show counts, denominators and results by rule and overall using pooled finding counts. Mark a metric undefined when its denominator is zero. Review false positives and false negatives individually for causes, business impact and corrective action.
+- Publish the evaluation set's size and rule mix, along with false positives, false negatives and severity errors. Review their practical impact and report the blind evaluation separately.
+
+## Proposed acceptance targets
+
+| Measure | Target |
+| --- | --- |
+| Golden financial results | Exact results on every golden acceptance case, with expected reconciliation status. |
+| Critical blocking findings | Detect every known critical blocking error in the acceptance suite at the required severity. |
+| Automatic financial corrections | Zero incorrect automatic financial corrections in the acceptance suite. |
+| Valid records | Zero false blocks on known valid boundary and adjustment cases. |
+| Critical mutations | Detect every selected critical software mutation. |
+| Input integrity | Original input files remain byte-for-byte unchanged. |
+| Reproducibility | Identical normalized deterministic results with identical inputs, approvals, configuration and software versions. |
+| Detection accuracy | Initial overall precision and recall each at least 95%, subject to owner review of sample size and rule composition. Report per-rule results as well. |
+
+These targets apply to the evaluated datasets, including their declared scope, cases and rule mix. Limit correctness claims to that evidence.
 
 ## Reproducibility and productivity
 
 - Rerun the same inputs, configuration, approvals and software version in a clean output folder. Compare normalized findings, eligible rows, amounts, statuses and audit content. Exclude the execution-specific IDs, timestamps and paths listed in the specification. Capture input and approval hashes, Python and dependency versions, commands and reference versions.
-- Compare a documented manual Excel or SQL workflow with ActuCheck on matched task sets. Include source preparation, validation, reconciliation, reviewer time, exception disposition, reruns, and final report completion. Record setup and development effort separately from per-run effort.
-- Alternate the order or use comparable cases to reduce the learning effect. Report case sizes, error mix, participants, trial count, hands-on minutes and elapsed time. Show accuracy and review burden alongside time saved. Use `(manual time - assisted time) / manual time` when the manual time is greater than zero.
+Compare three workflows on matched task sets and against the same approved independent expectations.
+
+| Workflow | Procedure |
+| --- | --- |
+| A. Manual Excel | Validate and reconcile using Excel and document each disposition and report. |
+| B. Deterministic ActuCheck | Run with AI features disabled and use the standard mapping, validation, reconciliation and reporting workflow. |
+| C. AI-assisted ActuCheck | Run the same deterministic engine with approved AI mapping suggestions and human-reviewed explanations and audit summaries. |
+
+- Measure elapsed time, hands-on time, review effort, detection accuracy, incorrect corrections and unresolved discrepancies for each workflow. Include source preparation, exception disposition, reruns and report completion. Record initial development, setup and configuration separately from recurring processing.
+- Alternate the order or use comparable cases to reduce the learning effect. Report case sizes, error mix, participants, trial count, hands-on minutes and elapsed time. Show accuracy and review burden alongside time saved. Report B versus A and C versus B as well as C versus A. Compute relative savings as `(baseline time - comparison time) / baseline time` when the baseline is positive.
 - Count a run as time-saving only when the same approved accuracy criteria are met. Treat a small trial as a portfolio demonstration and state its sample limits.
-- When evaluating AI-generated code, log which change was assisted, the accepted rule or task, review and rework time, independent tests run, and any defects found before and after review. Apply the same verification gates to AI-assisted changes. Later AI mapping or narration features require their own reviewed examples, approval evidence and checks against deterministic outputs.
+- Measure AI mapping correctness against independent expected mappings on unfamiliar schemas, including appropriate ambiguity flags and unmapped fields. Measure how often explanations and audit summaries faithfully report facts, figures, statuses and limitations against independent expectations and deterministic evidence. Record human approvals, overrides, incorrect accepted or rejected suggestions and factual errors.
+- For AI-assisted development, log the activity, accepted rule or task, independent tests, defects found before and after review, and review and rework time. Apply the same verification gates to AI-assisted changes.
 
 ## Release evidence
 
-The release record includes versions, commands, reference calculations, golden and corruption results, independent financial comparisons, reproducibility checks, detection metrics, benchmark results and documented open issues. The owner reviews unresolved financial discrepancies, false negatives and approval decisions before accepting the release.
+The release record includes versions, commands, reference calculations, golden and corruption results, independent financial and population comparisons, reproducibility checks, acceptance and blind evaluation results, mutation results, per-rule detection metrics, AI output evaluation, benchmark results and documented open issues. Present the software verification evidence in `Validation_Report.html` and retain machine-readable evidence where useful. The owner reviews unresolved financial discrepancies, false negatives and approval decisions before accepting the release.

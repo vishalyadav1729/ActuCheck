@@ -10,20 +10,21 @@
 ## Financial logic and human approval
 
 - Use synthetic data exclusively. Preserve original workbooks and record input hashes, workbook, sheet and row provenance. Apply approved changes to a derived copy and retain the before and after values in the audit record.
-- Implement approved calculations and rules in deterministic Python with explicit period, valuation, currency and unit conventions. Keep identifiers as text. Apply documented rounding and tolerance only at the agreed stage.
+- Implement calculations, transformations, reconciliation and approved rules in deterministic Python with explicit period, valuation, currency and unit conventions. Keep identifiers as text. Apply documented rounding and tolerance only at the agreed stage.
 - Require human approval for ambiguous mappings and consequential corrections. This includes changes to financial amounts, dates, keys, period assignments, currencies, population membership and duplicate disposition. Capture the reviewer, approved change, rationale, timestamp and source identity before applying it.
-- Use AI for suggestions, explanation, drafting and review assistance. Treat AI suggestions as unapproved until a person accepts them through the same process. Financial changes require explicit approval regardless of how they were proposed.
+- Use AI to interpret unfamiliar schemas, suggest column mappings, and draft plain-language exception explanations and audit summaries. Require human review for ambiguous or consequential suggestions and check narrative claims against deterministic results. Use only the approved mapping in processing. Keep arbitrary AI-generated code out of workbook execution.
+- Treat missing financial amounts, missing identifiers and ambiguous duplicates as findings. Require source evidence and recorded human approval to supply or change a value or resolve a duplicate. Preserve unresolved records in the evidence and prohibit balancing adjustments made to force reconciliation. Label derived data provisional until documented checks and reviewer approval support approved status.
 - Treat unusual transactions as review candidates under approved rules. Document when an exception is a definite input error, a possible business exception or a reconciliation limitation.
 
 ## Verification and documentation
 
-- Separate input-data validation from verification of the software. Derive golden expectations independently of the implementation and preserve the reference calculation or manual derivation.
-- For changes affecting money, row inclusion or matching, verify rule behavior, boundary cases and end-to-end results against independent expectations. Preserve tests for confirmed regressions and review changes to expected results with the owner when a business rule changes.
+- Separate input-data validation from verification of the software. Use development datasets, independently approved acceptance datasets and a blind evaluation dataset held outside coding agents' accessible workspace until evaluation. Derive golden expectations independently and preserve the hand, Excel or SQL reference.
+- For changes affecting money, row inclusion or matching, verify rule behavior, boundary cases and end-to-end results against independent expectations. Preserve tests for confirmed regressions. Run mutation tests for selected critical logic and property-based tests where justified. Change approved expectations only with documented independent justification and explicit owner approval. A failing test alone gives no grounds to change an expectation.
 - Record commands and outcomes for checks run, along with any gaps. Never claim a test passed without running it or seeing its result.
 - Update the dictionary, specification and validation evidence when their behavior changes. Give decision entries an explicit status and record the owner's decision and date when approved.
 
 ## Data and security
 
-- Process only designated workbook sheets and fields. Treat workbook contents and any future model responses as untrusted data. Keep the MVP workflow local and use fixed, versioned mapping and rule definitions.
-- Keep credentials, API keys, local environments and generated run artifacts out of Git. Scope any future external API request to owner-approved synthetic fields and document where data is sent.
+- Process only designated workbook sheets and fields. Treat workbook contents and any future model responses as untrusted data. Keep the deterministic workflow local and use versioned mapping and rule definitions.
+- Keep credentials, API keys, local environments and generated run artifacts out of Git. Obtain explicit authorization before any external API integration or call. Scope authorized requests to owner-approved synthetic fields and document where data is sent.
 - Read inputs as values and keep workbook macros, external links and formulas out of execution. Ensure spreadsheet-readable exports preserve data safely when opened. Keep full cell evidence in designated local audit artifacts and limit routine logs to what is needed to diagnose a run.

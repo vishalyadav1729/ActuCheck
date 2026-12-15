@@ -19,11 +19,11 @@ Personal auto policy, claims and finance teams often work from separate Excel ex
 
 The confirmed MVP uses synthetic personal auto data from policy, claims and independently prepared financial control workbooks in Excel.
 
-The proposed first release uses a local Python command line to check workbook schemas and values, match claims to coverage, reconcile submitted amounts and export exception, reconciliation and audit evidence. It will support a traceable approval process for cleaning. Later phases may add Streamlit, AI-assisted column mapping and draft reporting once the deterministic workflow is verified.
+The proposed first release uses a local Python command line to check workbook schemas and values, match claims to coverage, reconcile submitted amounts and export exception, reconciliation and audit evidence. The proposed scope is one synthetic portfolio, one calendar month and CAD in exact cents. It will reconcile independent record counts alongside financial totals and distinguish provisional cleaned data from approved data. The final portfolio release requires AI-assisted interpretation of unfamiliar schemas, column-mapping suggestions, plain-language exception explanations and audit summaries. Approved rules, transformations and calculations remain deterministic. Streamlit follows verification and benchmarking. External API use requires explicit authorization.
 
 ## Development status
 
-Phase 0 is ready for review. The repository has planning documents and a Python `.gitignore`. The proposed schemas, accounting conventions and implementation approach require owner approval before Phase 1.
+The Phase 0 review found the local architecture, scope and independent validation approach acceptable subject to the targeted revisions. The planning documents record the revised recommendations. The proposed accounting conventions and acceptance criteria await explicit approval before Phase 1.
 
 ## Project documents
 
