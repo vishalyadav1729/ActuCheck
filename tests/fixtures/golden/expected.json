@@ -1,0 +1,36 @@
+{
+  "reference_id": "DEMO_AUTO-2025-01-v1",
+  "portfolio": "DEMO_AUTO",
+  "period_start": "2025-01-01",
+  "period_end": "2025-02-01",
+  "valuation_date": "2025-01-31",
+  "currency": "CAD",
+  "tolerance_cents": 0,
+  "financial_controls_cents": {
+    "earned_premium": 45000,
+    "paid_loss_to_date": 55000,
+    "case_reserve": 30000,
+    "reported_incurred_loss": 85000
+  },
+  "count_controls": {
+    "policy_term_count": 5,
+    "claim_count": 4
+  },
+  "diagnostics": {
+    "distinct_policy_count": 4,
+    "earned_exposure_vehicle_years": "0.249999"
+  },
+  "policy_term_keys": [
+    ["P001", "T01"],
+    ["P001", "T02"],
+    ["P002", "T01"],
+    ["P003", "T01"],
+    ["P004", "T01"]
+  ],
+  "claim_links": {
+    "C001": ["P001", "T01"],
+    "C002": ["P001", "T02"],
+    "C003": ["P002", "T01"],
+    "C004": ["P004", "T01"]
+  }
+}

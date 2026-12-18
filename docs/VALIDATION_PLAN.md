@@ -1,6 +1,6 @@
 # Validation plan
 
-The project brief confirms independent expected results, golden and deliberately corrupted data, unit and integration tests, SQL or Excel verification, boundary and regression tests, error-detection metrics, reproducibility and productivity measurement. The Phase 0 review requires mutation testing for selected critical logic and property-based testing where justified. The methods and numerical release targets below are **proposed** until approved.
+The project brief confirms independent expected results, golden and deliberately corrupted data, unit and integration tests, SQL or Excel verification, boundary and regression tests, error-detection metrics, reproducibility and productivity measurement. The owner approved mutation testing for selected critical logic and the initial detection targets on 2026-12-17. Use property-based testing where justified. Case composition and the specific critical mutations remain for later review.
 
 ## Data validation and software verification
 
@@ -17,7 +17,7 @@ A submitted workbook can fail validation while the software behaves correctly. A
 | --- | --- |
 | Development | Synthetic cases and deliberate corruptions available during implementation, debugging and regression work. |
 | Acceptance | Independently derived synthetic cases, labels and reference results reviewed and approved by the owner. Version the inputs and approved expectations. |
-| Blind evaluation | Unseen synthetic cases and labels retained by the owner or designated reviewer outside the coding agent's accessible workspace until evaluation. Freeze the candidate version before the reviewer runs or releases the set for evaluation. Keep that result distinct from development and acceptance evidence. |
+| Blind evaluation | Unseen synthetic cases and labels retained by the owner outside the coding agent's accessible workspace until evaluation. Freeze the candidate version before the reviewer runs or releases the set for evaluation. Keep that result distinct from development and acceptance evidence. |
 
 ## Independent expected results
 
@@ -51,20 +51,24 @@ Include cases with offsetting errors that leave the grand total unchanged, a val
 - Report precision as `TP / (TP + FP)` and recall as `TP / (TP + FN)`. Show counts, denominators and results by rule and overall using pooled finding counts. Mark a metric undefined when its denominator is zero. Review false positives and false negatives individually for causes, business impact and corrective action.
 - Publish the evaluation set's size and rule mix, along with false positives, false negatives and severity errors. Review their practical impact and report the blind evaluation separately.
 
-## Proposed acceptance targets
+## Acceptance targets
 
 | Measure | Target |
 | --- | --- |
 | Golden financial results | Exact results on every golden acceptance case, with expected reconciliation status. |
-| Critical blocking findings | Detect every known critical blocking error in the acceptance suite at the required severity. |
+| Critical blocking findings | Approved. Detect every known critical blocking error in the acceptance suite at the required severity. |
 | Automatic financial corrections | Zero incorrect automatic financial corrections in the acceptance suite. |
 | Valid records | Zero false blocks on known valid boundary and adjustment cases. |
-| Critical mutations | Detect every selected critical software mutation. |
+| Critical mutations | Approved. Detect every selected critical software mutation. |
 | Input integrity | Original input files remain byte-for-byte unchanged. |
 | Reproducibility | Identical normalized deterministic results with identical inputs, approvals, configuration and software versions. |
-| Detection accuracy | Initial overall precision and recall each at least 95%, subject to owner review of sample size and rule composition. Report per-rule results as well. |
+| Detection accuracy | Approved initial target. Overall precision and recall each at least 95%. Review sample size and rule composition and report per-rule results. |
 
 These targets apply to the evaluated datasets, including their declared scope, cases and rule mix. Limit correctness claims to that evidence.
+
+### Phase 1A fixture evidence
+
+The [DEMO_AUTO reference](../tests/fixtures/golden/REFERENCE.md) records workbook provenance, independent arithmetic and the executed checks. The fixture-integrity suite verifies the examples and their literal values. Application-level validation, reconciliation, detection, mutation testing and blind evaluation have no Phase 1A result.
 
 ## Reproducibility and productivity
 

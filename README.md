@@ -19,11 +19,11 @@ Personal auto policy, claims and finance teams often work from separate Excel ex
 
 The confirmed MVP uses synthetic personal auto data from policy, claims and independently prepared financial control workbooks in Excel.
 
-The proposed first release uses a local Python command line to check workbook schemas and values, match claims to coverage, reconcile submitted amounts and export exception, reconciliation and audit evidence. The proposed scope is one synthetic portfolio, one calendar month and CAD in exact cents. It will reconcile independent record counts alongside financial totals and distinguish provisional cleaned data from approved data. The final portfolio release requires AI-assisted interpretation of unfamiliar schemas, column-mapping suggestions, plain-language exception explanations and audit summaries. Approved rules, transformations and calculations remain deterministic. Streamlit follows verification and benchmarking. External API use requires explicit authorization.
+The planned first release uses a local Python command line to check workbook schemas and values, match claims to coverage, reconcile submitted amounts and export exception, reconciliation and audit evidence. The approved scope is one synthetic portfolio, one calendar month and CAD in exact cents. It will reconcile independent record counts alongside financial totals and distinguish provisional cleaned data from approved data. The final portfolio release requires AI-assisted interpretation of unfamiliar schemas, column-mapping suggestions, plain-language exception explanations and audit summaries. Approved rules, transformations and calculations remain deterministic. Streamlit follows verification and benchmarking. External API use requires explicit authorization.
 
 ## Development status
 
-The Phase 0 review found the local architecture, scope and independent validation approach acceptable subject to the targeted revisions. The planning documents record the revised recommendations. The proposed accounting conventions and acceptance criteria await explicit approval before Phase 1.
+On 2026-12-17, the owner approved the core architecture and accounting conventions and authorized Phase 1A. The project contains [blank templates](templates), the [DEMO_AUTO golden fixtures](tests/fixtures/golden), and fixture-integrity checks. Open the [golden reference](tests/fixtures/golden/REFERENCE.md) for workbook review, regeneration and verification commands. The next implementation phase requires owner review and authorization.
 
 ## Project documents
 
@@ -31,5 +31,5 @@ The Phase 0 review found the local architecture, scope and independent validatio
 - [Data dictionary](docs/DATA_DICTIONARY.md) defines row grain, fields, keys, relationships and financial bases.
 - [Validation plan](docs/VALIDATION_PLAN.md) explains how to verify software behavior, reconciliation accuracy and productivity.
 - [Roadmap](docs/ROADMAP.md) lays out the work and acceptance criteria by phase.
-- [Decision log](docs/DECISION_LOG.md) records proposals, alternatives and the choices awaiting approval.
+- [Decision log](docs/DECISION_LOG.md) records owner approvals, proposed details and alternatives.
 - [Development instructions](AGENTS.md) govern AI-assisted changes, evidence and human approval.

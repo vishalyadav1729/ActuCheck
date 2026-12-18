@@ -4,12 +4,12 @@
 
 - Read the [specification](docs/PROJECT_SPECIFICATION.md), [data dictionary](docs/DATA_DICTIONARY.md), [validation plan](docs/VALIDATION_PLAN.md), [roadmap](docs/ROADMAP.md) and [decision log](docs/DECISION_LOG.md) before changing related behavior.
 - Treat the project brief and owner-approved decisions as authoritative. A draft, fixture, AI response or implementation detail carries no approval. If a new requirement conflicts with an approved decision, record the conflict for the owner.
-- During Phase 0, work is limited to the planning documents. Obtain the owner's explicit approval of the requirements and direction to begin Phase 1 before writing application logic, generating datasets or installing project dependencies.
+- The owner approved Phase 1A on 2026-12-17. Limit this step to the project foundation, canonical workbook templates, the specified golden fixture and fixture-integrity checks. The owner reviews the workbooks and authorizes further implementation.
 - Obtain explicit permission before committing or pushing to GitHub.
 
 ## Financial logic and human approval
 
-- Use synthetic data exclusively. Preserve original workbooks and record input hashes, workbook, sheet and row provenance. Apply approved changes to a derived copy and retain the before and after values in the audit record.
+- Use synthetic data for the core MVP, development and independent verification. A separate later demonstration may use appropriately licensed, anonymized public datasets within their supported fields. Phase 1A uses local synthetic data. Preserve original workbooks and record input hashes, workbook, sheet and row provenance. Apply approved changes to a derived copy and retain the before and after values in the audit record.
 - Implement calculations, transformations, reconciliation and approved rules in deterministic Python with explicit period, valuation, currency and unit conventions. Keep identifiers as text. Apply documented rounding and tolerance only at the agreed stage.
 - Require human approval for ambiguous mappings and consequential corrections. This includes changes to financial amounts, dates, keys, period assignments, currencies, population membership and duplicate disposition. Capture the reviewer, approved change, rationale, timestamp and source identity before applying it.
 - Use AI to interpret unfamiliar schemas, suggest column mappings, and draft plain-language exception explanations and audit summaries. Require human review for ambiguous or consequential suggestions and check narrative claims against deterministic results. Use only the approved mapping in processing. Keep arbitrary AI-generated code out of workbook execution.

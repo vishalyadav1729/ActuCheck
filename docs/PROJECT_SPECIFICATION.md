@@ -2,7 +2,7 @@
 
 ## Requirement status
 
-**Confirmed** identifies a requirement stated in the project brief or Phase 0 review. **Proposed** identifies a design or acceptance detail for explicit owner approval. The proposed accounting conventions and their alternatives are tracked in the [decision log](DECISION_LOG.md).
+**Confirmed** identifies a requirement from the brief or Phase 0 review. **Approved** identifies an explicit owner decision. **Proposed** identifies a detail for further review. The [decision log](DECISION_LOG.md) records the owner's architecture and accounting approvals of 2026-12-17.
 
 | ID | Confirmed requirement |
 | --- | --- |
@@ -11,12 +11,12 @@
 | C03 | Preserve original inputs, make cleaning traceable, and require human approval for ambiguous mappings and consequential corrections. An unusual transaction can be valid. |
 | C04 | Use deterministic Python for financial calculations, transformations, reconciliation and approved business rules. Financial changes require human approval. |
 | C05 | Keep data validation and software verification distinct. Establish expected results independently, preserve an audit trail and measure productivity alongside accuracy. |
-| C06 | This phase is planning only. The owner reviews and approves requirements before application logic is implemented. |
+| C06 | The owner authorized Phase 1A for the project foundation, workbook templates and golden fixture with integrity checks. The owner reviews these deliverables before authorizing further implementation. |
 | C07 | The final portfolio release requires AI-assisted interpretation of unfamiliar schemas with column-mapping suggestions, plus plain-language exception explanations and audit summaries. Ambiguous or consequential suggestions require human review. Arbitrary AI-generated code is prohibited in workbook processing. External API integration requires explicit authorization. |
 
-## Proposed architecture
+## Approved architecture and planned workflow
 
-Use one local Python package with a command-line entry point, a versioned schema and rules, and tests that call both package functions and the CLI. The recommended run scope is one synthetic personal auto portfolio, one calendar month and CAD.
+Use one local Python package with a command-line entry point, a versioned schema and rules, and tests that call both package functions and the CLI. Each core MVP run covers one synthetic personal auto portfolio, one calendar month and CAD with exact cents and zero reconciliation tolerance.
 
 ```text
 Excel workbooks + run settings + approved corrections
@@ -41,7 +41,7 @@ Excel workbooks + run settings + approved corrections
 | F04 | Resolve each claim to one accepted policy-term row for the run using its policy ID and loss date. Report missing, invalid or ambiguous matches. Preserve evidence for claims and candidate terms, and guard against joins that multiply financial rows. |
 | F05 | Permit safe parsing and formatting under versioned rules. Apply a consequential correction only from a human-approved record bound to the input hash, sheet, row, field and original value. Reject stale or conflicting corrections, retain original values and rerun affected checks before reconciling the derived data. Missing financial values and identifiers require source evidence. Ambiguous duplicates require a documented disposition. Prohibit imputations, invented identifiers and adjustments made solely to clear a variance. |
 | F06 | For each required metric, show the eligible computed amount, independent control amount, signed variance (computed minus control), tolerance, status, and relevant row counts and blockers. Match controls on period, CAD, valuation where applicable and basis within the declared portfolio. Compare unique in-scope policy-term and claim counts with independently supplied expected counts. For acceptance cases with independent expected identifiers, compare key sets and report missing and unexpected identifiers. Preserve control row evidence. |
-| F07 | Distinguish verified matches, variances and results that cannot be established. Under the proposed exact tolerance, a comparable zero difference matches. Known missing or unexpected records, count mismatches, unresolved duplicates or eligibility, and missing or incompatible population controls make dependent monetary results indeterminate even if a subtotal equals the control. |
+| F07 | Distinguish verified matches, variances and results that cannot be established. Under the approved zero tolerance, a comparable zero difference matches. Known missing or unexpected records, count mismatches, unresolved duplicates or eligibility, and missing or incompatible population controls make dependent monetary results indeterminate even if a subtotal equals the control. |
 | F08 | Deliver the user-facing outputs below and retain useful machine-readable CSV or JSON artifacts, including an audit manifest. Link findings, corrections and exclusions to their source. Retain evidence for blocked runs that reach intake. |
 | F09 | For unfamiliar schemas, return proposed column mappings and flag ambiguous or unmapped fields. Use the reviewed mapping in deterministic processing. Draft plain-language exception explanations and audit summaries from verified deterministic evidence. Require human review for ambiguous or consequential suggestions and review narration against that evidence. Allow AI to submit suggestions and text through defined inputs and outputs only. |
 
@@ -81,3 +81,7 @@ Deliver the outputs incrementally. Label cleaned datasets **provisional** while 
 | N07 Verification | Demonstrate the result against independently derived expected totals and exceptions. Exercise boundary cases, regressions, critical mutations and reproducibility. Report rule-level detection metrics and benchmark the manual Excel, deterministic and AI-assisted workflows against independent expectations. |
 
 Field semantics and inclusion rules are in the [data dictionary](DATA_DICTIONARY.md). Verification and release evidence are in the [validation plan](VALIDATION_PLAN.md).
+
+## Separate public-data demonstration
+
+Synthetic data is the foundation for core development and independent verification. A later, separate demonstration may use appropriately licensed, anonymized public insurance data. Candidate sources include the CASdatasets French private motor files `fremotor1prem0304a`, `fremotor1freq0304a`, and `fremotor1sev0304a`, and `freMTPL2freq` and `freMTPL2sev`. Before use, verify licensing, field definitions, granularity and accounting bases. Apply only supported rules and identify unavailable inputs and unsupported checks. Phase 1A excludes public dataset downloads, redistribution and integration.

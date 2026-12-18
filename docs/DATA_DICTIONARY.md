@@ -1,6 +1,6 @@
 # Data dictionary
 
-The three workbook roles and synthetic personal auto scope are confirmed. The workbook layouts, field names, keys and accounting conventions below are **proposed**. The owner can record approvals or changes in the [decision log](DECISION_LOG.md).
+The three workbook roles, synthetic personal auto scope and core accounting conventions are approved. Phase 1A uses the fields, row keys and measurement bases below for the canonical templates. See the [decision log](DECISION_LOG.md) for the scope of each approval and details reserved for later review.
 
 ## Common conventions
 
@@ -12,7 +12,7 @@ The three workbook roles and synthetic personal auto scope are confirmed. The wo
 
 ## Policies workbook
 
-One row per policy term in the run period, aggregated across the personal auto coverages included in the portfolio. Proposed primary key is `(policy_id, term_id, period_start, period_end)`. The term ID is unique within a policy. The extract includes terms in the declared monthly policy population, including terms with period financial activity and historical terms needed for claim linkage. Count each in-scope term once, including historical linkage-only rows with explicitly supplied zero premium and exposure. Confirm that the policy extract can provide this historical coverage.
+One row per policy term in the run period, aggregated across the personal auto coverages included in the portfolio. The canonical primary key is `(policy_id, term_id, period_start, period_end)`. The term ID is unique within a policy. The extract includes terms in the declared monthly policy population, including terms with period financial activity and historical terms needed for claim linkage. Count each in-scope term once, including historical linkage-only rows with explicitly supplied zero premium and exposure. Distinct terms of a single policy have distinct keys.
 
 | Field | Type | Required | Definition |
 | --- | --- | --- | --- |
@@ -30,7 +30,7 @@ Policy period rows may contain current-period adjustments tied to earlier terms.
 
 ## Claims workbook
 
-One row per claim at the run's closing valuation date, consolidated across included coverages, claimants and payment entries. Proposed primary key is `(claim_id, valuation_date)`, on the assumption that claim IDs are unique within the portfolio. A claim may appear again at a later valuation. Include relevant previously reported claims in the declared control population, including open, closed and reopened claims through the cutoff. Confirm the valuation inventory, cutoff and treatment of reopened claims before implementation.
+One row per claim at the run's closing valuation date, consolidated across included coverages, claimants and payment entries. The canonical primary key is `(claim_id, valuation_date)`, with claim IDs unique within the portfolio. A claim may appear again at a later valuation. Include relevant previously reported claims in the declared control population, including open, closed and reopened claims through the cutoff.
 
 | Field | Type | Required | Definition |
 | --- | --- | --- | --- |
@@ -44,19 +44,19 @@ One row per claim at the run's closing valuation date, consolidated across inclu
 | `currency` | Currency code | Yes | Currency of paid loss and reserve amounts. |
 | `paid_loss_to_date` | Money | Yes | Cumulative paid indemnity through the valuation date, gross of recoveries and including legitimate signed payment reversals under documented rules. |
 | `case_reserve` | Money | Yes | Outstanding indemnity case reserve at the valuation date on the gross-of-recoveries basis. |
-| `claim_status` | Enum | Yes | Proposed values `open`, `closed` and `reopened`, evaluated as of valuation. A closed claim with a nonzero reserve is a review finding. |
+| `claim_status` | Enum | Yes | Canonical values `open`, `closed` and `reopened`, evaluated as of valuation. A closed claim with a nonzero reserve is a review finding. |
 
 **Policy relationship.** Match the claim to the run's policy records on `policy_id` and `coverage_start <= loss_date < coverage_end`. Exactly one valid candidate is required. A loss can predate the run period and still be included in the valuation snapshot. A failed match keeps the relevant claims reconciliation indeterminate until resolved.
 
 ## Financial control totals workbook
 
-One row per required financial or count metric on its specified basis in the run scope. Proposed primary key is `(period_start, period_end, currency, metric)`. The metric determines the expected basis and valuation convention. A repeated metric with a second basis or a different valuation for the same key is an ambiguous control. The control workbook or related run metadata records its independent source reference.
+One row per required financial or count metric on its specified basis in the run scope. The canonical primary key is `(period_start, period_end, currency, metric)`. The metric determines the expected basis and valuation convention. A repeated metric with a second basis or a different valuation for the same key is an ambiguous control. The control workbook or related run metadata records its independent source reference.
 
 | Field | Type | Required | Definition |
 | --- | --- | --- | --- |
 | `period_start` | Date | Yes | Inclusive start of the control period. |
 | `period_end` | Date | Yes | Exclusive end of the control period. |
-| `currency` | Currency code | Yes | Currency of the supplied amount. |
+| `currency` | Currency code | Yes | CAD run currency, also populated on count rows as part of the control key. |
 | `metric` | Enum | Yes | One of the four financial or two population metrics below. |
 | `basis` | Enum | Yes | Expected measurement basis for the metric, as listed below. |
 | `valuation_date` | Date | Conditional | Required at period close for claims metrics and the claim count. Leave blank for earned premium and the policy-term count. |
@@ -78,11 +78,13 @@ One row per required financial or count metric on its specified basis in the run
 
 Count records with established keys and scope independently of monetary-field validity. Compare observed counts with controls and flag unresolved duplicates or uncertain scope even if the distinct counts match. Known missing or unexpected records and unresolved eligibility make affected monetary control results indeterminate. If a metric has no eligible rows, establish the applicable population and field completeness before accepting zero. For suitable synthetic acceptance cases, independently derive the expected policy-term and claim identifier sets and compare both ways for missing and unexpected keys. Matching counts and totals alone cannot detect substitutions, offsetting errors or invalid values. Earned exposure remains a separately validated and summarized quantity in vehicle-years.
 
-## Accounting decisions for owner approval
+## Canonical templates and fixture diagnostics
 
-- **Claim grain and population** ([D03](DECISION_LOG.md#d03--claim-grain-and-valuation-inventory)). Approve the claim-level snapshot and determine whether the available claim ID is unique and whether the inventory includes historic, closed and reopened claims. Confirm historical policy-term availability. Coverage, claimant and transaction detail would require a revised schema and controls.
-- **Financial basis** ([D04](DECISION_LOG.md#d04--financial-basis-and-control-metrics)). Confirm indemnity-only scope. The proposal uses paid amounts and outstanding case reserves gross of recoveries, incorporates legitimate signed payment reversals and premium adjustments under documented rules, and excludes recoveries, reinsurance, loss adjustment expenses and incurred but not reported reserves (IBNR) from the reconciled measures. Confirm the reserve basis, component scope and independent availability of each control. Reported incurred is a valuation measure calculated as paid to date plus outstanding case reserve.
-- **Periods and cutoff** ([D05](DECISION_LOG.md#d05--reporting-periods-and-coverage-boundaries)). Confirm the calendar month, effective cancellation convention, valuation cutoff and treatment of late or backdated activity. Earned premium and exposure are monthly flows. Paid indemnity and reported incurred are cumulative through the cutoff. Outstanding case reserve is a closing balance. A monthly loss ratio requires a period-aligned incurred numerator and is outside this scope. Calendar-period incurred movement and budget variance analysis are possible extensions.
-- **Duplicates** ([D06](DECISION_LOG.md#d06--duplicate-definitions-and-disposition)). A full-row repeat shares a business key and the same canonical business field values. A conflicting duplicate shares the key with different canonical values. Both are flagged with every source reference and remain unresolved until an approved disposition establishes which data to use. Equal amounts on different business keys can be legitimate.
-- **Signed transactions** ([D07](DECISION_LOG.md#d07--signed-amounts-and-review)). Preserve signs and route unexpected negative amounts for review under approved rules. Payment reversals, premium adjustments and reserve releases can be legitimate. In this snapshot model, a reserve release is a change in balance across valuations. An unusual negative ending reserve merits review under the agreed accounting policy. Document eligible reversals and premium adjustments on the recommended gross-of-recoveries basis.
-- **Currency and reconciliation** ([D08](DECISION_LOG.md#d08--currency-precision-and-tolerance)). Confirm CAD, the exact-cent comparison, eligible population, exposure precision and handling of approved exclusions. Flag ineligible rows and any financial totals that depend on their resolution. Confirm the independent population controls and acceptance identifier sets in [D10](DECISION_LOG.md#d10--population-completeness).
+The Phase 1A workbooks use a single sheet for each role (`Policies`, `Claims`, `Controls`) with the field headers in row 1. The portfolio label is supplied as run metadata. The golden fixture's distinct policy count and total earned exposure are diagnostics recorded in its reference files. The canonical `Controls` sheet contains only the six metrics defined above.
+
+## Accounting and review conventions
+
+- Financial amounts use gross indemnity and exclude recoveries, reinsurance, loss adjustment expenses and incurred but not reported reserves (IBNR). Earned premium and exposure are monthly flows. Paid indemnity and reported incurred are cumulative. Outstanding case reserve is a closing balance.
+- A full-row repeat shares a business key and the same canonical field values. A conflicting duplicate shares the key with different values. Preserve every source reference and require a recorded human disposition. Equal amounts on distinct business keys can be legitimate.
+- Preserve legitimate signed premium adjustments and payment reversals under documented rules. A negative payment transaction can reduce cumulative paid. A reserve release reduces a reserve balance across valuations. Unexpected negative cumulative paid or ending reserve balances require investigation and recorded approval for any consequential correction.
+- Reconcile comparable populations and financial amounts using exact integer CAD cents with zero tolerance. Verify count and key evidence independently of money values. An approved exclusion that changes the population requires a comparable control scope before a match can be verified.
