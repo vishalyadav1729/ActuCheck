@@ -70,6 +70,10 @@ These targets apply to the evaluated datasets, including their declared scope, c
 
 The [DEMO_AUTO reference](../tests/fixtures/golden/REFERENCE.md) records workbook provenance, independent arithmetic and the executed checks. The fixture-integrity suite verifies the examples and their literal values. Application-level validation, reconciliation, detection, mutation testing and blind evaluation have no Phase 1A result.
 
+### Phase 1B fixture evidence
+
+The owner accepted Phase 1A for its stated scope and authorized the six [controlled development cases and separate limitation illustration](../tests/fixtures/development/README.md) on 2026-12-20. The fixed manifest records owner-specified edits, independent diagnostics and expected outcomes before generation. Fixture tests compare each workbook against the golden source and check its fixed expectations, unchanged fields, count evidence and golden hashes. They inspect the workbooks directly. On 2026-12-20, `python -m pytest -q` returned **44 passed in 8.12 seconds**, comprising 34 Phase 1B checks and the 10 Phase 1A checks. Passing these checks establishes fixture integrity. Later application tests must exercise the approved engine entry points to establish application behavior.
+
 ## Reproducibility and productivity
 
 - Rerun the same inputs, configuration, approvals and software version in a clean output folder. Compare normalized findings, eligible rows, amounts, statuses and audit content. Exclude the execution-specific IDs, timestamps and paths listed in the specification. Capture input and approval hashes, Python and dependency versions, commands and reference versions.

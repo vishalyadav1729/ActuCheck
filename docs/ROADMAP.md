@@ -1,11 +1,12 @@
 # Roadmap
 
-The owner approved the core requirements and authorized Phase 1A on 2026-12-17. Later work requires owner review and authorization. Each phase builds on approved requirements and prior evidence.
+The owner approved the core requirements on 2026-12-17 and accepted Phase 1A and authorized Phase 1B on 2026-12-20. Later work requires owner review and authorization. Each phase builds on approved requirements and prior evidence.
 
 | Phase | Deliverables | Acceptance criteria |
 | --- | --- | --- |
 | **0. Planning and requirements approval** | Maintain the planning documents and record decisions and proposals. | Owner approval recorded in the [decision log](DECISION_LOG.md). |
-| **1A. Project foundation and golden fixture** | Establish the minimal Python structure and dependencies, three canonical templates, three populated DEMO_AUTO workbooks, independent expected results, reference arithmetic, a generator and fixture-integrity tests. | Verify the workbook contents against the data dictionary and fixed reference. The owner reviews the generated spreadsheets before authorizing further implementation. |
+| **1A. Project foundation and golden fixture** | Establish the minimal Python structure and dependencies, three canonical templates, three populated DEMO_AUTO workbooks, independent expected results, reference arithmetic, a generator and fixture-integrity tests. | Accepted by the owner on 2026-12-20 for the stated fixture scope. Preserve the golden workbooks, reference and fixed expectations. |
+| **1B. Controlled development cases** | Copy the golden workbooks into B01–B06 and the separate I01 limitation illustration. Record exact edits, expected findings, diagnostic arithmetic and reconciliation outcomes in a fixed manifest and guide. | Fixture tests verify exact changes, unchanged fields and golden source hashes. Phase 1A was accepted for its stated scope. Stop after the Phase 1B deliverables for owner review. |
 | **1. Later synthetic development and acceptance cases** | Prepare larger synthetic development data and reviewed boundary and deliberately corrupted cases. Establish expected amounts, counts, identifiers, links, findings and severity through independent references. | Cases cover signed adjustments, cutoff boundaries and missing or substituted records. The owner retains the blind dataset separately. |
 | **2. Data intake, validation and linkage** | Build the Python CLI and application test workflow. Read three workbook roles, retain provenance, validate values and keys and link claims to policy terms. Deliver `Exception_Report.xlsx`. | CLI tests verify traceable findings, coverage boundaries, duplicate detection and valid-but-unusual cases. Original input hashes agree before and after runs. |
 | **3. Approved cleaning and financial reconciliation** | Implement approved corrections, exact-cent aggregation, independent count controls and revalidation. Deliver `Cleaned_Policies.xlsx`, `Cleaned_Claims.xlsx`, `Reconciliation_Report.xlsx` and `Audit_Trail.xlsx`, with machine-readable evidence where useful. | Golden totals and counts match independent expectations. Incomplete populations and unresolved duplicates block affected reconciliation. Cleaned outputs carry provisional or approved status and each change has approval evidence. |
@@ -15,6 +16,6 @@ The owner approved the core requirements and authorized Phase 1A on 2026-12-17. 
 | **7. Streamlit interface** | Add a thin interface for workbook selection, run status, approval review and report downloads. Reuse the deterministic and AI workflows from earlier phases. | Verify output parity with the CLI and exercise approval and report paths end to end. |
 | **8. Portfolio publication** | Assemble the reproducible demo, synthetic examples, validation evidence, benchmark findings and documented limitations. | Required AI and deterministic capabilities pass their reviewed release checks. The owner reviews portfolio materials and explicitly authorizes publication. |
 
-## Phase 1A review
+## Current review
 
-Review the [golden workbooks and independent reference](../tests/fixtures/golden/REFERENCE.md). Further synthetic cases, application behavior and external integration each follow their relevant approvals. A separate public-data demonstration can follow the synthetic work under the conditions in D12.
+Review the [Phase 1B cases and independent expectations](../tests/fixtures/development/README.md). The accepted [golden workbooks and reference](../tests/fixtures/golden/REFERENCE.md) remain fixed. Further synthetic cases, application behavior and external integration each follow their relevant approvals. A separate public-data demonstration can follow the synthetic work under the conditions in D12.

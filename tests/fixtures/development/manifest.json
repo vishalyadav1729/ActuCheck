@@ -1,0 +1,396 @@
+{
+  "manifest_version": 1,
+  "reference_id": "DEMO_AUTO-2025-01-v1",
+  "authorization": {
+    "owner": "Vishal Yadav",
+    "date": "2026-12-20",
+    "source": "ActuCheck — Phase 1B: Controlled Development Cases",
+    "scope": "Controlled development fixtures and fixture-integrity tests"
+  },
+  "portfolio": "DEMO_AUTO",
+  "period_start": "2025-01-01",
+  "period_end": "2025-02-01",
+  "valuation_date": "2025-01-31",
+  "currency": "CAD",
+  "tolerance_cents": 0,
+  "source_directory": "../golden",
+  "source_workbook_sha256": {
+    "Policies.xlsx": "18c2ac7c1fbccccce85285989b38d5b27772768c8286f0a42c4c2d7935d45c93",
+    "Claims.xlsx": "bdc54448b4f5aceaadb0a90a6573cf384f0f11a751ef5832386ab0555385891e",
+    "Controls.xlsx": "32617d3b06e460416410cf8673625419518181655b69dafb1485a462c82a90f5"
+  },
+  "unchanged_financial_controls_cents": {
+    "earned_premium": 45000,
+    "paid_loss_to_date": 55000,
+    "case_reserve": 30000,
+    "reported_incurred_loss": 85000
+  },
+  "unchanged_count_controls": {"policy_term_count": 5, "claim_count": 4},
+  "conventions": {
+    "case_directory": "Each case ID contains Policies.xlsx, Claims.xlsx and Controls.xlsx.",
+    "change_values": "Cell values use workbook units, including CAD amounts. A null replacement for set_cell is a genuinely blank cell.",
+    "row_numbers": "Excel row numbers include the header. Source rows refer to the golden workbook. Finding evidence refers to case copies unless origin is specified.",
+    "whole_row_field": "* means the entire record. Appended rows have null original_value. Removed rows have null replacement_value.",
+    "expectation_origin": "Owner-specified changes, outcomes and independent hand arithmetic, recorded before fixture generation.",
+    "diagnostics": "Raw or available subtotals are for diagnosis. An indeterminate metric has null amount_cents and null variance_cents.",
+    "finding_labels": "Descriptive development labels. Production rule IDs remain to be defined.",
+    "blocking_severity": "A blocking finding keeps the affected required result or run open. A computable financial variance retains variance status.",
+    "count_status": "Observed distinct identifiers are recorded separately. Unresolved duplicates or claim eligibility make the authoritative claim count indeterminate under the existing specification."
+  },
+  "cases": [
+    {
+      "case_id": "B01",
+      "kind": "development_case",
+      "purpose": "Missing earned premium",
+      "changes": [
+        {
+          "operation": "set_cell",
+          "workbook": "Policies.xlsx",
+          "sheet": "Policies",
+          "source_row": 4,
+          "row": 4,
+          "field": "earned_premium",
+          "original_value": 150,
+          "replacement_value": null
+        }
+      ],
+      "expected_findings": [
+        {
+          "label": "missing_required_earned_premium",
+          "severity": "blocking",
+          "evidence": [{"workbook": "Policies.xlsx", "sheet": "Policies", "row": 4, "field": "earned_premium"}],
+          "affected_metrics": ["earned_premium"]
+        }
+      ],
+      "expected_counts": {"policy_rows": 5, "policy_term_count": 5, "claim_rows": 4, "distinct_claim_ids": 4},
+      "expected_count_reconciliation": {
+        "policy_term_count": {"status": "matched", "count": 5, "variance": 0},
+        "claim_count": {"status": "matched", "count": 4, "variance": 0}
+      },
+      "expected_financial_reconciliation": {
+        "earned_premium": {"status": "indeterminate", "amount_cents": null, "variance_cents": null},
+        "paid_loss_to_date": {"status": "matched", "amount_cents": 55000, "variance_cents": 0},
+        "case_reserve": {"status": "matched", "amount_cents": 30000, "variance_cents": 0},
+        "reported_incurred_loss": {"status": "matched", "amount_cents": 85000, "variance_cents": 0}
+      },
+      "diagnostic_totals_cents": {
+        "available_earned_premium": 30000,
+        "raw_paid_loss_to_date": 55000,
+        "raw_case_reserve": 30000,
+        "raw_reported_incurred_loss": 85000
+      },
+      "reason": "0 + 100 + 200 + 0 = CAD 300.00 is the available premium subtotal. P002/T01 remains present with unknown premium. Coverage fields and every claim remain unchanged."
+    },
+    {
+      "case_id": "B02",
+      "kind": "development_case",
+      "purpose": "Duplicate claim",
+      "changes": [
+        {
+          "operation": "append_row",
+          "workbook": "Claims.xlsx",
+          "sheet": "Claims",
+          "source_row": 2,
+          "row": 6,
+          "field": "*",
+          "original_value": null,
+          "replacement_value": {
+            "claim_id": "C001",
+            "policy_id": "P001",
+            "loss_date": "2024-12-31",
+            "reported_date": "2025-01-02",
+            "period_start": "2025-01-01",
+            "period_end": "2025-02-01",
+            "valuation_date": "2025-01-31",
+            "currency": "CAD",
+            "paid_loss_to_date": 100,
+            "case_reserve": 200,
+            "claim_status": "open"
+          }
+        }
+      ],
+      "expected_findings": [
+        {
+          "label": "duplicate_claim_key",
+          "severity": "blocking",
+          "business_key": {"claim_id": "C001", "valuation_date": "2025-01-31"},
+          "evidence": [
+            {"workbook": "Claims.xlsx", "sheet": "Claims", "row": 2, "field": "claim_id"},
+            {"workbook": "Claims.xlsx", "sheet": "Claims", "row": 6, "field": "claim_id"}
+          ],
+          "affected_metrics": ["claim_count", "paid_loss_to_date", "case_reserve", "reported_incurred_loss"]
+        }
+      ],
+      "expected_counts": {"policy_rows": 5, "policy_term_count": 5, "claim_rows": 5, "distinct_claim_ids": 4},
+      "expected_count_reconciliation": {
+        "policy_term_count": {"status": "matched", "count": 5, "variance": 0},
+        "claim_count": {"status": "indeterminate", "count": null, "variance": null}
+      },
+      "expected_financial_reconciliation": {
+        "earned_premium": {"status": "matched", "amount_cents": 45000, "variance_cents": 0},
+        "paid_loss_to_date": {"status": "indeterminate", "amount_cents": null, "variance_cents": null},
+        "case_reserve": {"status": "indeterminate", "amount_cents": null, "variance_cents": null},
+        "reported_incurred_loss": {"status": "indeterminate", "amount_cents": null, "variance_cents": null}
+      },
+      "diagnostic_totals_cents": {
+        "available_earned_premium": 45000,
+        "raw_paid_loss_to_date": 65000,
+        "raw_case_reserve": 50000,
+        "raw_reported_incurred_loss": 115000
+      },
+      "reason": "Appending C001 gives five physical claim rows and four distinct IDs. Naive sums are 550 + 100 = 650 paid, 300 + 200 = 500 reserves, and 1150 incurred. Duplicate disposition requires human approval."
+    },
+    {
+      "case_id": "B03",
+      "kind": "development_case",
+      "purpose": "Claim with no matching policy",
+      "changes": [
+        {
+          "operation": "set_cell",
+          "workbook": "Claims.xlsx",
+          "sheet": "Claims",
+          "source_row": 4,
+          "row": 4,
+          "field": "policy_id",
+          "original_value": "P002",
+          "replacement_value": "P999"
+        }
+      ],
+      "expected_findings": [
+        {
+          "label": "missing_policy_term_link",
+          "severity": "blocking",
+          "claim_id": "C003",
+          "evidence": [{"workbook": "Claims.xlsx", "sheet": "Claims", "row": 4, "field": "policy_id"}],
+          "affected_metrics": ["claim_count", "paid_loss_to_date", "case_reserve", "reported_incurred_loss"]
+        }
+      ],
+      "expected_counts": {"policy_rows": 5, "policy_term_count": 5, "claim_rows": 4, "distinct_claim_ids": 4},
+      "expected_count_reconciliation": {
+        "policy_term_count": {"status": "matched", "count": 5, "variance": 0},
+        "claim_count": {"status": "indeterminate", "count": null, "variance": null}
+      },
+      "expected_financial_reconciliation": {
+        "earned_premium": {"status": "matched", "amount_cents": 45000, "variance_cents": 0},
+        "paid_loss_to_date": {"status": "indeterminate", "amount_cents": null, "variance_cents": null},
+        "case_reserve": {"status": "indeterminate", "amount_cents": null, "variance_cents": null},
+        "reported_incurred_loss": {"status": "indeterminate", "amount_cents": null, "variance_cents": null}
+      },
+      "diagnostic_totals_cents": {
+        "available_earned_premium": 45000,
+        "raw_paid_loss_to_date": 55000,
+        "raw_case_reserve": 30000,
+        "raw_reported_incurred_loss": 85000
+      },
+      "reason": "P999 has no policy-term row. All four claim IDs and all five policy terms remain present and raw amounts are unchanged, but C003's eligibility cannot be established."
+    },
+    {
+      "case_id": "B04",
+      "kind": "development_case",
+      "purpose": "Incorrect payment with complete data",
+      "changes": [
+        {
+          "operation": "set_cell",
+          "workbook": "Claims.xlsx",
+          "sheet": "Claims",
+          "source_row": 4,
+          "row": 4,
+          "field": "paid_loss_to_date",
+          "original_value": 250,
+          "replacement_value": 350
+        }
+      ],
+      "expected_findings": [
+        {
+          "label": "financial_control_variance",
+          "severity": "blocking",
+          "evidence": [{"workbook": "Controls.xlsx", "sheet": "Controls", "row": 3, "field": "control_amount"}],
+          "affected_metrics": ["paid_loss_to_date"]
+        },
+        {
+          "label": "financial_control_variance",
+          "severity": "blocking",
+          "evidence": [{"workbook": "Controls.xlsx", "sheet": "Controls", "row": 5, "field": "control_amount"}],
+          "affected_metrics": ["reported_incurred_loss"]
+        }
+      ],
+      "expected_counts": {"policy_rows": 5, "policy_term_count": 5, "claim_rows": 4, "distinct_claim_ids": 4},
+      "expected_count_reconciliation": {
+        "policy_term_count": {"status": "matched", "count": 5, "variance": 0},
+        "claim_count": {"status": "matched", "count": 4, "variance": 0}
+      },
+      "expected_financial_reconciliation": {
+        "earned_premium": {"status": "matched", "amount_cents": 45000, "variance_cents": 0},
+        "paid_loss_to_date": {"status": "variance", "amount_cents": 65000, "variance_cents": 10000},
+        "case_reserve": {"status": "matched", "amount_cents": 30000, "variance_cents": 0},
+        "reported_incurred_loss": {"status": "variance", "amount_cents": 95000, "variance_cents": 10000}
+      },
+      "diagnostic_totals_cents": {
+        "available_earned_premium": 45000,
+        "raw_paid_loss_to_date": 65000,
+        "raw_case_reserve": 30000,
+        "raw_reported_incurred_loss": 95000
+      },
+      "reason": "Paid is 100 + 150 + 350 + 50 = CAD 650.00. Reserves remain CAD 300.00 and incurred is CAD 950.00. Both monetary variances are +CAD 100.00 with complete eligible records. Aggregate controls alone cannot identify C003 as the erroneous row."
+    },
+    {
+      "case_id": "B05",
+      "kind": "development_case",
+      "purpose": "Missing entire claim",
+      "changes": [
+        {
+          "operation": "remove_row",
+          "workbook": "Claims.xlsx",
+          "sheet": "Claims",
+          "source_row": 5,
+          "row": 5,
+          "field": "*",
+          "original_value": {
+            "claim_id": "C004",
+            "policy_id": "P004",
+            "loss_date": "2024-12-20",
+            "reported_date": "2024-12-21",
+            "period_start": "2025-01-01",
+            "period_end": "2025-02-01",
+            "valuation_date": "2025-01-31",
+            "currency": "CAD",
+            "paid_loss_to_date": 50,
+            "case_reserve": 0,
+            "claim_status": "closed"
+          },
+          "replacement_value": null
+        }
+      ],
+      "expected_findings": [
+        {
+          "label": "claim_count_variance",
+          "severity": "blocking",
+          "evidence": [{"workbook": "Controls.xlsx", "sheet": "Controls", "row": 7, "field": "expected_count"}],
+          "affected_metrics": ["claim_count", "paid_loss_to_date", "case_reserve", "reported_incurred_loss"]
+        }
+      ],
+      "expected_counts": {"policy_rows": 5, "policy_term_count": 5, "claim_rows": 3, "distinct_claim_ids": 3},
+      "expected_count_reconciliation": {
+        "policy_term_count": {"status": "matched", "count": 5, "variance": 0},
+        "claim_count": {"status": "variance", "count": 3, "variance": -1}
+      },
+      "expected_financial_reconciliation": {
+        "earned_premium": {"status": "matched", "amount_cents": 45000, "variance_cents": 0},
+        "paid_loss_to_date": {"status": "indeterminate", "amount_cents": null, "variance_cents": null},
+        "case_reserve": {"status": "indeterminate", "amount_cents": null, "variance_cents": null},
+        "reported_incurred_loss": {"status": "indeterminate", "amount_cents": null, "variance_cents": null}
+      },
+      "diagnostic_totals_cents": {
+        "available_earned_premium": 45000,
+        "raw_paid_loss_to_date": 50000,
+        "raw_case_reserve": 30000,
+        "raw_reported_incurred_loss": 80000
+      },
+      "reason": "Removing C004 leaves three observed claims against a control of four. Raw paid is 550 - 50 = 500, reserves are 300 - 0 = 300, and incurred is 800. Even the unchanged reserve subtotal cannot establish completeness."
+    },
+    {
+      "case_id": "B06",
+      "kind": "development_case",
+      "purpose": "Loss on excluded coverage-end date",
+      "changes": [
+        {
+          "operation": "set_cell",
+          "workbook": "Claims.xlsx",
+          "sheet": "Claims",
+          "source_row": 5,
+          "row": 5,
+          "field": "loss_date",
+          "original_value": "2024-12-20",
+          "replacement_value": "2025-01-01"
+        },
+        {
+          "operation": "set_cell",
+          "workbook": "Claims.xlsx",
+          "sheet": "Claims",
+          "source_row": 5,
+          "row": 5,
+          "field": "reported_date",
+          "original_value": "2024-12-21",
+          "replacement_value": "2025-01-01"
+        }
+      ],
+      "expected_findings": [
+        {
+          "label": "no_covered_term_at_loss_date",
+          "severity": "blocking",
+          "claim_id": "C004",
+          "evidence": [
+            {"workbook": "Claims.xlsx", "sheet": "Claims", "row": 5, "field": "loss_date"},
+            {"workbook": "Policies.xlsx", "sheet": "Policies", "row": 6, "field": "coverage_end"}
+          ],
+          "affected_metrics": ["claim_count", "paid_loss_to_date", "case_reserve", "reported_incurred_loss"]
+        }
+      ],
+      "expected_counts": {"policy_rows": 5, "policy_term_count": 5, "claim_rows": 4, "distinct_claim_ids": 4},
+      "expected_count_reconciliation": {
+        "policy_term_count": {"status": "matched", "count": 5, "variance": 0},
+        "claim_count": {"status": "indeterminate", "count": null, "variance": null}
+      },
+      "expected_financial_reconciliation": {
+        "earned_premium": {"status": "matched", "amount_cents": 45000, "variance_cents": 0},
+        "paid_loss_to_date": {"status": "indeterminate", "amount_cents": null, "variance_cents": null},
+        "case_reserve": {"status": "indeterminate", "amount_cents": null, "variance_cents": null},
+        "reported_incurred_loss": {"status": "indeterminate", "amount_cents": null, "variance_cents": null}
+      },
+      "diagnostic_totals_cents": {
+        "available_earned_premium": 45000,
+        "raw_paid_loss_to_date": 55000,
+        "raw_case_reserve": 30000,
+        "raw_reported_incurred_loss": 85000
+      },
+      "reason": "C004's loss equals P004/T01's excluded coverage_end, 2025-01-01. Its reported date equals its loss date and does not create an additional date-order error. All IDs and raw amounts remain present, but claim eligibility is unresolved."
+    },
+    {
+      "case_id": "I01",
+      "kind": "limitation_illustration",
+      "purpose": "Offsetting record-level payment changes",
+      "changes": [
+        {
+          "operation": "set_cell",
+          "workbook": "Claims.xlsx",
+          "sheet": "Claims",
+          "source_row": 2,
+          "row": 2,
+          "field": "paid_loss_to_date",
+          "original_value": 100,
+          "replacement_value": 200
+        },
+        {
+          "operation": "set_cell",
+          "workbook": "Claims.xlsx",
+          "sheet": "Claims",
+          "source_row": 4,
+          "row": 4,
+          "field": "paid_loss_to_date",
+          "original_value": 250,
+          "replacement_value": 150
+        }
+      ],
+      "expected_findings": [],
+      "expected_counts": {"policy_rows": 5, "policy_term_count": 5, "claim_rows": 4, "distinct_claim_ids": 4},
+      "expected_count_reconciliation": {
+        "policy_term_count": {"status": "matched", "count": 5, "variance": 0},
+        "claim_count": {"status": "matched", "count": 4, "variance": 0}
+      },
+      "expected_financial_reconciliation": {
+        "earned_premium": {"status": "matched", "amount_cents": 45000, "variance_cents": 0},
+        "paid_loss_to_date": {"status": "matched", "amount_cents": 55000, "variance_cents": 0},
+        "case_reserve": {"status": "matched", "amount_cents": 30000, "variance_cents": 0},
+        "reported_incurred_loss": {"status": "matched", "amount_cents": 85000, "variance_cents": 0}
+      },
+      "diagnostic_totals_cents": {
+        "available_earned_premium": 45000,
+        "raw_paid_loss_to_date": 55000,
+        "raw_case_reserve": 30000,
+        "raw_reported_incurred_loss": 85000
+      },
+      "reason": "C001 changes by +100 and C003 by -100. Paid is 200 + 150 + 150 + 50 = CAD 550.00. With CAD 300.00 reserves, incurred remains CAD 850.00. Current aggregate controls cannot identify the offsetting changes.",
+      "limitation": "An independent record-level source is required to identify these errors. This illustration has no required critical detection finding under the current controls."
+    }
+  ]
+}

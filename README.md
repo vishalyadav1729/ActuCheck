@@ -23,7 +23,7 @@ The planned first release uses a local Python command line to check workbook sch
 
 ## Development status
 
-On 2026-12-17, the owner approved the core architecture and accounting conventions and authorized Phase 1A. The project contains [blank templates](templates), the [DEMO_AUTO golden fixtures](tests/fixtures/golden), and fixture-integrity checks. Open the [golden reference](tests/fixtures/golden/REFERENCE.md) for workbook review, regeneration and verification commands. The next implementation phase requires owner review and authorization.
+On 2026-12-20, the owner accepted Phase 1A for its stated scope and authorized Phase 1B. The project contains [blank templates](templates), the accepted [DEMO_AUTO golden reference](tests/fixtures/golden/REFERENCE.md), and [controlled development cases](tests/fixtures/development/README.md) with fixture-integrity checks. The golden reference remains fixed. Further implementation requires owner authorization.
 
 ## Project documents
 

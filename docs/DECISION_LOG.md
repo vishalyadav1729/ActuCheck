@@ -1,6 +1,6 @@
 # Decision log
 
-**Confirmed** records a constraint from the brief or Phase 0 review. **Approved** records an explicit owner decision. **Proposed** records a recommendation for further review. The project owner, Vishal Yadav, recorded the approvals below on 2026-12-17 in *ActuCheck — Owner Approval and Phase 1A*.
+**Confirmed** records a constraint from the brief or Phase 0 review. **Approved** records an explicit owner decision. **Proposed** records a recommendation for further review. The project owner, Vishal Yadav, recorded the initial approvals on 2026-12-17 in *ActuCheck — Owner Approval and Phase 1A*. Later entries record their decision date and source.
 
 ## D01 — Phase 0 scope and implementation gate
 
@@ -93,3 +93,9 @@
 ## D12 — Separate public-data demonstration
 
 **Approved 2026-12-17.** Keep core development and independent verification synthetic. Permit a separate later demonstration with appropriately licensed, anonymized public insurance datasets after checking field coverage and measurement definitions. Apply only supported rules and document unavailable and unsupported checks. Phase 1A excludes public dataset downloads, redistribution and integration.
+
+## D13 — Phase 1A acceptance and Phase 1B authorization
+
+**Approved 2026-12-20 by the project owner, Vishal Yadav.** In *ActuCheck — Phase 1B: Controlled Development Cases*, the owner accepted the committed golden workbooks, fixed reference values, hashes and fixture-integrity tests for their stated scope. Preserve those golden files and create separate copies for the six specified development cases and one offsetting-error illustration. Keep controls unchanged. Record the exact changes and independently specified outcomes in the [development manifest and guide](../tests/fixtures/development/README.md).
+
+The cases demonstrate missing premium, an exact claim duplicate, a missing policy link, a computable payment variance, an omitted claim and an excluded coverage-end date. The offsetting illustration records an aggregate-control limitation whose identification would require independent record-level evidence. Stop after Phase 1B for owner review.
