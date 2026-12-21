@@ -24,7 +24,7 @@ One row per policy term in the run period, aggregated across the personal auto c
 | `period_end` | Date | Yes | Exclusive end of that reporting period. |
 | `currency` | Currency code | Yes | Currency of earned premium. |
 | `earned_premium` | Money | Yes | Earned premium allocated to the reporting period by the source. The run sums supplied amounts. |
-| `earned_exposure` | Decimal | Yes | Source-supplied earned vehicle-years for the reporting period, with up to six decimal places proposed. Use exact decimals and review signed adjustments. |
+| `earned_exposure` | Decimal | Yes | Source-supplied earned vehicle-years for the reporting period, with up to six decimal places. Use exact decimals and review signed adjustments. |
 
 Policy period rows may contain current-period adjustments tied to earlier terms. Use coverage ranges for claim linkage and the policy period fields for source-supplied premium adjustments. Overlapping terms for the same policy require review and block any claim for which the overlap makes its term ambiguous.
 
@@ -88,3 +88,50 @@ The Phase 1A workbooks use a single sheet for each role (`Policies`, `Claims`, `
 - A full-row repeat shares a business key and the same canonical field values. A conflicting duplicate shares the key with different values. Preserve every source reference and require a recorded human disposition. Equal amounts on distinct business keys can be legitimate.
 - Preserve legitimate signed premium adjustments and payment reversals under documented rules. A negative payment transaction can reduce cumulative paid. A reserve release reduces a reserve balance across valuations. Unexpected negative cumulative paid or ending reserve balances require investigation and recorded approval for any consequential correction.
 - Reconcile comparable populations and financial amounts using exact integer CAD cents with zero tolerance. Verify count and key evidence independently of money values. An approved exclusion that changes the population requires a comparable control scope before a match can be verified.
+
+## Phase 2 parsing conventions
+
+Canonical header names are exact and case-sensitive. Structural header failures block parsing of that workbook role. Extra headers receive informational findings and their fields are excluded. Ignore wholly blank canonical data rows while retaining Excel row numbers for every populated record.
+
+Identifiers remain nonblank text with their original case, whitespace and leading zeroes. Dates accept exact ISO text or genuine Excel dates at midnight. Money accepts finite numeric cells or plain signed decimal text with at most two decimal places. Numeric worksheet literals are read exactly from the selected sheet's XML before converting to integer cents. Exposure accepts up to six decimal places. Counts require nonnegative integers in numeric cells. Boolean values, Excel errors, excess precision and formulas in canonical data fields are invalid.
+
+Duplicate classification uses the declared business key and canonical parsed business values. A key group whose records all agree is an exact duplicate group. A key group with differing values is conflicting. Preserve all physical source rows. Linkage checks depend on identifiers, coverage and reporting scope. A policy's missing premium blocks premium validation while its coverage evidence can still establish a claim link.
+
+The accepted Phase 1C references retain their preparation-time status inside their fixed files. Owner acceptance is recorded in D15 of the decision log.
+
+## Phase 2 rule catalog
+
+Rule version `phase2-v1` uses the IDs below. Field-specific explanations and source evidence accompany every finding.
+
+| Rule | Severity | Meaning |
+| --- | --- | --- |
+| INT001 | Blocking | Workbook bytes or XLSX contents cannot be read. |
+| INT002 | Blocking | The selected input does not have the required XLSX extension. |
+| INT003 | Blocking | The selected worksheet is missing. |
+| INT004 | Blocking | A canonical header is missing. |
+| INT005 | Blocking | A header is duplicated. |
+| INT006 | Blocking | A populated header contains a formula or a non-text value. |
+| INT007 | Informational | An extra column is excluded. |
+| VAL001 | Blocking | A required value is blank. |
+| VAL002 | Blocking | A canonical data cell contains a formula. |
+| VAL003 | Blocking | A value has an invalid type, date format, decimal precision or Excel error. |
+| VAL004 | Blocking | An enum value or currency is unsupported. |
+| VAL005 | Blocking | A reporting-period field differs from the selected month. |
+| VAL006 | Blocking | A supplied valuation differs from month-end. |
+| VAL007 | Blocking | Coverage dates or loss/report/valuation order is invalid. |
+| VAL008 | Blocking | An exact duplicate business-key group requires disposition. |
+| VAL009 | Blocking | A conflicting business-key group requires disposition. |
+| VAL010 | Review | Policy terms overlap. |
+| CTL001 | Blocking | A control field that must be blank is populated. |
+| CTL002 | Blocking | A control metric uses an incompatible basis. |
+| CTL003 | Blocking | A required control metric row is missing. |
+| LNK001 | Blocking | No policy term covers the loss date for this policy ID. |
+| LNK002 | Blocking | Policy input or candidate evidence cannot establish a valid unique term. |
+| LNK003 | Blocking | Several valid policy terms cover the loss. |
+| REV001 | Review | A supplied premium adjustment is negative. |
+| REV002 | Review | Cumulative paid indemnity is negative. |
+| REV003 | Review | An ending case reserve is negative. |
+| REV004 | Review | Earned exposure is negative. |
+| REV005 | Review | A closed claim has a nonzero reserve. |
+
+Negative balances and exposure, overlapping terms and duplicate dispositions require source-supported reviewer decisions. The accepted signed premium example remains a review finding with its amount preserved. Financial eligibility decisions and reconciliation follow in Phase 3.

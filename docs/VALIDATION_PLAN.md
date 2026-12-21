@@ -76,9 +76,21 @@ The owner accepted Phase 1A for its stated scope and authorized the six [control
 
 ### Phase 1C candidate evidence
 
-The owner authorized Phase 1C on 2026-12-21. The [versioned reference](../tests/fixtures/phase1c/REFERENCE_v1.md) and its JSON specify records, identifier inventories, source-row links, hand arithmetic, findings and reconciliation statuses before workbook generation. The modest development portfolio has 24 policy terms and 16 claims. Five small acceptance candidates cover valid coverage boundaries, a signed premium adjustment, a zero-dollar omission and an ID substitution. Candidate expectations remain **pending independent owner review**.
+The owner authorized Phase 1C on 2026-12-21. The [versioned reference](../tests/fixtures/phase1c/REFERENCE_v1.md) and its JSON specify records, identifier inventories, source-row links, hand arithmetic, findings and reconciliation statuses before workbook generation. The modest development portfolio has 24 policy terms and 16 claims. Five small acceptance candidates cover valid coverage boundaries, a signed premium adjustment, a zero-dollar omission and an ID substitution. Their preparation-time files retain the pending-review label. The owner subsequently accepted all five cases as references under D15 in the decision log.
 
 On 2026-12-21, `python scripts/generate_phase1c_fixtures.py tests/fixtures/phase1c` created 21 workbooks and a workbook hash manifest. Then `python -m pytest -q` returned **75 passed in 13.43 seconds**, including the 44 existing checks and 31 Phase 1C checks. The new checks inspect source records, fixed arithmetic, ID sets, coverage links, exact case changes, preserved cells and formats, generated hashes, reproduction, overwrite protection and original golden hashes. Passing fixture checks establishes the prepared files and their reference consistency. Application behavior and acceptance approval require later evidence and owner review.
+
+### Phase 2 application evidence
+
+The owner authorized Phase 2 after accepting the five Phase 1C reference cases. Application tests execute `python -m src.actucheck` as a subprocess and inspect the report it publishes. The golden case has the four independently expected links and no findings. B01, B02, B03 and B06 verify missing premium, exact duplicate claim rows, a missing policy link and the excluded coverage end. C01/C02 verify valid boundaries and C03 verifies the signed-premium review. The development portfolio's 16 expected links are checked against the fixed reference.
+
+Additional CLI checks cover structural failures, missing and duplicate headers, unreadable and unavailable files, required field types, control-row structure, exact decimals, leading-zero identifiers, formula rejection and inert text export, conflicting duplicates, ambiguous coverage, invalid candidate dates, review balances, deterministic ordering, output protection and unchanged source hashes. B04, B05, C04, C05 and I01 have explicit tests showing that their later comparison outcomes remain outside Phase 2.
+
+Two selected coverage mutations were evaluated against passing reference oracles in isolated package copies. Changing the inclusive start to an exclusive start makes C01 fail its linkage oracle. Changing the exclusive end to an inclusive end makes B06 fail its oracle. Both mutations were detected. Further financial and approval mutations belong to the later critical test scope.
+
+Regression checks initially exposed dates in monetary/count fields being treated as numbers and stale worksheet dimensions hiding existing rows. The command `python -m pytest -q tests/test_cli.py -k 'date_cells_are_not or stale_sheet_dimensions'` first returned **3 failed, 52 deselected**. After correcting intake, the same command returned **3 passed, 52 deselected in 3.68 seconds**. The tests preserve these cases.
+
+The final command `python -m pytest -q` returned **130 passed in 69.10 seconds**, comprising 55 application checks and the 75 existing fixture checks. All 64 existing fixture and support files retained their pre-work hashes. The [command guide](CLI_GUIDE.md) supplies two reproducible PowerShell examples and the report rows to inspect. This evidence covers intake, validation, linkage and reporting. Financial reconciliation, correction approval, overall detection precision/recall, blind evaluation and broader release verification remain for later phases.
 
 ## Reproducibility and productivity
 

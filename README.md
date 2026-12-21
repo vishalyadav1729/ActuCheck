@@ -23,7 +23,7 @@ The planned first release uses a local Python command line to check workbook sch
 
 ## Development status
 
-The owner authorized Phase 1C on 2026-12-21. The project contains [blank templates](templates), the accepted [DEMO_AUTO golden reference](tests/fixtures/golden/REFERENCE.md), [Phase 1B development cases](tests/fixtures/development/README.md), and a [Phase 1C development portfolio and acceptance candidates](tests/fixtures/phase1c/REVIEW_GUIDE.md). The new candidates and reference await independent owner review. Further implementation requires owner authorization.
+The owner accepted the five Phase 1C reference cases and authorized Phase 2 on 2026-12-21. The [local command](docs/CLI_GUIDE.md) reads the canonical workbooks, validates cells and keys, links claims to coverage, and writes an exception report with source evidence. The project retains [blank templates](templates), the accepted [golden reference](tests/fixtures/golden/REFERENCE.md), [Phase 1B cases](tests/fixtures/development/README.md), and the [Phase 1C reference portfolio and cases](tests/fixtures/phase1c/REVIEW_GUIDE.md).
 
 ## Project documents
 

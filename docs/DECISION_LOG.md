@@ -105,3 +105,15 @@ The cases demonstrate missing premium, an exact claim duplicate, a missing polic
 **Approved 2026-12-21 by the project owner, Vishal Yadav.** Prepare a modest synthetic development portfolio and five small acceptance candidates covering an inclusive coverage start, the day before an exclusive coverage end, a valid signed premium adjustment, an omitted zero-dollar claim and a substituted claim ID. Preserve all Phase 1A and 1B fixtures and expected results. Write a versioned reference with identifiers, links, findings, severity, counts, arithmetic and reconciliation outcomes before generating acceptance workbooks.
 
 **Pending independent owner review.** The new [reference and Excel review guide](../tests/fixtures/phase1c/REVIEW_GUIDE.md) are candidate expectations. Their numerical values, labels, signed-adjustment interpretation and release remain subject to the owner's independent review. The owner retains the blind dataset outside the coding workspace. Phase 1C ends with the fixtures, reference, guide and fixture-integrity tests. Keep changes local and uncommitted.
+
+## D15 — Phase 1C reference acceptance and Phase 2 authorization
+
+**Approved 2026-12-21 by the project owner, Vishal Yadav.** The owner independently reviewed and accepted all five Phase 1C candidates as reference cases and authorized local workbook intake, validation, coverage linkage and exception reporting. This entry records the acceptance while preserving the versioned fixture files and their original preparation metadata.
+
+Implement the canonical schemas, literal-cell validation, exact-cent parsing, source hashing, traceable findings and a local command with application tests through its normal entry point. Phase 3 covers approved corrections, count and financial comparisons and reconciliation outcomes. Keep this work local and uncommitted. External AI API access remains deferred.
+
+## D16 — Remaining balance and population decisions
+
+**Pending owner decision for Phase 3.** Determine financial eligibility from source evidence for negative cumulative paid balances, negative ending reserves and negative exposure adjustments. Phase 2 preserves these values and issues review findings under the [rule catalog](DATA_DICTIONARY.md#phase-2-rule-catalog). The accepted C03 signed premium adjustment retains its sign and its review finding.
+
+Duplicate disposition and resolution of overlapping or invalid candidate terms require source-supported human decisions. The CLI retains the affected physical rows and candidate evidence. These unresolved cases remain visible in the exception report.

@@ -11,7 +11,7 @@
 | C03 | Preserve original inputs, make cleaning traceable, and require human approval for ambiguous mappings and consequential corrections. An unusual transaction can be valid. |
 | C04 | Use deterministic Python for financial calculations, transformations, reconciliation and approved business rules. Financial changes require human approval. |
 | C05 | Keep data validation and software verification distinct. Establish expected results independently, preserve an audit trail and measure productivity alongside accuracy. |
-| C06 | The owner authorized Phase 1C on 2026-12-21 for a modest development portfolio, five acceptance candidates, a versioned reference, an Excel guide and fixture-integrity checks. Earlier fixtures remain fixed. Candidates await independent owner review and further implementation requires owner authorization. |
+| C06 | The owner accepted the five Phase 1C candidates as reference cases and authorized Phase 2 on 2026-12-21. Implement local intake, validation, coverage linkage and exception reporting while preserving the fixed fixtures. Phase 3 covers corrections, count and financial comparisons and reconciliation. |
 | C07 | The final portfolio release requires AI-assisted interpretation of unfamiliar schemas with column-mapping suggestions, plus plain-language exception explanations and audit summaries. Ambiguous or consequential suggestions require human review. Arbitrary AI-generated code is prohibited in workbook processing. External API integration requires explicit authorization. |
 
 ## Approved architecture and planned workflow
@@ -81,6 +81,12 @@ Deliver the outputs incrementally. Label cleaned datasets **provisional** while 
 | N07 Verification | Demonstrate the result against independently derived expected totals and exceptions. Exercise boundary cases, regressions, critical mutations and reproducibility. Report rule-level detection metrics and benchmark the manual Excel, deterministic and AI-assisted workflows against independent expectations. |
 
 Field semantics and inclusion rules are in the [data dictionary](DATA_DICTIONARY.md). Verification and release evidence are in the [validation plan](VALIDATION_PLAN.md).
+
+## Phase 2 command and artifacts
+
+The [local command guide](CLI_GUIDE.md) documents the repository-root entry point, XLSX and worksheet arguments, monthly scope, output path, exit codes and report inspection. Each run publishes `Exception_Report.xlsx` with Findings, Claim_Links, Inputs and Run sheets, plus full canonical cell evidence in `evidence.json`. The input hashes identify the exact bytes parsed. Findings use the versioned rule catalog and sort consistently. Spreadsheet-facing strings are inert text.
+
+Successful coverage links rely on valid keys, coverage dates and run scope. Monetary-field validity remains separately observable. Structural failures retain evidence for the other workbook roles and produce a blocked exception report when the output location is available.
 
 ## Separate public-data demonstration
 
