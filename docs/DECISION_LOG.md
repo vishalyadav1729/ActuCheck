@@ -99,3 +99,9 @@
 **Approved 2026-12-20 by the project owner, Vishal Yadav.** In *ActuCheck — Phase 1B: Controlled Development Cases*, the owner accepted the committed golden workbooks, fixed reference values, hashes and fixture-integrity tests for their stated scope. Preserve those golden files and create separate copies for the six specified development cases and one offsetting-error illustration. Keep controls unchanged. Record the exact changes and independently specified outcomes in the [development manifest and guide](../tests/fixtures/development/README.md).
 
 The cases demonstrate missing premium, an exact claim duplicate, a missing policy link, a computable payment variance, an omitted claim and an excluded coverage-end date. The offsetting illustration records an aggregate-control limitation whose identification would require independent record-level evidence. Stop after Phase 1B for owner review.
+
+## D14 — Phase 1C fixture preparation
+
+**Approved 2026-12-21 by the project owner, Vishal Yadav.** Prepare a modest synthetic development portfolio and five small acceptance candidates covering an inclusive coverage start, the day before an exclusive coverage end, a valid signed premium adjustment, an omitted zero-dollar claim and a substituted claim ID. Preserve all Phase 1A and 1B fixtures and expected results. Write a versioned reference with identifiers, links, findings, severity, counts, arithmetic and reconciliation outcomes before generating acceptance workbooks.
+
+**Pending independent owner review.** The new [reference and Excel review guide](../tests/fixtures/phase1c/REVIEW_GUIDE.md) are candidate expectations. Their numerical values, labels, signed-adjustment interpretation and release remain subject to the owner's independent review. The owner retains the blind dataset outside the coding workspace. Phase 1C ends with the fixtures, reference, guide and fixture-integrity tests. Keep changes local and uncommitted.

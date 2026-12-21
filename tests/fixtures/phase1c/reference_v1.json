@@ -1,0 +1,318 @@
+{
+  "reference_id": "ACTUCHECK-PHASE1C-v1",
+  "version": 1,
+  "prepared_on": "2026-12-21",
+  "authorization_date": "2026-12-21",
+  "review": {
+    "status": "pending_owner_independent_review",
+    "reviewer": null,
+    "reviewed_at": null,
+    "decision": null
+  },
+  "expectation_origin": "Manually specified input records, identifier inventories, links and hand arithmetic written before workbook generation. Candidate expectations await independent owner review.",
+  "scope": {
+    "period_start": "2025-01-01",
+    "period_end": "2025-02-01",
+    "valuation_date": "2025-01-31",
+    "currency": "CAD",
+    "tolerance_cents": 0
+  },
+  "conventions": {
+    "source_rows": "Array order is workbook row order, starting at Excel row 2 after the header.",
+    "policy_fields": ["policy_id", "term_id", "coverage_start", "coverage_end", "earned_premium_cents", "earned_exposure_vehicle_years"],
+    "claim_fields": ["claim_id", "policy_id", "loss_date", "reported_date", "paid_loss_to_date_cents", "case_reserve_cents", "claim_status"],
+    "changes": "Original and replacement values use workbook units. Monetary cells contain CAD amounts. Expected financial results use integer cents.",
+    "findings": "Descriptive fixture labels pending owner review. A review finding preserves eligible signed amounts. Blocking population findings make dependent financial results indeterminate.",
+    "count_status": "Observed ID counts and their raw differences remain visible. An unresolved identifier substitution makes the authoritative claim count indeterminate.",
+    "control_rows": "Controls rows 2-7 are earned_premium, paid_loss_to_date, case_reserve, reported_incurred_loss, policy_term_count and claim_count.",
+    "exposure": "Simplified source-supplied synthetic vehicle-years. Historical adjustment rows have zero exposure.",
+    "release": "Every acceptance candidate is pending independent owner review."
+  },
+  "development_source": {
+    "portfolio": "DEV_AUTO_1C",
+    "policies": [
+      ["DP001", "T01", "2024-01-01", "2025-01-01", 0, "0.000000"],
+      ["DP002", "T01", "2024-01-01", "2025-01-01", 0, "0.000000"],
+      ["DP003", "T01", "2024-01-01", "2025-01-01", -2500, "0.000000"],
+      ["DP004", "T01", "2024-01-01", "2025-01-01", 0, "0.000000"],
+      ["DP001", "T02", "2025-01-01", "2026-01-01", 10000, "0.083333"],
+      ["DP002", "T02", "2025-01-01", "2026-01-01", 12500, "0.083333"],
+      ["DP003", "T02", "2025-01-01", "2026-01-01", 15000, "0.083333"],
+      ["DP004", "T02", "2025-01-01", "2026-01-01", 17500, "0.083333"],
+      ["DP005", "T01", "2025-01-01", "2026-01-01", 20000, "0.083333"],
+      ["DP006", "T01", "2024-02-01", "2025-02-01", 10000, "0.083333"],
+      ["DP007", "T01", "2025-01-01", "2026-01-01", 12500, "0.083333"],
+      ["DP008", "T01", "2025-01-01", "2026-01-01", 15000, "0.083333"],
+      ["DP009", "T01", "2025-01-01", "2026-01-01", 17500, "0.083333"],
+      ["DP010", "T01", "2025-01-01", "2026-01-01", 20000, "0.083333"],
+      ["DP011", "T01", "2025-01-01", "2026-01-01", 10000, "0.083333"],
+      ["DP012", "T01", "2025-01-01", "2026-01-01", 12500, "0.083333"],
+      ["DP013", "T01", "2025-01-01", "2026-01-01", 15000, "0.083333"],
+      ["DP014", "T01", "2025-01-01", "2026-01-01", 17500, "0.083333"],
+      ["DP015", "T01", "2025-01-01", "2026-01-01", 20000, "0.083333"],
+      ["DP016", "T01", "2025-01-01", "2026-01-01", 10000, "0.083333"],
+      ["DP017", "T01", "2025-01-01", "2026-01-01", 12500, "0.083333"],
+      ["DP018", "T01", "2025-01-01", "2026-01-01", 15000, "0.083333"],
+      ["DP019", "T01", "2025-01-01", "2026-01-01", 17500, "0.083333"],
+      ["DP020", "T01", "2025-01-01", "2026-01-01", 20000, "0.083333"]
+    ],
+    "claims": [
+      ["DC001", "DP001", "2024-12-31", "2025-01-02", 10000, 20000, "open"],
+      ["DC002", "DP001", "2025-01-01", "2025-01-01", 15000, 10000, "open"],
+      ["DC003", "DP002", "2024-12-20", "2024-12-21", 5000, 0, "closed"],
+      ["DC004", "DP002", "2025-01-15", "2025-01-16", 25000, 0, "closed"],
+      ["DC005", "DP003", "2024-11-15", "2024-11-16", 7500, 2500, "open"],
+      ["DC006", "DP003", "2025-01-20", "2025-01-21", 0, 30000, "open"],
+      ["DC007", "DP004", "2024-12-10", "2024-12-11", 0, 0, "closed"],
+      ["DC008", "DP004", "2025-01-10", "2025-01-11", 20000, 5000, "open"],
+      ["DC009", "DP005", "2025-01-05", "2025-01-06", 12500, 7500, "open"],
+      ["DC010", "DP006", "2025-01-31", "2025-01-31", 5000, 5000, "open"],
+      ["DC011", "DP007", "2025-01-08", "2025-01-09", 0, 10000, "open"],
+      ["DC012", "DP008", "2025-01-09", "2025-01-10", 30000, 0, "closed"],
+      ["DC013", "DP009", "2025-01-12", "2025-01-13", 8000, 2000, "open"],
+      ["DC014", "DP010", "2025-01-14", "2025-01-15", 12000, 3000, "open"],
+      ["DC015", "DP011", "2025-01-17", "2025-01-18", 0, 0, "closed"],
+      ["DC016", "DP012", "2025-01-22", "2025-01-23", 40000, 10000, "open"]
+    ]
+  },
+  "development_expected": {
+    "policy_term_keys": [
+      ["DP001", "T01"], ["DP002", "T01"], ["DP003", "T01"], ["DP004", "T01"],
+      ["DP001", "T02"], ["DP002", "T02"], ["DP003", "T02"], ["DP004", "T02"],
+      ["DP005", "T01"], ["DP006", "T01"], ["DP007", "T01"], ["DP008", "T01"],
+      ["DP009", "T01"], ["DP010", "T01"], ["DP011", "T01"], ["DP012", "T01"],
+      ["DP013", "T01"], ["DP014", "T01"], ["DP015", "T01"], ["DP016", "T01"],
+      ["DP017", "T01"], ["DP018", "T01"], ["DP019", "T01"], ["DP020", "T01"]
+    ],
+    "claim_ids": ["DC001", "DC002", "DC003", "DC004", "DC005", "DC006", "DC007", "DC008", "DC009", "DC010", "DC011", "DC012", "DC013", "DC014", "DC015", "DC016"],
+    "claim_links": {
+      "DC001": {"policy_key": ["DP001", "T01"], "claim_row": 2, "policy_row": 2},
+      "DC002": {"policy_key": ["DP001", "T02"], "claim_row": 3, "policy_row": 6},
+      "DC003": {"policy_key": ["DP002", "T01"], "claim_row": 4, "policy_row": 3},
+      "DC004": {"policy_key": ["DP002", "T02"], "claim_row": 5, "policy_row": 7},
+      "DC005": {"policy_key": ["DP003", "T01"], "claim_row": 6, "policy_row": 4},
+      "DC006": {"policy_key": ["DP003", "T02"], "claim_row": 7, "policy_row": 8},
+      "DC007": {"policy_key": ["DP004", "T01"], "claim_row": 8, "policy_row": 5},
+      "DC008": {"policy_key": ["DP004", "T02"], "claim_row": 9, "policy_row": 9},
+      "DC009": {"policy_key": ["DP005", "T01"], "claim_row": 10, "policy_row": 10},
+      "DC010": {"policy_key": ["DP006", "T01"], "claim_row": 11, "policy_row": 11},
+      "DC011": {"policy_key": ["DP007", "T01"], "claim_row": 12, "policy_row": 12},
+      "DC012": {"policy_key": ["DP008", "T01"], "claim_row": 13, "policy_row": 13},
+      "DC013": {"policy_key": ["DP009", "T01"], "claim_row": 14, "policy_row": 14},
+      "DC014": {"policy_key": ["DP010", "T01"], "claim_row": 15, "policy_row": 15},
+      "DC015": {"policy_key": ["DP011", "T01"], "claim_row": 16, "policy_row": 16},
+      "DC016": {"policy_key": ["DP012", "T01"], "claim_row": 17, "policy_row": 17}
+    },
+    "counts": {"policy_term_count": 24, "distinct_policy_count": 20, "claim_count": 16},
+    "earned_exposure_vehicle_years": "1.666660",
+    "financial_controls_cents": {"earned_premium": 297500, "paid_loss_to_date": 190000, "case_reserve": 105000, "reported_incurred_loss": 295000},
+    "count_controls": {"policy_term_count": 24, "claim_count": 16},
+    "reconciliation_statuses": {
+      "earned_premium": "matched", "paid_loss_to_date": "matched", "case_reserve": "matched",
+      "reported_incurred_loss": "matched", "policy_term_count": "matched", "claim_count": "matched"
+    },
+    "findings": [
+      {
+        "label": "signed_premium_adjustment",
+        "severity": "review",
+        "workbook": "Policies.xlsx", "sheet": "Policies", "row": 4, "field": "earned_premium",
+        "rationale": "A source-supplied January adjustment of -CAD 25.00 belongs to historical DP003/T01. Retain it in monthly premium while reviewing the source rationale."
+      }
+    ]
+  },
+  "acceptance_source": {
+    "portfolio": "ACCEPT_AUTO_1C",
+    "policies": [
+      ["AP001", "T01", "2025-01-01", "2026-01-01", 10000, "0.083333"],
+      ["AP002", "T01", "2024-02-01", "2025-02-01", 15000, "0.083333"],
+      ["AP003", "T01", "2024-01-01", "2025-01-01", 0, "0.000000"],
+      ["AP003", "T02", "2025-01-01", "2026-01-01", 20000, "0.083333"]
+    ],
+    "claims": [
+      ["AC001", "AP001", "2025-01-15", "2025-01-16", 10000, 5000, "open"],
+      ["AC002", "AP002", "2025-01-20", "2025-01-21", 20000, 0, "closed"],
+      ["AC003", "AP003", "2024-12-20", "2024-12-21", 0, 0, "closed"]
+    ]
+  },
+  "acceptance_expected_inventory": {
+    "policy_term_keys": [["AP001", "T01"], ["AP002", "T01"], ["AP003", "T01"], ["AP003", "T02"]],
+    "claim_ids": ["AC001", "AC002", "AC003"],
+    "claim_links": {
+      "AC001": {"policy_key": ["AP001", "T01"], "claim_row": 2, "policy_row": 2},
+      "AC002": {"policy_key": ["AP002", "T01"], "claim_row": 3, "policy_row": 3},
+      "AC003": {"policy_key": ["AP003", "T01"], "claim_row": 4, "policy_row": 4}
+    },
+    "counts": {"policy_term_count": 4, "distinct_policy_count": 3, "claim_count": 3},
+    "earned_exposure_vehicle_years": "0.249999",
+    "financial_controls_cents": {"earned_premium": 45000, "paid_loss_to_date": 30000, "case_reserve": 5000, "reported_incurred_loss": 35000},
+    "count_controls": {"policy_term_count": 4, "claim_count": 3},
+    "reconciliation_statuses": {
+      "earned_premium": "matched", "paid_loss_to_date": "matched", "case_reserve": "matched",
+      "reported_incurred_loss": "matched", "policy_term_count": "matched", "claim_count": "matched"
+    },
+    "findings": []
+  },
+  "acceptance_cases": [
+    {
+      "case_id": "C01",
+      "purpose": "Valid claim on inclusive coverage start",
+      "review_status": "pending_owner_independent_review",
+      "changes": [
+        {"operation": "set_cell", "workbook": "Claims.xlsx", "sheet": "Claims", "source_row": 2, "row": 2, "field": "loss_date", "original_value": "2025-01-15", "replacement_value": "2025-01-01"}
+      ],
+      "observed_claim_ids": ["AC001", "AC002", "AC003"],
+      "observed_claim_links": {"AC001": ["AP001", "T01"], "AC002": ["AP002", "T01"], "AC003": ["AP003", "T01"]},
+      "missing_claim_ids": [],
+      "unexpected_claim_ids": [],
+      "observed_counts": {"policy_term_count": 4, "claim_count": 3},
+      "raw_count_variances": {"policy_term_count": 0, "claim_count": 0},
+      "raw_financial_totals_cents": {"earned_premium": 45000, "paid_loss_to_date": 30000, "case_reserve": 5000, "reported_incurred_loss": 35000},
+      "financial_controls_cents": {"earned_premium": 45000, "paid_loss_to_date": 30000, "case_reserve": 5000, "reported_incurred_loss": 35000},
+      "count_controls": {"policy_term_count": 4, "claim_count": 3},
+      "reconciliation_statuses": {
+        "earned_premium": "matched", "paid_loss_to_date": "matched", "case_reserve": "matched",
+        "reported_incurred_loss": "matched", "policy_term_count": "matched", "claim_count": "matched"
+      },
+      "claim_identifier_set_status": "matched",
+      "findings": [],
+      "reason": "Claims C2 equals Policies C2. The start is covered. Loss precedes the January 16 reported date."
+    },
+    {
+      "case_id": "C02",
+      "purpose": "Valid claim one day before exclusive coverage end",
+      "review_status": "pending_owner_independent_review",
+      "changes": [
+        {"operation": "set_cell", "workbook": "Claims.xlsx", "sheet": "Claims", "source_row": 3, "row": 3, "field": "loss_date", "original_value": "2025-01-20", "replacement_value": "2025-01-31"},
+        {"operation": "set_cell", "workbook": "Claims.xlsx", "sheet": "Claims", "source_row": 3, "row": 3, "field": "reported_date", "original_value": "2025-01-21", "replacement_value": "2025-01-31"}
+      ],
+      "observed_claim_ids": ["AC001", "AC002", "AC003"],
+      "observed_claim_links": {"AC001": ["AP001", "T01"], "AC002": ["AP002", "T01"], "AC003": ["AP003", "T01"]},
+      "missing_claim_ids": [],
+      "unexpected_claim_ids": [],
+      "observed_counts": {"policy_term_count": 4, "claim_count": 3},
+      "raw_count_variances": {"policy_term_count": 0, "claim_count": 0},
+      "raw_financial_totals_cents": {"earned_premium": 45000, "paid_loss_to_date": 30000, "case_reserve": 5000, "reported_incurred_loss": 35000},
+      "financial_controls_cents": {"earned_premium": 45000, "paid_loss_to_date": 30000, "case_reserve": 5000, "reported_incurred_loss": 35000},
+      "count_controls": {"policy_term_count": 4, "claim_count": 3},
+      "reconciliation_statuses": {
+        "earned_premium": "matched", "paid_loss_to_date": "matched", "case_reserve": "matched",
+        "reported_incurred_loss": "matched", "policy_term_count": "matched", "claim_count": "matched"
+      },
+      "claim_identifier_set_status": "matched",
+      "findings": [],
+      "reason": "Claims C3 and D3 are January 31. Policies D3 is February 1, so the loss is covered and reporting is within the closing valuation."
+    },
+    {
+      "case_id": "C03",
+      "purpose": "Valid signed premium adjustment",
+      "review_status": "pending_owner_independent_review",
+      "changes": [
+        {"operation": "set_cell", "workbook": "Policies.xlsx", "sheet": "Policies", "source_row": 4, "row": 4, "field": "earned_premium", "original_value": 0, "replacement_value": -25},
+        {"operation": "set_cell", "workbook": "Controls.xlsx", "sheet": "Controls", "source_row": 2, "row": 2, "field": "control_amount", "original_value": 450, "replacement_value": 425}
+      ],
+      "observed_claim_ids": ["AC001", "AC002", "AC003"],
+      "observed_claim_links": {"AC001": ["AP001", "T01"], "AC002": ["AP002", "T01"], "AC003": ["AP003", "T01"]},
+      "missing_claim_ids": [],
+      "unexpected_claim_ids": [],
+      "observed_counts": {"policy_term_count": 4, "claim_count": 3},
+      "raw_count_variances": {"policy_term_count": 0, "claim_count": 0},
+      "raw_financial_totals_cents": {"earned_premium": 42500, "paid_loss_to_date": 30000, "case_reserve": 5000, "reported_incurred_loss": 35000},
+      "financial_controls_cents": {"earned_premium": 42500, "paid_loss_to_date": 30000, "case_reserve": 5000, "reported_incurred_loss": 35000},
+      "count_controls": {"policy_term_count": 4, "claim_count": 3},
+      "reconciliation_statuses": {
+        "earned_premium": "matched", "paid_loss_to_date": "matched", "case_reserve": "matched",
+        "reported_incurred_loss": "matched", "policy_term_count": "matched", "claim_count": "matched"
+      },
+      "claim_identifier_set_status": "matched",
+      "findings": [
+        {
+          "label": "signed_premium_adjustment",
+          "severity": "review",
+          "evidence": [{"dataset": "C03", "workbook": "Policies.xlsx", "sheet": "Policies", "row": 4, "field": "earned_premium"}],
+          "rationale": "A documented source-supplied January credit of CAD 25.00 is attributed to historical AP003/T01. Include -25.00 in January premium with zero current exposure. Keep the review item visible."
+        }
+      ],
+      "reason": "100 + 150 - 25 + 200 = CAD 425.00. The separately specified candidate control is 425.00. This represents a source adjustment under the approved period conventions."
+    },
+    {
+      "case_id": "C04",
+      "purpose": "Omitted zero-dollar claim",
+      "review_status": "pending_owner_independent_review",
+      "changes": [
+        {
+          "operation": "remove_row", "workbook": "Claims.xlsx", "sheet": "Claims",
+          "source_row": 4, "row": 4, "field": "*",
+          "original_value": {
+            "claim_id": "AC003", "policy_id": "AP003", "loss_date": "2024-12-20",
+            "reported_date": "2024-12-21", "period_start": "2025-01-01", "period_end": "2025-02-01",
+            "valuation_date": "2025-01-31", "currency": "CAD",
+            "paid_loss_to_date": 0, "case_reserve": 0, "claim_status": "closed"
+          },
+          "replacement_value": null
+        }
+      ],
+      "observed_claim_ids": ["AC001", "AC002"],
+      "observed_claim_links": {"AC001": ["AP001", "T01"], "AC002": ["AP002", "T01"]},
+      "missing_claim_ids": ["AC003"],
+      "unexpected_claim_ids": [],
+      "observed_counts": {"policy_term_count": 4, "claim_count": 2},
+      "raw_count_variances": {"policy_term_count": 0, "claim_count": -1},
+      "raw_financial_totals_cents": {"earned_premium": 45000, "paid_loss_to_date": 30000, "case_reserve": 5000, "reported_incurred_loss": 35000},
+      "financial_controls_cents": {"earned_premium": 45000, "paid_loss_to_date": 30000, "case_reserve": 5000, "reported_incurred_loss": 35000},
+      "count_controls": {"policy_term_count": 4, "claim_count": 3},
+      "reconciliation_statuses": {
+        "earned_premium": "matched", "paid_loss_to_date": "indeterminate", "case_reserve": "indeterminate",
+        "reported_incurred_loss": "indeterminate", "policy_term_count": "matched", "claim_count": "variance"
+      },
+      "claim_identifier_set_status": "variance",
+      "findings": [
+        {
+          "label": "claim_count_variance", "severity": "blocking",
+          "evidence": [{"dataset": "C04", "workbook": "Controls.xlsx", "sheet": "Controls", "row": 7, "field": "expected_count"}],
+          "rationale": "Two observed claims versus the independent count of three gives -1."
+        },
+        {
+          "label": "missing_expected_claim_id", "severity": "blocking",
+          "evidence": [{"dataset": "acceptance_base", "workbook": "Claims.xlsx", "sheet": "Claims", "row": 4, "field": "claim_id"}],
+          "rationale": "The fixed expected inventory includes AC003. Its source row has zero paid and reserve amounts."
+        }
+      ],
+      "reason": "Removing AC003 subtracts zero from paid and reserves. The independently expected count and ID set expose the omission. All claim financial results are indeterminate while the population is incomplete."
+    },
+    {
+      "case_id": "C05",
+      "purpose": "Substituted claim identifier",
+      "review_status": "pending_owner_independent_review",
+      "changes": [
+        {"operation": "set_cell", "workbook": "Claims.xlsx", "sheet": "Claims", "source_row": 3, "row": 3, "field": "claim_id", "original_value": "AC002", "replacement_value": "AC999"}
+      ],
+      "observed_claim_ids": ["AC001", "AC999", "AC003"],
+      "observed_claim_links": {"AC001": ["AP001", "T01"], "AC999": ["AP002", "T01"], "AC003": ["AP003", "T01"]},
+      "missing_claim_ids": ["AC002"],
+      "unexpected_claim_ids": ["AC999"],
+      "observed_counts": {"policy_term_count": 4, "claim_count": 3},
+      "raw_count_variances": {"policy_term_count": 0, "claim_count": 0},
+      "raw_financial_totals_cents": {"earned_premium": 45000, "paid_loss_to_date": 30000, "case_reserve": 5000, "reported_incurred_loss": 35000},
+      "financial_controls_cents": {"earned_premium": 45000, "paid_loss_to_date": 30000, "case_reserve": 5000, "reported_incurred_loss": 35000},
+      "count_controls": {"policy_term_count": 4, "claim_count": 3},
+      "reconciliation_statuses": {
+        "earned_premium": "matched", "paid_loss_to_date": "indeterminate", "case_reserve": "indeterminate",
+        "reported_incurred_loss": "indeterminate", "policy_term_count": "matched", "claim_count": "indeterminate"
+      },
+      "claim_identifier_set_status": "variance",
+      "findings": [
+        {
+          "label": "missing_expected_claim_id", "severity": "blocking",
+          "evidence": [{"dataset": "acceptance_base", "workbook": "Claims.xlsx", "sheet": "Claims", "row": 3, "field": "claim_id"}],
+          "rationale": "The independent expected claim ID set includes AC002."
+        },
+        {
+          "label": "unexpected_claim_id", "severity": "blocking",
+          "evidence": [{"dataset": "C05", "workbook": "Claims.xlsx", "sheet": "Claims", "row": 3, "field": "claim_id"}],
+          "rationale": "AC999 is outside the fixed expected inventory, despite having the same policy, dates and amounts as the original row."
+        }
+      ],
+      "reason": "Three distinct IDs and all raw totals remain unchanged. The fixed expected set still requires AC002 and excludes AC999. Resolve identity and population before verifying claim financial results."
+    }
+  ]
+}

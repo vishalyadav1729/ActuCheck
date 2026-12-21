@@ -11,7 +11,7 @@
 | C03 | Preserve original inputs, make cleaning traceable, and require human approval for ambiguous mappings and consequential corrections. An unusual transaction can be valid. |
 | C04 | Use deterministic Python for financial calculations, transformations, reconciliation and approved business rules. Financial changes require human approval. |
 | C05 | Keep data validation and software verification distinct. Establish expected results independently, preserve an audit trail and measure productivity alongside accuracy. |
-| C06 | The owner accepted Phase 1A for its stated scope and authorized Phase 1B on 2026-12-20. This step creates six controlled development cases and a separate limitation illustration, their fixed expectations and fixture-integrity checks. Further implementation requires owner authorization. |
+| C06 | The owner authorized Phase 1C on 2026-12-21 for a modest development portfolio, five acceptance candidates, a versioned reference, an Excel guide and fixture-integrity checks. Earlier fixtures remain fixed. Candidates await independent owner review and further implementation requires owner authorization. |
 | C07 | The final portfolio release requires AI-assisted interpretation of unfamiliar schemas with column-mapping suggestions, plus plain-language exception explanations and audit summaries. Ambiguous or consequential suggestions require human review. Arbitrary AI-generated code is prohibited in workbook processing. External API integration requires explicit authorization. |
 
 ## Approved architecture and planned workflow

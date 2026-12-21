@@ -1,0 +1,216 @@
+{
+  "reference_id": "ACTUCHECK-PHASE1C-v1",
+  "review_status": "pending_owner_independent_review",
+  "workbooks": [
+    {
+      "path": "development/Policies.xlsx",
+      "sha256": "66693bec81b4a431ee7a5d5727ecd08111facd23b3f648ce43c6c800c8628845",
+      "workbook": "Policies.xlsx",
+      "sheet": "Policies",
+      "header_row": 1,
+      "first_data_row": 2,
+      "last_data_row": 25,
+      "record_count": 24
+    },
+    {
+      "path": "development/Claims.xlsx",
+      "sha256": "0917d9a85d7d536142a44380a7d4cd30d29dff8a17e34a17de90dfa46015965f",
+      "workbook": "Claims.xlsx",
+      "sheet": "Claims",
+      "header_row": 1,
+      "first_data_row": 2,
+      "last_data_row": 17,
+      "record_count": 16
+    },
+    {
+      "path": "development/Controls.xlsx",
+      "sha256": "4e3f96f88c97787322f77269de17ddcf172c21730875659bc8d2d719bd07d9d7",
+      "workbook": "Controls.xlsx",
+      "sheet": "Controls",
+      "header_row": 1,
+      "first_data_row": 2,
+      "last_data_row": 7,
+      "record_count": 6
+    },
+    {
+      "path": "acceptance/base/Policies.xlsx",
+      "sha256": "a3df9cc5b668e40cd20291e20301821f69f0b9155e5d94dbb5126312a90c3904",
+      "workbook": "Policies.xlsx",
+      "sheet": "Policies",
+      "header_row": 1,
+      "first_data_row": 2,
+      "last_data_row": 5,
+      "record_count": 4
+    },
+    {
+      "path": "acceptance/base/Claims.xlsx",
+      "sha256": "9dc2c641c16a497566a1c331fd5cb214fab8d7e9ff34d2e8797295a1a4e3696e",
+      "workbook": "Claims.xlsx",
+      "sheet": "Claims",
+      "header_row": 1,
+      "first_data_row": 2,
+      "last_data_row": 4,
+      "record_count": 3
+    },
+    {
+      "path": "acceptance/base/Controls.xlsx",
+      "sha256": "2d9fcf9f39b334d2dd89d82e604ec77bbe47122f5f78f2756d23e0733072949a",
+      "workbook": "Controls.xlsx",
+      "sheet": "Controls",
+      "header_row": 1,
+      "first_data_row": 2,
+      "last_data_row": 7,
+      "record_count": 6
+    },
+    {
+      "path": "acceptance/C01/Policies.xlsx",
+      "sha256": "a3df9cc5b668e40cd20291e20301821f69f0b9155e5d94dbb5126312a90c3904",
+      "workbook": "Policies.xlsx",
+      "sheet": "Policies",
+      "header_row": 1,
+      "first_data_row": 2,
+      "last_data_row": 5,
+      "record_count": 4
+    },
+    {
+      "path": "acceptance/C01/Claims.xlsx",
+      "sha256": "11ef6a738b19e077e4b4bd77bb74d3d4d78b32430c16da0e63a5749e32c7eda3",
+      "workbook": "Claims.xlsx",
+      "sheet": "Claims",
+      "header_row": 1,
+      "first_data_row": 2,
+      "last_data_row": 4,
+      "record_count": 3
+    },
+    {
+      "path": "acceptance/C01/Controls.xlsx",
+      "sha256": "2d9fcf9f39b334d2dd89d82e604ec77bbe47122f5f78f2756d23e0733072949a",
+      "workbook": "Controls.xlsx",
+      "sheet": "Controls",
+      "header_row": 1,
+      "first_data_row": 2,
+      "last_data_row": 7,
+      "record_count": 6
+    },
+    {
+      "path": "acceptance/C02/Policies.xlsx",
+      "sha256": "a3df9cc5b668e40cd20291e20301821f69f0b9155e5d94dbb5126312a90c3904",
+      "workbook": "Policies.xlsx",
+      "sheet": "Policies",
+      "header_row": 1,
+      "first_data_row": 2,
+      "last_data_row": 5,
+      "record_count": 4
+    },
+    {
+      "path": "acceptance/C02/Claims.xlsx",
+      "sha256": "af43f1f65e369fd0ccb4d6d608ba27ed9822f2246e84334bd590385b42b7f045",
+      "workbook": "Claims.xlsx",
+      "sheet": "Claims",
+      "header_row": 1,
+      "first_data_row": 2,
+      "last_data_row": 4,
+      "record_count": 3
+    },
+    {
+      "path": "acceptance/C02/Controls.xlsx",
+      "sha256": "2d9fcf9f39b334d2dd89d82e604ec77bbe47122f5f78f2756d23e0733072949a",
+      "workbook": "Controls.xlsx",
+      "sheet": "Controls",
+      "header_row": 1,
+      "first_data_row": 2,
+      "last_data_row": 7,
+      "record_count": 6
+    },
+    {
+      "path": "acceptance/C03/Policies.xlsx",
+      "sha256": "817daadade5dc9e111dd75756af7495d9ff0491cbc3743c04cedad5ea2761615",
+      "workbook": "Policies.xlsx",
+      "sheet": "Policies",
+      "header_row": 1,
+      "first_data_row": 2,
+      "last_data_row": 5,
+      "record_count": 4
+    },
+    {
+      "path": "acceptance/C03/Claims.xlsx",
+      "sha256": "9dc2c641c16a497566a1c331fd5cb214fab8d7e9ff34d2e8797295a1a4e3696e",
+      "workbook": "Claims.xlsx",
+      "sheet": "Claims",
+      "header_row": 1,
+      "first_data_row": 2,
+      "last_data_row": 4,
+      "record_count": 3
+    },
+    {
+      "path": "acceptance/C03/Controls.xlsx",
+      "sha256": "6051f5f601d71d9d4377d1072d4546c0dea64266dedb4202316fac7fb5da8cd4",
+      "workbook": "Controls.xlsx",
+      "sheet": "Controls",
+      "header_row": 1,
+      "first_data_row": 2,
+      "last_data_row": 7,
+      "record_count": 6
+    },
+    {
+      "path": "acceptance/C04/Policies.xlsx",
+      "sha256": "a3df9cc5b668e40cd20291e20301821f69f0b9155e5d94dbb5126312a90c3904",
+      "workbook": "Policies.xlsx",
+      "sheet": "Policies",
+      "header_row": 1,
+      "first_data_row": 2,
+      "last_data_row": 5,
+      "record_count": 4
+    },
+    {
+      "path": "acceptance/C04/Claims.xlsx",
+      "sha256": "49dc32a899c4abe5dedbf5fd1258159ce28f9e6e30c06b80cbc187c3e03e9f0c",
+      "workbook": "Claims.xlsx",
+      "sheet": "Claims",
+      "header_row": 1,
+      "first_data_row": 2,
+      "last_data_row": 3,
+      "record_count": 2
+    },
+    {
+      "path": "acceptance/C04/Controls.xlsx",
+      "sha256": "2d9fcf9f39b334d2dd89d82e604ec77bbe47122f5f78f2756d23e0733072949a",
+      "workbook": "Controls.xlsx",
+      "sheet": "Controls",
+      "header_row": 1,
+      "first_data_row": 2,
+      "last_data_row": 7,
+      "record_count": 6
+    },
+    {
+      "path": "acceptance/C05/Policies.xlsx",
+      "sha256": "a3df9cc5b668e40cd20291e20301821f69f0b9155e5d94dbb5126312a90c3904",
+      "workbook": "Policies.xlsx",
+      "sheet": "Policies",
+      "header_row": 1,
+      "first_data_row": 2,
+      "last_data_row": 5,
+      "record_count": 4
+    },
+    {
+      "path": "acceptance/C05/Claims.xlsx",
+      "sha256": "7d857753c0ae3d9cde63a7c0aa6dccf083cf248acad7c54e7769fbf4651ab7b0",
+      "workbook": "Claims.xlsx",
+      "sheet": "Claims",
+      "header_row": 1,
+      "first_data_row": 2,
+      "last_data_row": 4,
+      "record_count": 3
+    },
+    {
+      "path": "acceptance/C05/Controls.xlsx",
+      "sha256": "2d9fcf9f39b334d2dd89d82e604ec77bbe47122f5f78f2756d23e0733072949a",
+      "workbook": "Controls.xlsx",
+      "sheet": "Controls",
+      "header_row": 1,
+      "first_data_row": 2,
+      "last_data_row": 7,
+      "record_count": 6
+    }
+  ]
+}

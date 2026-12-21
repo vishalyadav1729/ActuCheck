@@ -74,6 +74,12 @@ The [DEMO_AUTO reference](../tests/fixtures/golden/REFERENCE.md) records workboo
 
 The owner accepted Phase 1A for its stated scope and authorized the six [controlled development cases and separate limitation illustration](../tests/fixtures/development/README.md) on 2026-12-20. The fixed manifest records owner-specified edits, independent diagnostics and expected outcomes before generation. Fixture tests compare each workbook against the golden source and check its fixed expectations, unchanged fields, count evidence and golden hashes. They inspect the workbooks directly. On 2026-12-20, `python -m pytest -q` returned **44 passed in 8.12 seconds**, comprising 34 Phase 1B checks and the 10 Phase 1A checks. Passing these checks establishes fixture integrity. Later application tests must exercise the approved engine entry points to establish application behavior.
 
+### Phase 1C candidate evidence
+
+The owner authorized Phase 1C on 2026-12-21. The [versioned reference](../tests/fixtures/phase1c/REFERENCE_v1.md) and its JSON specify records, identifier inventories, source-row links, hand arithmetic, findings and reconciliation statuses before workbook generation. The modest development portfolio has 24 policy terms and 16 claims. Five small acceptance candidates cover valid coverage boundaries, a signed premium adjustment, a zero-dollar omission and an ID substitution. Candidate expectations remain **pending independent owner review**.
+
+On 2026-12-21, `python scripts/generate_phase1c_fixtures.py tests/fixtures/phase1c` created 21 workbooks and a workbook hash manifest. Then `python -m pytest -q` returned **75 passed in 13.43 seconds**, including the 44 existing checks and 31 Phase 1C checks. The new checks inspect source records, fixed arithmetic, ID sets, coverage links, exact case changes, preserved cells and formats, generated hashes, reproduction, overwrite protection and original golden hashes. Passing fixture checks establishes the prepared files and their reference consistency. Application behavior and acceptance approval require later evidence and owner review.
+
 ## Reproducibility and productivity
 
 - Rerun the same inputs, configuration, approvals and software version in a clean output folder. Compare normalized findings, eligible rows, amounts, statuses and audit content. Exclude the execution-specific IDs, timestamps and paths listed in the specification. Capture input and approval hashes, Python and dependency versions, commands and reference versions.

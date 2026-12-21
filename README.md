@@ -23,7 +23,7 @@ The planned first release uses a local Python command line to check workbook sch
 
 ## Development status
 
-On 2026-12-20, the owner accepted Phase 1A for its stated scope and authorized Phase 1B. The project contains [blank templates](templates), the accepted [DEMO_AUTO golden reference](tests/fixtures/golden/REFERENCE.md), and [controlled development cases](tests/fixtures/development/README.md) with fixture-integrity checks. The golden reference remains fixed. Further implementation requires owner authorization.
+The owner authorized Phase 1C on 2026-12-21. The project contains [blank templates](templates), the accepted [DEMO_AUTO golden reference](tests/fixtures/golden/REFERENCE.md), [Phase 1B development cases](tests/fixtures/development/README.md), and a [Phase 1C development portfolio and acceptance candidates](tests/fixtures/phase1c/REVIEW_GUIDE.md). The new candidates and reference await independent owner review. Further implementation requires owner authorization.
 
 ## Project documents
 
