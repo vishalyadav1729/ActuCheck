@@ -50,3 +50,8 @@ CLAIM_LINK_FIELDS = {
     "claim_id", "policy_id", "loss_date", "reported_date", "period_start",
     "period_end", "valuation_date", "currency",
 }
+
+PHASE3_ARTIFACTS = (
+    "Cleaned_Policies.xlsx", "Cleaned_Claims.xlsx", "Reconciliation_Report.xlsx",
+    "Audit_Trail.xlsx", "run_receipt.json",
+)

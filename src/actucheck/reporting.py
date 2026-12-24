@@ -6,11 +6,13 @@ import os
 from dataclasses import asdict
 from datetime import date, datetime
 from decimal import Decimal
+from hashlib import sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from openpyxl import Workbook
 from openpyxl.styles import Font
+from openpyxl.cell.cell import ILLEGAL_CHARACTERS_RE
 
 from .schema import FIELDS, ROLE_ORDER, RULE_VERSION, SCHEMA_VERSION
 
@@ -40,7 +42,12 @@ def append_sheet(workbook, name, headers, rows):
         sheet.append([None] * len(headers))
         for column, value in enumerate(row, start=1):
             cell = sheet.cell(sheet.max_row, column)
+            if type(value) is int and abs(value) >= 10 ** 15:
+                value = str(value)
             if isinstance(value, str):
+                value = ILLEGAL_CHARACTERS_RE.sub(
+                    lambda match: f"[U+{ord(match.group()):04X}]", value,
+                )
                 if len(value) > 32767:
                     value = value[:32720] + " [full value in evidence.json]"
                 cell.value = value
@@ -54,7 +61,7 @@ def append_sheet(workbook, name, headers, rows):
         sheet.column_dimensions[cell.column_letter].width = min(45, max(15, len(str(cell.value)) + 2))
 
 
-def write_reports(output_directory, scope, inputs, findings, links):
+def write_reports(output_directory, scope, inputs, findings, links, phase3=None):
     findings.sort(key=lambda item: (
         ROLE_ORDER[item.source.role], item.source.worksheet, item.source.row,
         item.source.column, item.source.field, item.rule_id, item.explanation,
@@ -102,7 +109,8 @@ def write_reports(output_directory, scope, inputs, findings, links):
         "workbook_role", "workbook", "worksheet", "sha256", "data_rows_read", "schema_available",
     ), [
         (sheet.source.role, sheet.source.workbook, sheet.source.worksheet, sheet.source.sha256,
-         len(sheet.records), sheet.available) for sheet in inputs.values()
+         len(phase3["original_inputs"][sheet.source.role].records) if phase3 else len(sheet.records),
+         sheet.available) for sheet in inputs.values()
     ])
     settings = {
         "schema_version": SCHEMA_VERSION, "rule_version": RULE_VERSION,
@@ -112,6 +120,11 @@ def write_reports(output_directory, scope, inputs, findings, links):
         "blocking_findings": counts["blocking"], "review_findings": counts["review"],
         "informational_findings": counts["informational"],
     }
+    if phase3 is not None:
+        settings.update({
+            "phase3_rule_version": phase3["version"], "dataset_version": phase3["dataset_version"],
+            "dataset_status": phase3["dataset_status"], "processing_status": "completed",
+        })
     append_sheet(workbook, "Run", ("setting", "value"), list(settings.items()))
     evidence = {
         "run": settings,
@@ -122,6 +135,9 @@ def write_reports(output_directory, scope, inputs, findings, links):
         "findings": [asdict(item) for item in findings],
         "links": [asdict(link) for link in links],
     }
+    if phase3 is not None:
+        from .phase3_reporting import phase3_evidence
+        evidence["phase3"] = phase3_evidence(phase3)
     output_directory = Path(output_directory)
     with TemporaryDirectory(prefix=".actucheck-", dir=output_directory) as staging:
         staging = Path(staging)
@@ -130,6 +146,23 @@ def write_reports(output_directory, scope, inputs, findings, links):
             encoding="utf-8",
         )
         workbook.save(staging / "Exception_Report.xlsx")
-        os.replace(staging / "evidence.json", output_directory / "evidence.json")
-        os.replace(staging / "Exception_Report.xlsx", output_directory / "Exception_Report.xlsx")
+        artifacts = ["evidence.json"]
+        if phase3 is not None:
+            from .phase3_reporting import write_phase3_artifacts
+            write_phase3_artifacts(staging, scope, inputs, phase3)
+            artifacts.extend((
+                "Cleaned_Policies.xlsx", "Cleaned_Claims.xlsx",
+                "Reconciliation_Report.xlsx", "Audit_Trail.xlsx",
+            ))
+        artifacts.append("Exception_Report.xlsx")
+        if phase3 is not None:
+            receipt = {
+                "processing_status": "completed", "validation_status": status,
+                "dataset_version": phase3["dataset_version"], "dataset_status": phase3["dataset_status"],
+                "artifacts": {name: sha256((staging / name).read_bytes()).hexdigest() for name in artifacts},
+            }
+            (staging / "run_receipt.json").write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
+            artifacts.append("run_receipt.json")
+        for name in artifacts:
+            os.replace(staging / name, output_directory / name)
     return status, counts

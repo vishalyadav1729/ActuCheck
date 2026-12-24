@@ -11,7 +11,7 @@
 | C03 | Preserve original inputs, make cleaning traceable, and require human approval for ambiguous mappings and consequential corrections. An unusual transaction can be valid. |
 | C04 | Use deterministic Python for financial calculations, transformations, reconciliation and approved business rules. Financial changes require human approval. |
 | C05 | Keep data validation and software verification distinct. Establish expected results independently, preserve an audit trail and measure productivity alongside accuracy. |
-| C06 | The owner accepted the five Phase 1C candidates as reference cases and authorized Phase 2 on 2026-12-21. Implement local intake, validation, coverage linkage and exception reporting while preserving the fixed fixtures. Phase 3 covers corrections, count and financial comparisons and reconciliation. |
+| C06 | The owner accepted Phase 2 for its reviewed scope and authorized Phase 3 on 2026-12-24. Add approved corrections, population checks and exact-cent financial reconciliation while preserving accepted fixtures and validation-only command behavior. |
 | C07 | The final portfolio release requires AI-assisted interpretation of unfamiliar schemas with column-mapping suggestions, plus plain-language exception explanations and audit summaries. Ambiguous or consequential suggestions require human review. Arbitrary AI-generated code is prohibited in workbook processing. External API integration requires explicit authorization. |
 
 ## Approved architecture and planned workflow
@@ -87,6 +87,16 @@ Field semantics and inclusion rules are in the [data dictionary](DATA_DICTIONARY
 The [local command guide](CLI_GUIDE.md) documents the repository-root entry point, XLSX and worksheet arguments, monthly scope, output path, exit codes and report inspection. Each run publishes `Exception_Report.xlsx` with Findings, Claim_Links, Inputs and Run sheets, plus full canonical cell evidence in `evidence.json`. The input hashes identify the exact bytes parsed. Findings use the versioned rule catalog and sort consistently. Spreadsheet-facing strings are inert text.
 
 Successful coverage links rely on valid keys, coverage dates and run scope. Monetary-field validity remains separately observable. Structural failures retain evidence for the other workbook roles and produce a blocked exception report when the output location is available.
+
+## Phase 3 processing and release
+
+The existing command enables Phase 3 with `--reconcile` and optional `--expected-inventory`, `--corrections` and `--release-approval` JSON inputs. Population comparisons distinguish observed physical/distinct counts from verified counts and compare explicitly supplied expected identifiers in both directions. Financial comparisons retain independent metric dependencies, exact cents, source references, blockers and diagnostic subtotals.
+
+Reviewer actions are batch-checked against original input identities and values, then applied to a derived record copy. Revalidation and linkage run again before comparison. Original rows, original findings and before/after values remain in audit evidence. Exclusions require independently comparable submitted controls.
+
+The run additionally publishes the four planned cleaned, reconciliation and audit workbooks. Dataset versions cover canonical contents, source hashes, scope, rule version and review decisions. Datasets remain provisional until exact-version release approval passes its gates. A completed `run_receipt.json` is the publication marker for all artifact hashes. Processing completion, validation outcome and dataset approval are separate states.
+
+Negative-balance eligibility holds are explicitly proposed under D18. Their affected metric remains indeterminate with unresolved-review state and diagnostic amounts pending owner decision.
 
 ## Separate public-data demonstration
 

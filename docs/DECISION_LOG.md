@@ -117,3 +117,15 @@ Implement the canonical schemas, literal-cell validation, exact-cent parsing, so
 **Pending owner decision for Phase 3.** Determine financial eligibility from source evidence for negative cumulative paid balances, negative ending reserves and negative exposure adjustments. Phase 2 preserves these values and issues review findings under the [rule catalog](DATA_DICTIONARY.md#phase-2-rule-catalog). The accepted C03 signed premium adjustment retains its sign and its review finding.
 
 Duplicate disposition and resolution of overlapping or invalid candidate terms require source-supported human decisions. The CLI retains the affected physical rows and candidate evidence. These unresolved cases remain visible in the exception report.
+
+## D17 — Phase 2 acceptance and Phase 3 authorization
+
+**Approved 2026-12-24 by the project owner, Vishal Yadav.** Phase 2 is accepted for its reviewed scope. Implement approved corrections, independent population checks, financial reconciliation and the four additional workbooks through the existing CLI. Preserve accepted fixtures, expected results and existing validation-only behavior. Production processing uses submitted inputs and optional inventories.
+
+Require input-bound correction approvals, source evidence, explicit duplicate dispositions, comparable controls for population exclusions and explicit approval of the exact derived dataset version before release. Keep processing completion separate from dataset approval. Changes remain local and uncommitted.
+
+## D18 — Proposed unresolved-review dependencies
+
+**Proposed for owner review, 2026-12-24.** Hold negative cumulative paid balances as unresolved reviews for paid and incurred. Hold negative ending reserves for reserve and incurred. Hold negative exposure adjustments for earned premium. Keep the affected reconciliation status indeterminate, retain diagnostic subtotals and preserve independent population results when keys and scope are established. An independent reserve amount can be verified when only paid is missing or held, provided shared population and eligibility checks pass.
+
+This conservative hold is implementation handling pending the owner's eligibility decision. It records no approval to include, exclude or change an unusual balance. Final dataset approval cannot override an unresolved hold.

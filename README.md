@@ -23,7 +23,7 @@ The planned first release uses a local Python command line to check workbook sch
 
 ## Development status
 
-The owner accepted the five Phase 1C reference cases and authorized Phase 2 on 2026-12-21. The [local command](docs/CLI_GUIDE.md) reads the canonical workbooks, validates cells and keys, links claims to coverage, and writes an exception report with source evidence. The project retains [blank templates](templates), the accepted [golden reference](tests/fixtures/golden/REFERENCE.md), [Phase 1B cases](tests/fixtures/development/README.md), and the [Phase 1C reference portfolio and cases](tests/fixtures/phase1c/REVIEW_GUIDE.md).
+The owner accepted Phase 2 for its reviewed scope and authorized Phase 3 on 2026-12-24. The [local command](docs/CLI_GUIDE.md) adds approved corrections, independent population checks and exact-cent reconciliation with `--reconcile`. It retains validation-only behavior, source evidence and the accepted [golden reference](tests/fixtures/golden/REFERENCE.md), [Phase 1B cases](tests/fixtures/development/README.md), and [Phase 1C reference cases](tests/fixtures/phase1c/REVIEW_GUIDE.md). Derived datasets remain provisional until exact-version release approval.
 
 ## Project documents
 

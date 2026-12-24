@@ -92,6 +92,24 @@ Regression checks initially exposed dates in monetary/count fields being treated
 
 The final command `python -m pytest -q` returned **130 passed in 69.10 seconds**, comprising 55 application checks and the 75 existing fixture checks. All 64 existing fixture and support files retained their pre-work hashes. The [command guide](CLI_GUIDE.md) supplies two reproducible PowerShell examples and the report rows to inspect. This evidence covers intake, validation, linkage and reporting. Financial reconciliation, correction approval, overall detection precision/recall, blind evaluation and broader release verification remain for later phases.
 
+### Phase 3 application evidence
+
+The owner accepted Phase 2 for its reviewed scope and authorized Phase 3 on 2026-12-24 under D17. The new application tests invoke the existing CLI with `--reconcile` and inspect all actual exported workbooks, evidence and the completed receipt. The original validation-only tests retain their expected behavior.
+
+Fixed-reference comparisons cover the golden counts, financial totals and links, B01–B06, C01–C05 and I01. C05 uses an explicitly submitted independent inventory derived from the reviewed reference in test code. Production modules load no fixture manifests or expected-result files. Tests also exercise the optional-inventory limitation, identifier comparison in both directions and conflicting independent inventory/count sources.
+
+Correction checks cover exact source hashes and values, required reviewer metadata, whole-batch rejection, duplicate dispositions, comparable-control exclusions, identifier corrections, revalidation failures, preserved original audit rows, and separate exact-version release approval. A correction approval does not automatically approve dataset release. Review acknowledgement cannot override unresolved negative-balance holds.
+
+Dependency checks establish that missing paid data leaves an otherwise established reserve amount verifiable and vice versa. Proposed holds for negative paid/reserve/exposure remain explicitly unresolved. CAD diagnostic subtotals exclude foreign or unknown currencies while preserving those rows in evidence. Exact large cent values remain intact in JSON and spreadsheet-safe text. Receipt hashes, normalized report contents and original input preservation are verified.
+
+Three selected financial mutations are checked in isolated package copies against passing fixed-reference oracles. Omitting reserves from incurred fails the golden incurred oracle. Reversing the variance sign fails B04's +CAD 100.00 oracle. Bypassing population blockers fails B05's indeterminate-reserve oracle. The two Phase 2 coverage mutations remain in the full suite.
+
+Development verification included `python -m pytest -q tests/test_reconciliation_cli.py`, which returned **39 passed in 88.01 seconds** before the additional regressions. A subsequent full run returned **177 passed in 188.29 seconds**. Focused checks for blank-original audit preservation and unrepresentable correction literals returned **2 passed, 45 deselected in 4.65 seconds**. Focused CAD diagnostic checks returned **2 passed, 47 deselected in 4.67 seconds**.
+
+Five direct CLI scenarios were also executed with the three submitted workbook arguments, monthly scope and `--reconcile`. Golden and I01 returned exit 0 with matched aggregates. B05 and inventory-backed C05 returned exit 2 with indeterminate claim financial results. B04 with a verification-only synthetic reviewer record returned exit 0 and golden totals after correction. These saved examples remain provisional. The PowerShell parser accepted all five examples in the CLI guide.
+
+The final command `python -m pytest -q` returned **179 passed in 196.98 seconds**, comprising the retained 130 checks and 49 Phase 3 checks. All 60 accepted fixture, reference, generator and dependency files retained their original hashes. `git diff --check` found no whitespace errors. The five selected coverage/financial mutations were detected by independent behavior oracles. Overall release precision/recall, productivity benchmarking and blind evaluation remain future evidence.
+
 ## Reproducibility and productivity
 
 - Rerun the same inputs, configuration, approvals and software version in a clean output folder. Compare normalized findings, eligible rows, amounts, statuses and audit content. Exclude the execution-specific IDs, timestamps and paths listed in the specification. Capture input and approval hashes, Python and dependency versions, commands and reference versions.

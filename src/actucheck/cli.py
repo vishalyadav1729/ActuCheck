@@ -12,6 +12,7 @@ from .intake import read_input
 from .linkage import link_claims
 from .models import Scope
 from .reporting import write_reports
+from .schema import PHASE3_ARTIFACTS
 from .validation import validate_inputs
 
 
@@ -32,12 +33,15 @@ def month_scope(portfolio, month):
 
 
 @contextmanager
-def output_workspace(directory):
+def output_workspace(directory, reconcile=False):
     directory.mkdir(parents=True, exist_ok=True)
     lock = directory / ".actucheck.lock"
     lock.open("x").close()
     try:
-        for name in ("Exception_Report.xlsx", "evidence.json"):
+        targets = ("Exception_Report.xlsx", "evidence.json")
+        if reconcile:
+            targets += PHASE3_ARTIFACTS
+        for name in targets:
             if (directory / name).exists():
                 raise FileExistsError(f"{directory / name} already exists. Select another output directory.")
         yield
@@ -53,25 +57,40 @@ def main(argv=None):
     parser.add_argument("--portfolio", required=True)
     parser.add_argument("--month", required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
+    parser.add_argument("--reconcile", action="store_true", help="Enable Phase 3 population and financial checks.")
+    parser.add_argument("--expected-inventory", type=Path)
+    parser.add_argument("--corrections", type=Path)
+    parser.add_argument("--release-approval", type=Path)
     args = parser.parse_args(argv)
+    if not args.reconcile and any((args.expected_inventory, args.corrections, args.release_approval)):
+        parser.error("Use --reconcile with inventory, correction or release approval files.")
     try:
         scope = month_scope(args.portfolio, args.month)
     except (ValueError, OverflowError) as error:
         parser.error(str(error))
     try:
-        with output_workspace(args.output_dir):
+        with output_workspace(args.output_dir, args.reconcile):
             findings = []
             inputs = {
                 role: read_input(
                     role, getattr(args, role.lower()), getattr(args, f"{role.lower()}_sheet"), findings,
                 ) for role in ("Policies", "Claims", "Controls")
             }
+            intake_findings = list(findings)
             validate_inputs(inputs, scope, findings)
             links = link_claims(inputs, findings)
-            status, counts = write_reports(args.output_dir, scope, inputs, findings, links)
+            phase3 = None
+            if args.reconcile:
+                from .reconciliation import process_phase3
+                inputs, findings, links, phase3 = process_phase3(
+                    scope, inputs, findings, links, intake_findings, args,
+                )
+            status, counts = write_reports(args.output_dir, scope, inputs, findings, links, phase3)
     except (OSError, ValueError) as error:
         print(f"ActuCheck could not complete the run: {error}", file=sys.stderr)
         return 3
     print(f"Exception report written to {args.output_dir / 'Exception_Report.xlsx'}")
     print(f"Validation {status}. Blocking findings {counts['blocking']}. Review findings {counts['review']}.")
+    if phase3 is not None:
+        print(f"Processing completed. Dataset {phase3['dataset_status']} ({phase3['dataset_version']}).")
     return {"clean": 0, "review_required": 1, "blocked": 2}[status]

@@ -135,3 +135,38 @@ Rule version `phase2-v1` uses the IDs below. Field-specific explanations and sou
 | REV005 | Review | A closed claim has a nonzero reserve. |
 
 Negative balances and exposure, overlapping terms and duplicate dispositions require source-supported reviewer decisions. The accepted signed premium example remains a review finding with its amount preserved. Financial eligibility decisions and reconciliation follow in Phase 3.
+
+## Phase 3 comparisons and approval records
+
+Phase 3 is enabled explicitly with `--reconcile`. The [CLI guide](CLI_GUIDE.md#phase-3-optional-documents) defines version 1 optional JSON inventories, correction actions and release approval. These are submitted run inputs. Accepted fixture references remain confined to verification.
+
+Physical input data rows, active derived rows and observed distinct identifiers are diagnostics separate from verified populations. Policy-term identifiers are `(policy_id, term_id)` within the selected month. Claim identifiers are claim IDs at closing valuation. Compare unique keys and scope independently of missing monetary fields. Unresolved duplicates, invalid population scope, required claim eligibility or identifier membership prevent verification. A known count difference on an otherwise established population is a variance. Contradictory independent inventories and count controls are indeterminate.
+
+| Metric | Shared dependencies | Field-specific dependencies |
+| --- | --- | --- |
+| Earned premium | Established policy-term population, term key, coverage and reporting scope, comparable independent control | Earned premium on every active term; proposed unresolved hold for negative exposure |
+| Cumulative paid indemnity | Established claim population, valid claim status and coverage link, reporting/valuation scope, comparable independent control | Parsed paid to date on every claim; proposed unresolved hold for negative cumulative paid |
+| Closing case reserves | Established claim population, valid claim status and coverage link, reporting/valuation scope, comparable independent control | Parsed ending reserve on every claim; proposed unresolved hold for negative ending reserves |
+| Reported incurred | Established claim population and eligibility, comparable incurred control | Both parsed paid and reserve on every claim; holds for either unresolved negative component |
+
+Financial controls are compared independently. A missing paid control does not invalidate a valid incurred control when the underlying paid/reserve data and shared eligibility are established. Missing paid data makes incurred indeterminate while leaving a valid independent reserve comparison available.
+
+Reported incurred is the exact sum of paid plus reserves. Verified monetary values use integer CAD cents and zero tolerance. Signed variance is verified amount minus control. Indeterminate results have no verified amount or variance. Diagnostic CAD subtotals contain parsed amounts from rows whose currency is established as CAD. Foreign or unknown currencies remain in evidence and block affected results. Incurred diagnostics use rows with both parsed components. Subtotals retain signs and unresolved duplicate contributions.
+
+| Rule | Severity | Phase 3 meaning |
+| --- | --- | --- |
+| COR001 | Blocking | Reviewer document cannot be read or has an invalid version/JSON structure. |
+| COR002 | Blocking | Correction batch is stale, incomplete, conflicting or lacks comparable exclusion controls. |
+| INV001 | Blocking | Submitted identifier inventory is invalid or scope-incompatible. |
+| POP001 | Blocking | A known population-count variance exists. |
+| POP002 | Blocking | The authoritative population result is indeterminate. |
+| POP004 | Blocking | An independently expected identifier is missing. |
+| POP005 | Blocking | An unexpected identifier is present. |
+| POP006 | Blocking | Independent count and identifier inventory disagree. |
+| REC001 | Blocking | A verified financial amount differs from its independent control. |
+| REC002 | Blocking | Financial reconciliation is indeterminate. |
+| APR001 | Blocking | Exact-version dataset release approval is invalid or its required checks/review acknowledgements are incomplete. |
+
+Reviewer records bind original input hash, worksheet, physical row and field or complete row values. Corrections, duplicate dispositions and population exclusions are audited before and after application on a derived copy, followed by revalidation. Population exclusions require independently comparable submitted controls and scope references. The workflow supplies no balancing adjustment.
+
+Derived datasets start provisional. A completed processing receipt records the artifact bundle and hashes. Release approval additionally binds the exact canonical dataset version and acknowledges required reviews after checks pass. D18's unresolved-review holds are proposed handling pending owner eligibility decisions.
