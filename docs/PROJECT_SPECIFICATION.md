@@ -98,6 +98,16 @@ The run additionally publishes the four planned cleaned, reconciliation and audi
 
 Negative-balance eligibility holds are explicitly proposed under D18. Their affected metric remains indeterminate with unresolved-review state and diagnostic amounts pending owner decision.
 
+## Phase 4 evaluation and evidence
+
+The owner authorized Phase 4 on 2026-12-24 under D19. The separate [evaluation command](EVALUATION_GUIDE.md) invokes the production CLI and reads the exported workbook tables, evidence and completion receipt. Production processing continues to use submitted data and optional inventories; fixture manifests and evaluation expectations stay in verification code.
+
+The [versioned evaluation specification](../evaluation/SPECIFICATION_v1.md) fixes numeric expectations, finding identities, severities, source records, downstream dependencies and input hashes before execution. Accepted fixture values remain unchanged. New stable-rule mappings remain candidates until independently reviewed. Development and acceptance cohorts, primary and downstream findings, and uncovered catalog rules are reported separately.
+
+Validation_Report.html and results.json record software/environment versions, commands, input/reference hashes, exact financial/population/link comparisons, TP/FP/FN and metric denominators, severity errors, duplicate emissions, isolated mutation outcomes, approval/recovery checks, normalized reproducibility and actual test evidence. A zero precision or recall denominator is undefined. Passing aggregate comparisons do not resolve I01's documented record-level limitation. Evaluated cases support only explicitly bounded accuracy claims.
+
+The evaluator distinguishes failed gates from not-evaluated gates. New mapping approval, privately held blind evaluation and unresolved business eligibility remain pending. The private evaluator requires an exact frozen candidate fingerprint, reviewed external expectations and externally held input/output paths. A completed execution report supplies evidence; it does not approve a dataset or automatically complete all project acceptance gates. AI validation and productivity remain later work.
+
 ## Separate public-data demonstration
 
 Synthetic data is the foundation for core development and independent verification. A later, separate demonstration may use appropriately licensed, anonymized public insurance data. Candidate sources include the CASdatasets French private motor files `fremotor1prem0304a`, `fremotor1freq0304a`, and `fremotor1sev0304a`, and `freMTPL2freq` and `freMTPL2sev`. Before use, verify licensing, field definitions, granularity and accounting bases. Apply only supported rules and identify unavailable inputs and unsupported checks. Phase 1A excludes public dataset downloads, redistribution and integration.

@@ -129,3 +129,9 @@ Require input-bound correction approvals, source evidence, explicit duplicate di
 **Proposed for owner review, 2026-12-24.** Hold negative cumulative paid balances as unresolved reviews for paid and incurred. Hold negative ending reserves for reserve and incurred. Hold negative exposure adjustments for earned premium. Keep the affected reconciliation status indeterminate, retain diagnostic subtotals and preserve independent population results when keys and scope are established. An independent reserve amount can be verified when only paid is missing or held, provided shared population and eligibility checks pass.
 
 This conservative hold is implementation handling pending the owner's eligibility decision. It records no approval to include, exclude or change an unusual balance. Final dataset approval cannot override an unresolved hold.
+
+## D19 — Phase 4 authorization and evaluation reference status
+
+**Approved 2026-12-24 by the project owner, Vishal Yadav.** Begin comprehensive software verification and a reproducible HTML validation report. Establish a versioned evaluation specification before execution, run the real CLI, report finding-level detection metrics and exact comparisons, exercise eight specified mutations, and prepare an owner-run blind evaluator after freezing the candidate version.
+
+**Pending independent review.** New mappings from accepted case narratives to stable rule IDs, physical source records and downstream findings are candidate evaluation expectations. Preserve accepted numerical values and explain mapping decisions in the evaluation specification. D16/D18 business eligibility decisions remain pending. Blind evaluation remains not evaluated until independently held data has actually been tested.

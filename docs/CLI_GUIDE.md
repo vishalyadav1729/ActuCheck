@@ -210,7 +210,21 @@ Phase 3 keeps the existing exit codes. A completed run with variances, indetermi
 
 The receipt is published last and identifies the complete artifact set by hash. An output-publication failure exits 3. Treat a bundle without its completed receipt as incomplete and use a fresh output directory to retry. Formula-like strings remain inert. Text exceeding Excel limits and unsupported XML control characters have safe report previews with full evidence in JSON. Integers exceeding 15 digits are exported as exact text to preserve Excel precision; JSON retains integer cents.
 
+## Phase 4 evaluation
+
+Follow the [evaluation guide](EVALUATION_GUIDE.md) for the complete reference, report contents, exit codes and owner-run blind instructions. From the repository root:
+
+```powershell
+$evaluationOut = "runs/phase4-" + (Get-Date -Format "yyyyMMdd-HHmmss")
+python scripts/evaluate.py --output-dir $evaluationOut
+$LASTEXITCODE
+```
+
+This executes the application cases, independent report comparisons, correction/release probes, recovery checks, normalized repeat runs, eight isolated mutations and the full pytest suite. Inspect Validation_Report.html and results.json in that folder. Evaluator exit 1 records pending gates when executed checks succeed. The existing application CLI and its exit codes remain unchanged. Review candidate rule mappings and freeze the candidate fingerprint before owner-run blind evaluation. Accepted fixture values remain fixed.
+
 ## Executed verification
+
+Phase 4's `python scripts/evaluate.py --output-dir runs/phase4-evaluation-final` returned exit 1 for pending gates. All 14 cases matched their fixed comparisons; candidate finding agreement was TP 37, FP 0, FN 0. All eight mutations were detected. The evaluator's full pytest run returned **201 passed in 213.61 seconds**. See the [validation evidence](VALIDATION_PLAN.md#phase-4-executed-evidence-2026-12-24) for exact scope and pending gates, and the [evaluation guide](EVALUATION_GUIDE.md) for fresh output paths. These results preserve the earlier evidence below.
 
 The accepted Phase 2 baseline was **130 passed in 69.10 seconds**. The final Phase 3 command `python -m pytest -q` returned **179 passed in 196.98 seconds**, retaining those 130 checks and adding 49 Phase 3 checks. The tests read published reports and verify original input hashes before and after runs. Two coverage-boundary mutations and three financial/population mutations failed their independent reference oracles.
 

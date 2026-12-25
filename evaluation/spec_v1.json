@@ -1,0 +1,4061 @@
+{
+  "specification_id": "ACTUCHECK-EVALUATION-v1",
+  "version": 1,
+  "prepared_on": "2026-12-24",
+  "evaluation_kind": "public",
+  "mapping_review": {
+    "status": "candidate_pending_independent_review",
+    "reviewer": null,
+    "reviewed_at": null
+  },
+  "data_root": "tests/fixtures",
+  "scope": {
+    "period_start": "2025-01-01",
+    "period_end": "2025-02-01",
+    "valuation_date": "2025-01-31",
+    "currency": "CAD"
+  },
+  "rule_versions": [
+    "phase2-v1",
+    "phase3-v1"
+  ],
+  "rule_catalog": [
+    {
+      "rule_id": "INT001",
+      "severity": "blocking"
+    },
+    {
+      "rule_id": "INT002",
+      "severity": "blocking"
+    },
+    {
+      "rule_id": "INT003",
+      "severity": "blocking"
+    },
+    {
+      "rule_id": "INT004",
+      "severity": "blocking"
+    },
+    {
+      "rule_id": "INT005",
+      "severity": "blocking"
+    },
+    {
+      "rule_id": "INT006",
+      "severity": "blocking"
+    },
+    {
+      "rule_id": "INT007",
+      "severity": "informational"
+    },
+    {
+      "rule_id": "VAL001",
+      "severity": "blocking"
+    },
+    {
+      "rule_id": "VAL002",
+      "severity": "blocking"
+    },
+    {
+      "rule_id": "VAL003",
+      "severity": "blocking"
+    },
+    {
+      "rule_id": "VAL004",
+      "severity": "blocking"
+    },
+    {
+      "rule_id": "VAL005",
+      "severity": "blocking"
+    },
+    {
+      "rule_id": "VAL006",
+      "severity": "blocking"
+    },
+    {
+      "rule_id": "VAL007",
+      "severity": "blocking"
+    },
+    {
+      "rule_id": "VAL008",
+      "severity": "blocking"
+    },
+    {
+      "rule_id": "VAL009",
+      "severity": "blocking"
+    },
+    {
+      "rule_id": "VAL010",
+      "severity": "review"
+    },
+    {
+      "rule_id": "CTL001",
+      "severity": "blocking"
+    },
+    {
+      "rule_id": "CTL002",
+      "severity": "blocking"
+    },
+    {
+      "rule_id": "CTL003",
+      "severity": "blocking"
+    },
+    {
+      "rule_id": "LNK001",
+      "severity": "blocking"
+    },
+    {
+      "rule_id": "LNK002",
+      "severity": "blocking"
+    },
+    {
+      "rule_id": "LNK003",
+      "severity": "blocking"
+    },
+    {
+      "rule_id": "REV001",
+      "severity": "review"
+    },
+    {
+      "rule_id": "REV002",
+      "severity": "review"
+    },
+    {
+      "rule_id": "REV003",
+      "severity": "review"
+    },
+    {
+      "rule_id": "REV004",
+      "severity": "review"
+    },
+    {
+      "rule_id": "REV005",
+      "severity": "review"
+    },
+    {
+      "rule_id": "COR001",
+      "severity": "blocking"
+    },
+    {
+      "rule_id": "COR002",
+      "severity": "blocking"
+    },
+    {
+      "rule_id": "INV001",
+      "severity": "blocking"
+    },
+    {
+      "rule_id": "POP001",
+      "severity": "blocking"
+    },
+    {
+      "rule_id": "POP002",
+      "severity": "blocking"
+    },
+    {
+      "rule_id": "POP004",
+      "severity": "blocking"
+    },
+    {
+      "rule_id": "POP005",
+      "severity": "blocking"
+    },
+    {
+      "rule_id": "POP006",
+      "severity": "blocking"
+    },
+    {
+      "rule_id": "REC001",
+      "severity": "blocking"
+    },
+    {
+      "rule_id": "REC002",
+      "severity": "blocking"
+    },
+    {
+      "rule_id": "APR001",
+      "severity": "blocking"
+    }
+  ],
+  "references": [
+    {
+      "path": "golden/expected.json",
+      "sha256": "3227ef3f7dd12395e5d73779276f28ae8c7f61ba5efdd3393435a0ab8c951ef7"
+    },
+    {
+      "path": "golden/REFERENCE.md",
+      "sha256": "b2cdfe18ec2e9b2eef4df4926afb6fdbb53a69005cee72ac4efedc3e594f7325"
+    },
+    {
+      "path": "development/manifest.json",
+      "sha256": "dc24579936a391eae67c0b8fe12a5b2b344697f940fab232eccfcd6f434cb8a2"
+    },
+    {
+      "path": "development/README.md",
+      "sha256": "e3d051892dea57e930b14e4e41095b43c1db94346054f42db5d1067a08e29002"
+    },
+    {
+      "path": "phase1c/reference_v1.json",
+      "sha256": "525dccb6dcf3f082db8d6604d88fcb441612b6318e35375811d292747919d238"
+    },
+    {
+      "path": "phase1c/REFERENCE_v1.md",
+      "sha256": "acc753a2c32f791bf7498c8fe9059f4a943feffa5e62703c986820d495be250f"
+    },
+    {
+      "path": "phase1c/workbook_manifest_v1.json",
+      "sha256": "2aef8d672e4ce17abb9693cd50891ebc30bf2466b2315d5da25cb02dcdc92648"
+    }
+  ],
+  "mapping_decisions": "evaluation/SPECIFICATION_v1.md",
+  "inventories": {
+    "acceptance": {
+      "version": 1,
+      "portfolio": "ACCEPT_AUTO_1C",
+      "period_start": "2025-01-01",
+      "period_end": "2025-02-01",
+      "valuation_date": "2025-01-31",
+      "currency": "CAD",
+      "source_ref": "Accepted Phase 1C independent inventory",
+      "policy_terms": [
+        [
+          "AP001",
+          "T01"
+        ],
+        [
+          "AP002",
+          "T01"
+        ],
+        [
+          "AP003",
+          "T01"
+        ],
+        [
+          "AP003",
+          "T02"
+        ]
+      ],
+      "claim_ids": [
+        "AC001",
+        "AC002",
+        "AC003"
+      ]
+    }
+  },
+  "cases": [
+    {
+      "case_id": "golden",
+      "classification": "acceptance",
+      "data_directory": "golden",
+      "portfolio": "DEMO_AUTO",
+      "inventory": null,
+      "input_counts": {
+        "Policies": 5,
+        "Claims": 4,
+        "Controls": 6
+      },
+      "expected": {
+        "exit_code": 0,
+        "dataset_status": "provisional",
+        "findings": [],
+        "policy_terms": [
+          [
+            "P001",
+            "T01"
+          ],
+          [
+            "P001",
+            "T02"
+          ],
+          [
+            "P002",
+            "T01"
+          ],
+          [
+            "P003",
+            "T01"
+          ],
+          [
+            "P004",
+            "T01"
+          ]
+        ],
+        "claim_ids": [
+          "C001",
+          "C002",
+          "C003",
+          "C004"
+        ],
+        "links": [
+          {
+            "claim_row": 2,
+            "claim_id": "C001",
+            "policy_id": "P001",
+            "term_id": "T01",
+            "link_status": "matched",
+            "policy_row": 2
+          },
+          {
+            "claim_row": 3,
+            "claim_id": "C002",
+            "policy_id": "P001",
+            "term_id": "T02",
+            "link_status": "matched",
+            "policy_row": 3
+          },
+          {
+            "claim_row": 4,
+            "claim_id": "C003",
+            "policy_id": "P002",
+            "term_id": "T01",
+            "link_status": "matched",
+            "policy_row": 4
+          },
+          {
+            "claim_row": 5,
+            "claim_id": "C004",
+            "policy_id": "P004",
+            "term_id": "T01",
+            "link_status": "matched",
+            "policy_row": 6
+          }
+        ],
+        "financial": {
+          "earned_premium": {
+            "basis": "period_total",
+            "currency": "CAD",
+            "control_cents": 45000,
+            "verified_cents": 45000,
+            "variance_cents": 0,
+            "status": "matched",
+            "diagnostic_subtotal_cents": 45000
+          },
+          "paid_loss_to_date": {
+            "basis": "cumulative_at_valuation",
+            "currency": "CAD",
+            "control_cents": 55000,
+            "verified_cents": 55000,
+            "variance_cents": 0,
+            "status": "matched",
+            "diagnostic_subtotal_cents": 55000
+          },
+          "case_reserve": {
+            "basis": "balance_at_valuation",
+            "currency": "CAD",
+            "control_cents": 30000,
+            "verified_cents": 30000,
+            "variance_cents": 0,
+            "status": "matched",
+            "diagnostic_subtotal_cents": 30000
+          },
+          "reported_incurred_loss": {
+            "basis": "cumulative_at_valuation",
+            "currency": "CAD",
+            "control_cents": 85000,
+            "verified_cents": 85000,
+            "variance_cents": 0,
+            "status": "matched",
+            "diagnostic_subtotal_cents": 85000
+          }
+        },
+        "populations": {
+          "policy_term_count": {
+            "basis": "reporting_population",
+            "input_physical_rows": 5,
+            "active_physical_rows": 5,
+            "observed_distinct_count": 5,
+            "control_count": 5,
+            "verified_count": 5,
+            "variance": 0,
+            "status": "matched",
+            "raw_count_variance": 0,
+            "identifier_status": "not_supplied",
+            "missing_ids": [],
+            "unexpected_ids": []
+          },
+          "claim_count": {
+            "basis": "population_at_valuation",
+            "input_physical_rows": 4,
+            "active_physical_rows": 4,
+            "observed_distinct_count": 4,
+            "control_count": 4,
+            "verified_count": 4,
+            "variance": 0,
+            "status": "matched",
+            "raw_count_variance": 0,
+            "identifier_status": "not_supplied",
+            "missing_ids": [],
+            "unexpected_ids": []
+          }
+        }
+      },
+      "input_sha256": {
+        "Policies": "18c2ac7c1fbccccce85285989b38d5b27772768c8286f0a42c4c2d7935d45c93",
+        "Claims": "bdc54448b4f5aceaadb0a90a6573cf384f0f11a751ef5832386ab0555385891e",
+        "Controls": "32617d3b06e460416410cf8673625419518181655b69dafb1485a462c82a90f5"
+      }
+    },
+    {
+      "case_id": "B01",
+      "classification": "development",
+      "data_directory": "development/B01",
+      "portfolio": "DEMO_AUTO",
+      "inventory": null,
+      "input_counts": {
+        "Policies": 5,
+        "Claims": 4,
+        "Controls": 6
+      },
+      "expected": {
+        "exit_code": 2,
+        "dataset_status": "provisional",
+        "findings": [
+          {
+            "rule_id": "VAL001",
+            "severity": "blocking",
+            "role": "Policies",
+            "worksheet": "Policies",
+            "row": 4,
+            "field": "earned_premium",
+            "record": [
+              "P002",
+              "T01"
+            ],
+            "stage": "primary",
+            "related_records": [],
+            "mapping_reason": "Required premium is genuinely blank.",
+            "review_status": "candidate_pending_independent_review"
+          },
+          {
+            "rule_id": "REC002",
+            "severity": "blocking",
+            "role": "Controls",
+            "worksheet": "Controls",
+            "row": 2,
+            "field": "control_amount",
+            "record": "earned_premium",
+            "stage": "downstream",
+            "related_records": [
+              {
+                "role": "Policies",
+                "worksheet": "Policies",
+                "row": 2,
+                "record": [
+                  "P001",
+                  "T01"
+                ]
+              },
+              {
+                "role": "Policies",
+                "worksheet": "Policies",
+                "row": 3,
+                "record": [
+                  "P001",
+                  "T02"
+                ]
+              },
+              {
+                "role": "Policies",
+                "worksheet": "Policies",
+                "row": 4,
+                "record": [
+                  "P002",
+                  "T01"
+                ]
+              },
+              {
+                "role": "Policies",
+                "worksheet": "Policies",
+                "row": 5,
+                "record": [
+                  "P003",
+                  "T01"
+                ]
+              },
+              {
+                "role": "Policies",
+                "worksheet": "Policies",
+                "row": 6,
+                "record": [
+                  "P004",
+                  "T01"
+                ]
+              }
+            ],
+            "mapping_reason": "Independent metric comparison and documented dependency propagation.",
+            "review_status": "candidate_pending_independent_review"
+          }
+        ],
+        "policy_terms": [
+          [
+            "P001",
+            "T01"
+          ],
+          [
+            "P001",
+            "T02"
+          ],
+          [
+            "P002",
+            "T01"
+          ],
+          [
+            "P003",
+            "T01"
+          ],
+          [
+            "P004",
+            "T01"
+          ]
+        ],
+        "claim_ids": [
+          "C001",
+          "C002",
+          "C003",
+          "C004"
+        ],
+        "links": [
+          {
+            "claim_row": 2,
+            "claim_id": "C001",
+            "policy_id": "P001",
+            "term_id": "T01",
+            "link_status": "matched",
+            "policy_row": 2
+          },
+          {
+            "claim_row": 3,
+            "claim_id": "C002",
+            "policy_id": "P001",
+            "term_id": "T02",
+            "link_status": "matched",
+            "policy_row": 3
+          },
+          {
+            "claim_row": 4,
+            "claim_id": "C003",
+            "policy_id": "P002",
+            "term_id": "T01",
+            "link_status": "matched",
+            "policy_row": 4
+          },
+          {
+            "claim_row": 5,
+            "claim_id": "C004",
+            "policy_id": "P004",
+            "term_id": "T01",
+            "link_status": "matched",
+            "policy_row": 6
+          }
+        ],
+        "financial": {
+          "earned_premium": {
+            "basis": "period_total",
+            "currency": "CAD",
+            "control_cents": 45000,
+            "verified_cents": null,
+            "variance_cents": null,
+            "status": "indeterminate",
+            "diagnostic_subtotal_cents": 30000
+          },
+          "paid_loss_to_date": {
+            "basis": "cumulative_at_valuation",
+            "currency": "CAD",
+            "control_cents": 55000,
+            "verified_cents": 55000,
+            "variance_cents": 0,
+            "status": "matched",
+            "diagnostic_subtotal_cents": 55000
+          },
+          "case_reserve": {
+            "basis": "balance_at_valuation",
+            "currency": "CAD",
+            "control_cents": 30000,
+            "verified_cents": 30000,
+            "variance_cents": 0,
+            "status": "matched",
+            "diagnostic_subtotal_cents": 30000
+          },
+          "reported_incurred_loss": {
+            "basis": "cumulative_at_valuation",
+            "currency": "CAD",
+            "control_cents": 85000,
+            "verified_cents": 85000,
+            "variance_cents": 0,
+            "status": "matched",
+            "diagnostic_subtotal_cents": 85000
+          }
+        },
+        "populations": {
+          "policy_term_count": {
+            "basis": "reporting_population",
+            "input_physical_rows": 5,
+            "active_physical_rows": 5,
+            "observed_distinct_count": 5,
+            "control_count": 5,
+            "verified_count": 5,
+            "variance": 0,
+            "status": "matched",
+            "raw_count_variance": 0,
+            "identifier_status": "not_supplied",
+            "missing_ids": [],
+            "unexpected_ids": []
+          },
+          "claim_count": {
+            "basis": "population_at_valuation",
+            "input_physical_rows": 4,
+            "active_physical_rows": 4,
+            "observed_distinct_count": 4,
+            "control_count": 4,
+            "verified_count": 4,
+            "variance": 0,
+            "status": "matched",
+            "raw_count_variance": 0,
+            "identifier_status": "not_supplied",
+            "missing_ids": [],
+            "unexpected_ids": []
+          }
+        }
+      },
+      "input_sha256": {
+        "Policies": "67fe0f3bb5263a978cc599c102b7809112f4a57dc169d0b502990fee8e7d36f2",
+        "Claims": "bdc54448b4f5aceaadb0a90a6573cf384f0f11a751ef5832386ab0555385891e",
+        "Controls": "32617d3b06e460416410cf8673625419518181655b69dafb1485a462c82a90f5"
+      }
+    },
+    {
+      "case_id": "B02",
+      "classification": "development",
+      "data_directory": "development/B02",
+      "portfolio": "DEMO_AUTO",
+      "inventory": null,
+      "input_counts": {
+        "Policies": 5,
+        "Claims": 5,
+        "Controls": 6
+      },
+      "expected": {
+        "exit_code": 2,
+        "dataset_status": "provisional",
+        "findings": [
+          {
+            "rule_id": "VAL008",
+            "severity": "blocking",
+            "role": "Claims",
+            "worksheet": "Claims",
+            "row": 2,
+            "field": "claim_id",
+            "record": "C001",
+            "stage": "primary",
+            "related_records": [
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 2,
+                "record": "C001"
+              },
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 6,
+                "record": "C001"
+              }
+            ],
+            "mapping_reason": "Each physical duplicate source row is a separate expected finding.",
+            "review_status": "candidate_pending_independent_review"
+          },
+          {
+            "rule_id": "VAL008",
+            "severity": "blocking",
+            "role": "Claims",
+            "worksheet": "Claims",
+            "row": 6,
+            "field": "claim_id",
+            "record": "C001",
+            "stage": "primary",
+            "related_records": [
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 2,
+                "record": "C001"
+              },
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 6,
+                "record": "C001"
+              }
+            ],
+            "mapping_reason": "Each physical duplicate source row is a separate expected finding.",
+            "review_status": "candidate_pending_independent_review"
+          },
+          {
+            "rule_id": "POP002",
+            "severity": "blocking",
+            "role": "Controls",
+            "worksheet": "Controls",
+            "row": 7,
+            "field": "expected_count",
+            "record": "claim_count",
+            "stage": "downstream",
+            "related_records": [
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 2,
+                "record": "C001"
+              },
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 3,
+                "record": "C002"
+              },
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 4,
+                "record": "C003"
+              },
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 5,
+                "record": "C004"
+              },
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 6,
+                "record": "C001"
+              }
+            ],
+            "mapping_reason": "Independent metric comparison and documented dependency propagation.",
+            "review_status": "candidate_pending_independent_review"
+          },
+          {
+            "rule_id": "REC002",
+            "severity": "blocking",
+            "role": "Controls",
+            "worksheet": "Controls",
+            "row": 3,
+            "field": "control_amount",
+            "record": "paid_loss_to_date",
+            "stage": "downstream",
+            "related_records": [
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 2,
+                "record": "C001"
+              },
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 3,
+                "record": "C002"
+              },
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 4,
+                "record": "C003"
+              },
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 5,
+                "record": "C004"
+              },
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 6,
+                "record": "C001"
+              }
+            ],
+            "mapping_reason": "Independent metric comparison and documented dependency propagation.",
+            "review_status": "candidate_pending_independent_review"
+          },
+          {
+            "rule_id": "REC002",
+            "severity": "blocking",
+            "role": "Controls",
+            "worksheet": "Controls",
+            "row": 4,
+            "field": "control_amount",
+            "record": "case_reserve",
+            "stage": "downstream",
+            "related_records": [
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 2,
+                "record": "C001"
+              },
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 3,
+                "record": "C002"
+              },
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 4,
+                "record": "C003"
+              },
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 5,
+                "record": "C004"
+              },
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 6,
+                "record": "C001"
+              }
+            ],
+            "mapping_reason": "Independent metric comparison and documented dependency propagation.",
+            "review_status": "candidate_pending_independent_review"
+          },
+          {
+            "rule_id": "REC002",
+            "severity": "blocking",
+            "role": "Controls",
+            "worksheet": "Controls",
+            "row": 5,
+            "field": "control_amount",
+            "record": "reported_incurred_loss",
+            "stage": "downstream",
+            "related_records": [
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 2,
+                "record": "C001"
+              },
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 3,
+                "record": "C002"
+              },
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 4,
+                "record": "C003"
+              },
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 5,
+                "record": "C004"
+              },
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 6,
+                "record": "C001"
+              }
+            ],
+            "mapping_reason": "Independent metric comparison and documented dependency propagation.",
+            "review_status": "candidate_pending_independent_review"
+          }
+        ],
+        "policy_terms": [
+          [
+            "P001",
+            "T01"
+          ],
+          [
+            "P001",
+            "T02"
+          ],
+          [
+            "P002",
+            "T01"
+          ],
+          [
+            "P003",
+            "T01"
+          ],
+          [
+            "P004",
+            "T01"
+          ]
+        ],
+        "claim_ids": [
+          "C001",
+          "C002",
+          "C003",
+          "C004"
+        ],
+        "links": [
+          {
+            "claim_row": 2,
+            "claim_id": "C001",
+            "policy_id": "P001",
+            "term_id": null,
+            "link_status": "invalid",
+            "policy_row": null
+          },
+          {
+            "claim_row": 3,
+            "claim_id": "C002",
+            "policy_id": "P001",
+            "term_id": "T02",
+            "link_status": "matched",
+            "policy_row": 3
+          },
+          {
+            "claim_row": 4,
+            "claim_id": "C003",
+            "policy_id": "P002",
+            "term_id": "T01",
+            "link_status": "matched",
+            "policy_row": 4
+          },
+          {
+            "claim_row": 5,
+            "claim_id": "C004",
+            "policy_id": "P004",
+            "term_id": "T01",
+            "link_status": "matched",
+            "policy_row": 6
+          },
+          {
+            "claim_row": 6,
+            "claim_id": "C001",
+            "policy_id": "P001",
+            "term_id": null,
+            "link_status": "invalid",
+            "policy_row": null
+          }
+        ],
+        "financial": {
+          "earned_premium": {
+            "basis": "period_total",
+            "currency": "CAD",
+            "control_cents": 45000,
+            "verified_cents": 45000,
+            "variance_cents": 0,
+            "status": "matched",
+            "diagnostic_subtotal_cents": 45000
+          },
+          "paid_loss_to_date": {
+            "basis": "cumulative_at_valuation",
+            "currency": "CAD",
+            "control_cents": 55000,
+            "verified_cents": null,
+            "variance_cents": null,
+            "status": "indeterminate",
+            "diagnostic_subtotal_cents": 65000
+          },
+          "case_reserve": {
+            "basis": "balance_at_valuation",
+            "currency": "CAD",
+            "control_cents": 30000,
+            "verified_cents": null,
+            "variance_cents": null,
+            "status": "indeterminate",
+            "diagnostic_subtotal_cents": 50000
+          },
+          "reported_incurred_loss": {
+            "basis": "cumulative_at_valuation",
+            "currency": "CAD",
+            "control_cents": 85000,
+            "verified_cents": null,
+            "variance_cents": null,
+            "status": "indeterminate",
+            "diagnostic_subtotal_cents": 115000
+          }
+        },
+        "populations": {
+          "policy_term_count": {
+            "basis": "reporting_population",
+            "input_physical_rows": 5,
+            "active_physical_rows": 5,
+            "observed_distinct_count": 5,
+            "control_count": 5,
+            "verified_count": 5,
+            "variance": 0,
+            "status": "matched",
+            "raw_count_variance": 0,
+            "identifier_status": "not_supplied",
+            "missing_ids": [],
+            "unexpected_ids": []
+          },
+          "claim_count": {
+            "basis": "population_at_valuation",
+            "input_physical_rows": 5,
+            "active_physical_rows": 5,
+            "observed_distinct_count": 4,
+            "control_count": 4,
+            "verified_count": null,
+            "variance": null,
+            "status": "indeterminate",
+            "raw_count_variance": 0,
+            "identifier_status": "not_supplied",
+            "missing_ids": [],
+            "unexpected_ids": []
+          }
+        }
+      },
+      "input_sha256": {
+        "Policies": "18c2ac7c1fbccccce85285989b38d5b27772768c8286f0a42c4c2d7935d45c93",
+        "Claims": "c7cfaa0d830ab140314af98c600ce627f0112efb713c49ebe83d2fd2918335fd",
+        "Controls": "32617d3b06e460416410cf8673625419518181655b69dafb1485a462c82a90f5"
+      }
+    },
+    {
+      "case_id": "B03",
+      "classification": "development",
+      "data_directory": "development/B03",
+      "portfolio": "DEMO_AUTO",
+      "inventory": null,
+      "input_counts": {
+        "Policies": 5,
+        "Claims": 4,
+        "Controls": 6
+      },
+      "expected": {
+        "exit_code": 2,
+        "dataset_status": "provisional",
+        "findings": [
+          {
+            "rule_id": "LNK001",
+            "severity": "blocking",
+            "role": "Claims",
+            "worksheet": "Claims",
+            "row": 4,
+            "field": "policy_id",
+            "record": "C003",
+            "stage": "primary",
+            "related_records": [],
+            "mapping_reason": "The submitted policy ID has no term.",
+            "review_status": "candidate_pending_independent_review"
+          },
+          {
+            "rule_id": "POP002",
+            "severity": "blocking",
+            "role": "Controls",
+            "worksheet": "Controls",
+            "row": 7,
+            "field": "expected_count",
+            "record": "claim_count",
+            "stage": "downstream",
+            "related_records": [
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 2,
+                "record": "C001"
+              },
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 3,
+                "record": "C002"
+              },
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 4,
+                "record": "C003"
+              },
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 5,
+                "record": "C004"
+              }
+            ],
+            "mapping_reason": "Independent metric comparison and documented dependency propagation.",
+            "review_status": "candidate_pending_independent_review"
+          },
+          {
+            "rule_id": "REC002",
+            "severity": "blocking",
+            "role": "Controls",
+            "worksheet": "Controls",
+            "row": 3,
+            "field": "control_amount",
+            "record": "paid_loss_to_date",
+            "stage": "downstream",
+            "related_records": [
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 2,
+                "record": "C001"
+              },
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 3,
+                "record": "C002"
+              },
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 4,
+                "record": "C003"
+              },
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 5,
+                "record": "C004"
+              }
+            ],
+            "mapping_reason": "Independent metric comparison and documented dependency propagation.",
+            "review_status": "candidate_pending_independent_review"
+          },
+          {
+            "rule_id": "REC002",
+            "severity": "blocking",
+            "role": "Controls",
+            "worksheet": "Controls",
+            "row": 4,
+            "field": "control_amount",
+            "record": "case_reserve",
+            "stage": "downstream",
+            "related_records": [
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 2,
+                "record": "C001"
+              },
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 3,
+                "record": "C002"
+              },
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 4,
+                "record": "C003"
+              },
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 5,
+                "record": "C004"
+              }
+            ],
+            "mapping_reason": "Independent metric comparison and documented dependency propagation.",
+            "review_status": "candidate_pending_independent_review"
+          },
+          {
+            "rule_id": "REC002",
+            "severity": "blocking",
+            "role": "Controls",
+            "worksheet": "Controls",
+            "row": 5,
+            "field": "control_amount",
+            "record": "reported_incurred_loss",
+            "stage": "downstream",
+            "related_records": [
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 2,
+                "record": "C001"
+              },
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 3,
+                "record": "C002"
+              },
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 4,
+                "record": "C003"
+              },
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 5,
+                "record": "C004"
+              }
+            ],
+            "mapping_reason": "Independent metric comparison and documented dependency propagation.",
+            "review_status": "candidate_pending_independent_review"
+          }
+        ],
+        "policy_terms": [
+          [
+            "P001",
+            "T01"
+          ],
+          [
+            "P001",
+            "T02"
+          ],
+          [
+            "P002",
+            "T01"
+          ],
+          [
+            "P003",
+            "T01"
+          ],
+          [
+            "P004",
+            "T01"
+          ]
+        ],
+        "claim_ids": [
+          "C001",
+          "C002",
+          "C003",
+          "C004"
+        ],
+        "links": [
+          {
+            "claim_row": 2,
+            "claim_id": "C001",
+            "policy_id": "P001",
+            "term_id": "T01",
+            "link_status": "matched",
+            "policy_row": 2
+          },
+          {
+            "claim_row": 3,
+            "claim_id": "C002",
+            "policy_id": "P001",
+            "term_id": "T02",
+            "link_status": "matched",
+            "policy_row": 3
+          },
+          {
+            "claim_row": 4,
+            "claim_id": "C003",
+            "policy_id": "P999",
+            "term_id": null,
+            "link_status": "missing",
+            "policy_row": null
+          },
+          {
+            "claim_row": 5,
+            "claim_id": "C004",
+            "policy_id": "P004",
+            "term_id": "T01",
+            "link_status": "matched",
+            "policy_row": 6
+          }
+        ],
+        "financial": {
+          "earned_premium": {
+            "basis": "period_total",
+            "currency": "CAD",
+            "control_cents": 45000,
+            "verified_cents": 45000,
+            "variance_cents": 0,
+            "status": "matched",
+            "diagnostic_subtotal_cents": 45000
+          },
+          "paid_loss_to_date": {
+            "basis": "cumulative_at_valuation",
+            "currency": "CAD",
+            "control_cents": 55000,
+            "verified_cents": null,
+            "variance_cents": null,
+            "status": "indeterminate",
+            "diagnostic_subtotal_cents": 55000
+          },
+          "case_reserve": {
+            "basis": "balance_at_valuation",
+            "currency": "CAD",
+            "control_cents": 30000,
+            "verified_cents": null,
+            "variance_cents": null,
+            "status": "indeterminate",
+            "diagnostic_subtotal_cents": 30000
+          },
+          "reported_incurred_loss": {
+            "basis": "cumulative_at_valuation",
+            "currency": "CAD",
+            "control_cents": 85000,
+            "verified_cents": null,
+            "variance_cents": null,
+            "status": "indeterminate",
+            "diagnostic_subtotal_cents": 85000
+          }
+        },
+        "populations": {
+          "policy_term_count": {
+            "basis": "reporting_population",
+            "input_physical_rows": 5,
+            "active_physical_rows": 5,
+            "observed_distinct_count": 5,
+            "control_count": 5,
+            "verified_count": 5,
+            "variance": 0,
+            "status": "matched",
+            "raw_count_variance": 0,
+            "identifier_status": "not_supplied",
+            "missing_ids": [],
+            "unexpected_ids": []
+          },
+          "claim_count": {
+            "basis": "population_at_valuation",
+            "input_physical_rows": 4,
+            "active_physical_rows": 4,
+            "observed_distinct_count": 4,
+            "control_count": 4,
+            "verified_count": null,
+            "variance": null,
+            "status": "indeterminate",
+            "raw_count_variance": 0,
+            "identifier_status": "not_supplied",
+            "missing_ids": [],
+            "unexpected_ids": []
+          }
+        }
+      },
+      "input_sha256": {
+        "Policies": "18c2ac7c1fbccccce85285989b38d5b27772768c8286f0a42c4c2d7935d45c93",
+        "Claims": "9423b1c7a079003e1ef3194184f8a74d1fa7b30731e90a2d42844fbf33df767b",
+        "Controls": "32617d3b06e460416410cf8673625419518181655b69dafb1485a462c82a90f5"
+      }
+    },
+    {
+      "case_id": "B04",
+      "classification": "development",
+      "data_directory": "development/B04",
+      "portfolio": "DEMO_AUTO",
+      "inventory": null,
+      "input_counts": {
+        "Policies": 5,
+        "Claims": 4,
+        "Controls": 6
+      },
+      "expected": {
+        "exit_code": 2,
+        "dataset_status": "provisional",
+        "findings": [
+          {
+            "rule_id": "REC001",
+            "severity": "blocking",
+            "role": "Controls",
+            "worksheet": "Controls",
+            "row": 3,
+            "field": "control_amount",
+            "record": "paid_loss_to_date",
+            "stage": "primary",
+            "related_records": [
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 2,
+                "record": "C001"
+              },
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 3,
+                "record": "C002"
+              },
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 4,
+                "record": "C003"
+              },
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 5,
+                "record": "C004"
+              }
+            ],
+            "mapping_reason": "Independent metric comparison and documented dependency propagation.",
+            "review_status": "candidate_pending_independent_review"
+          },
+          {
+            "rule_id": "REC001",
+            "severity": "blocking",
+            "role": "Controls",
+            "worksheet": "Controls",
+            "row": 5,
+            "field": "control_amount",
+            "record": "reported_incurred_loss",
+            "stage": "primary",
+            "related_records": [
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 2,
+                "record": "C001"
+              },
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 3,
+                "record": "C002"
+              },
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 4,
+                "record": "C003"
+              },
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 5,
+                "record": "C004"
+              }
+            ],
+            "mapping_reason": "Independent metric comparison and documented dependency propagation.",
+            "review_status": "candidate_pending_independent_review"
+          }
+        ],
+        "policy_terms": [
+          [
+            "P001",
+            "T01"
+          ],
+          [
+            "P001",
+            "T02"
+          ],
+          [
+            "P002",
+            "T01"
+          ],
+          [
+            "P003",
+            "T01"
+          ],
+          [
+            "P004",
+            "T01"
+          ]
+        ],
+        "claim_ids": [
+          "C001",
+          "C002",
+          "C003",
+          "C004"
+        ],
+        "links": [
+          {
+            "claim_row": 2,
+            "claim_id": "C001",
+            "policy_id": "P001",
+            "term_id": "T01",
+            "link_status": "matched",
+            "policy_row": 2
+          },
+          {
+            "claim_row": 3,
+            "claim_id": "C002",
+            "policy_id": "P001",
+            "term_id": "T02",
+            "link_status": "matched",
+            "policy_row": 3
+          },
+          {
+            "claim_row": 4,
+            "claim_id": "C003",
+            "policy_id": "P002",
+            "term_id": "T01",
+            "link_status": "matched",
+            "policy_row": 4
+          },
+          {
+            "claim_row": 5,
+            "claim_id": "C004",
+            "policy_id": "P004",
+            "term_id": "T01",
+            "link_status": "matched",
+            "policy_row": 6
+          }
+        ],
+        "financial": {
+          "earned_premium": {
+            "basis": "period_total",
+            "currency": "CAD",
+            "control_cents": 45000,
+            "verified_cents": 45000,
+            "variance_cents": 0,
+            "status": "matched",
+            "diagnostic_subtotal_cents": 45000
+          },
+          "paid_loss_to_date": {
+            "basis": "cumulative_at_valuation",
+            "currency": "CAD",
+            "control_cents": 55000,
+            "verified_cents": 65000,
+            "variance_cents": 10000,
+            "status": "variance",
+            "diagnostic_subtotal_cents": 65000
+          },
+          "case_reserve": {
+            "basis": "balance_at_valuation",
+            "currency": "CAD",
+            "control_cents": 30000,
+            "verified_cents": 30000,
+            "variance_cents": 0,
+            "status": "matched",
+            "diagnostic_subtotal_cents": 30000
+          },
+          "reported_incurred_loss": {
+            "basis": "cumulative_at_valuation",
+            "currency": "CAD",
+            "control_cents": 85000,
+            "verified_cents": 95000,
+            "variance_cents": 10000,
+            "status": "variance",
+            "diagnostic_subtotal_cents": 95000
+          }
+        },
+        "populations": {
+          "policy_term_count": {
+            "basis": "reporting_population",
+            "input_physical_rows": 5,
+            "active_physical_rows": 5,
+            "observed_distinct_count": 5,
+            "control_count": 5,
+            "verified_count": 5,
+            "variance": 0,
+            "status": "matched",
+            "raw_count_variance": 0,
+            "identifier_status": "not_supplied",
+            "missing_ids": [],
+            "unexpected_ids": []
+          },
+          "claim_count": {
+            "basis": "population_at_valuation",
+            "input_physical_rows": 4,
+            "active_physical_rows": 4,
+            "observed_distinct_count": 4,
+            "control_count": 4,
+            "verified_count": 4,
+            "variance": 0,
+            "status": "matched",
+            "raw_count_variance": 0,
+            "identifier_status": "not_supplied",
+            "missing_ids": [],
+            "unexpected_ids": []
+          }
+        }
+      },
+      "input_sha256": {
+        "Policies": "18c2ac7c1fbccccce85285989b38d5b27772768c8286f0a42c4c2d7935d45c93",
+        "Claims": "15185baedab671ff59db1f3097b9a69d76eaf0127e8663619b6fccc40e627650",
+        "Controls": "32617d3b06e460416410cf8673625419518181655b69dafb1485a462c82a90f5"
+      }
+    },
+    {
+      "case_id": "B05",
+      "classification": "development",
+      "data_directory": "development/B05",
+      "portfolio": "DEMO_AUTO",
+      "inventory": null,
+      "input_counts": {
+        "Policies": 5,
+        "Claims": 3,
+        "Controls": 6
+      },
+      "expected": {
+        "exit_code": 2,
+        "dataset_status": "provisional",
+        "findings": [
+          {
+            "rule_id": "POP001",
+            "severity": "blocking",
+            "role": "Controls",
+            "worksheet": "Controls",
+            "row": 7,
+            "field": "expected_count",
+            "record": "claim_count",
+            "stage": "primary",
+            "related_records": [
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 2,
+                "record": "C001"
+              },
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 3,
+                "record": "C002"
+              },
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 4,
+                "record": "C003"
+              }
+            ],
+            "mapping_reason": "Independent metric comparison and documented dependency propagation.",
+            "review_status": "candidate_pending_independent_review"
+          },
+          {
+            "rule_id": "REC002",
+            "severity": "blocking",
+            "role": "Controls",
+            "worksheet": "Controls",
+            "row": 3,
+            "field": "control_amount",
+            "record": "paid_loss_to_date",
+            "stage": "downstream",
+            "related_records": [
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 2,
+                "record": "C001"
+              },
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 3,
+                "record": "C002"
+              },
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 4,
+                "record": "C003"
+              }
+            ],
+            "mapping_reason": "Independent metric comparison and documented dependency propagation.",
+            "review_status": "candidate_pending_independent_review"
+          },
+          {
+            "rule_id": "REC002",
+            "severity": "blocking",
+            "role": "Controls",
+            "worksheet": "Controls",
+            "row": 4,
+            "field": "control_amount",
+            "record": "case_reserve",
+            "stage": "downstream",
+            "related_records": [
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 2,
+                "record": "C001"
+              },
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 3,
+                "record": "C002"
+              },
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 4,
+                "record": "C003"
+              }
+            ],
+            "mapping_reason": "Independent metric comparison and documented dependency propagation.",
+            "review_status": "candidate_pending_independent_review"
+          },
+          {
+            "rule_id": "REC002",
+            "severity": "blocking",
+            "role": "Controls",
+            "worksheet": "Controls",
+            "row": 5,
+            "field": "control_amount",
+            "record": "reported_incurred_loss",
+            "stage": "downstream",
+            "related_records": [
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 2,
+                "record": "C001"
+              },
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 3,
+                "record": "C002"
+              },
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 4,
+                "record": "C003"
+              }
+            ],
+            "mapping_reason": "Independent metric comparison and documented dependency propagation.",
+            "review_status": "candidate_pending_independent_review"
+          }
+        ],
+        "policy_terms": [
+          [
+            "P001",
+            "T01"
+          ],
+          [
+            "P001",
+            "T02"
+          ],
+          [
+            "P002",
+            "T01"
+          ],
+          [
+            "P003",
+            "T01"
+          ],
+          [
+            "P004",
+            "T01"
+          ]
+        ],
+        "claim_ids": [
+          "C001",
+          "C002",
+          "C003"
+        ],
+        "links": [
+          {
+            "claim_row": 2,
+            "claim_id": "C001",
+            "policy_id": "P001",
+            "term_id": "T01",
+            "link_status": "matched",
+            "policy_row": 2
+          },
+          {
+            "claim_row": 3,
+            "claim_id": "C002",
+            "policy_id": "P001",
+            "term_id": "T02",
+            "link_status": "matched",
+            "policy_row": 3
+          },
+          {
+            "claim_row": 4,
+            "claim_id": "C003",
+            "policy_id": "P002",
+            "term_id": "T01",
+            "link_status": "matched",
+            "policy_row": 4
+          }
+        ],
+        "financial": {
+          "earned_premium": {
+            "basis": "period_total",
+            "currency": "CAD",
+            "control_cents": 45000,
+            "verified_cents": 45000,
+            "variance_cents": 0,
+            "status": "matched",
+            "diagnostic_subtotal_cents": 45000
+          },
+          "paid_loss_to_date": {
+            "basis": "cumulative_at_valuation",
+            "currency": "CAD",
+            "control_cents": 55000,
+            "verified_cents": null,
+            "variance_cents": null,
+            "status": "indeterminate",
+            "diagnostic_subtotal_cents": 50000
+          },
+          "case_reserve": {
+            "basis": "balance_at_valuation",
+            "currency": "CAD",
+            "control_cents": 30000,
+            "verified_cents": null,
+            "variance_cents": null,
+            "status": "indeterminate",
+            "diagnostic_subtotal_cents": 30000
+          },
+          "reported_incurred_loss": {
+            "basis": "cumulative_at_valuation",
+            "currency": "CAD",
+            "control_cents": 85000,
+            "verified_cents": null,
+            "variance_cents": null,
+            "status": "indeterminate",
+            "diagnostic_subtotal_cents": 80000
+          }
+        },
+        "populations": {
+          "policy_term_count": {
+            "basis": "reporting_population",
+            "input_physical_rows": 5,
+            "active_physical_rows": 5,
+            "observed_distinct_count": 5,
+            "control_count": 5,
+            "verified_count": 5,
+            "variance": 0,
+            "status": "matched",
+            "raw_count_variance": 0,
+            "identifier_status": "not_supplied",
+            "missing_ids": [],
+            "unexpected_ids": []
+          },
+          "claim_count": {
+            "basis": "population_at_valuation",
+            "input_physical_rows": 3,
+            "active_physical_rows": 3,
+            "observed_distinct_count": 3,
+            "control_count": 4,
+            "verified_count": 3,
+            "variance": -1,
+            "status": "variance",
+            "raw_count_variance": -1,
+            "identifier_status": "not_supplied",
+            "missing_ids": [],
+            "unexpected_ids": []
+          }
+        }
+      },
+      "input_sha256": {
+        "Policies": "18c2ac7c1fbccccce85285989b38d5b27772768c8286f0a42c4c2d7935d45c93",
+        "Claims": "3fc754c13fbc7559e02e5e5d84802a656f6b56bffd7c912980ebbfd85d8cdb3a",
+        "Controls": "32617d3b06e460416410cf8673625419518181655b69dafb1485a462c82a90f5"
+      }
+    },
+    {
+      "case_id": "B06",
+      "classification": "development",
+      "data_directory": "development/B06",
+      "portfolio": "DEMO_AUTO",
+      "inventory": null,
+      "input_counts": {
+        "Policies": 5,
+        "Claims": 4,
+        "Controls": 6
+      },
+      "expected": {
+        "exit_code": 2,
+        "dataset_status": "provisional",
+        "findings": [
+          {
+            "rule_id": "LNK001",
+            "severity": "blocking",
+            "role": "Claims",
+            "worksheet": "Claims",
+            "row": 5,
+            "field": "loss_date",
+            "record": "C004",
+            "stage": "primary",
+            "related_records": [
+              {
+                "role": "Policies",
+                "worksheet": "Policies",
+                "row": 6,
+                "record": [
+                  "P004",
+                  "T01"
+                ]
+              }
+            ],
+            "mapping_reason": "Loss on the excluded coverage end has no covered term.",
+            "review_status": "candidate_pending_independent_review"
+          },
+          {
+            "rule_id": "POP002",
+            "severity": "blocking",
+            "role": "Controls",
+            "worksheet": "Controls",
+            "row": 7,
+            "field": "expected_count",
+            "record": "claim_count",
+            "stage": "downstream",
+            "related_records": [
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 2,
+                "record": "C001"
+              },
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 3,
+                "record": "C002"
+              },
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 4,
+                "record": "C003"
+              },
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 5,
+                "record": "C004"
+              }
+            ],
+            "mapping_reason": "Independent metric comparison and documented dependency propagation.",
+            "review_status": "candidate_pending_independent_review"
+          },
+          {
+            "rule_id": "REC002",
+            "severity": "blocking",
+            "role": "Controls",
+            "worksheet": "Controls",
+            "row": 3,
+            "field": "control_amount",
+            "record": "paid_loss_to_date",
+            "stage": "downstream",
+            "related_records": [
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 2,
+                "record": "C001"
+              },
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 3,
+                "record": "C002"
+              },
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 4,
+                "record": "C003"
+              },
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 5,
+                "record": "C004"
+              }
+            ],
+            "mapping_reason": "Independent metric comparison and documented dependency propagation.",
+            "review_status": "candidate_pending_independent_review"
+          },
+          {
+            "rule_id": "REC002",
+            "severity": "blocking",
+            "role": "Controls",
+            "worksheet": "Controls",
+            "row": 4,
+            "field": "control_amount",
+            "record": "case_reserve",
+            "stage": "downstream",
+            "related_records": [
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 2,
+                "record": "C001"
+              },
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 3,
+                "record": "C002"
+              },
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 4,
+                "record": "C003"
+              },
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 5,
+                "record": "C004"
+              }
+            ],
+            "mapping_reason": "Independent metric comparison and documented dependency propagation.",
+            "review_status": "candidate_pending_independent_review"
+          },
+          {
+            "rule_id": "REC002",
+            "severity": "blocking",
+            "role": "Controls",
+            "worksheet": "Controls",
+            "row": 5,
+            "field": "control_amount",
+            "record": "reported_incurred_loss",
+            "stage": "downstream",
+            "related_records": [
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 2,
+                "record": "C001"
+              },
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 3,
+                "record": "C002"
+              },
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 4,
+                "record": "C003"
+              },
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 5,
+                "record": "C004"
+              }
+            ],
+            "mapping_reason": "Independent metric comparison and documented dependency propagation.",
+            "review_status": "candidate_pending_independent_review"
+          }
+        ],
+        "policy_terms": [
+          [
+            "P001",
+            "T01"
+          ],
+          [
+            "P001",
+            "T02"
+          ],
+          [
+            "P002",
+            "T01"
+          ],
+          [
+            "P003",
+            "T01"
+          ],
+          [
+            "P004",
+            "T01"
+          ]
+        ],
+        "claim_ids": [
+          "C001",
+          "C002",
+          "C003",
+          "C004"
+        ],
+        "links": [
+          {
+            "claim_row": 2,
+            "claim_id": "C001",
+            "policy_id": "P001",
+            "term_id": "T01",
+            "link_status": "matched",
+            "policy_row": 2
+          },
+          {
+            "claim_row": 3,
+            "claim_id": "C002",
+            "policy_id": "P001",
+            "term_id": "T02",
+            "link_status": "matched",
+            "policy_row": 3
+          },
+          {
+            "claim_row": 4,
+            "claim_id": "C003",
+            "policy_id": "P002",
+            "term_id": "T01",
+            "link_status": "matched",
+            "policy_row": 4
+          },
+          {
+            "claim_row": 5,
+            "claim_id": "C004",
+            "policy_id": "P004",
+            "term_id": null,
+            "link_status": "missing",
+            "policy_row": null
+          }
+        ],
+        "financial": {
+          "earned_premium": {
+            "basis": "period_total",
+            "currency": "CAD",
+            "control_cents": 45000,
+            "verified_cents": 45000,
+            "variance_cents": 0,
+            "status": "matched",
+            "diagnostic_subtotal_cents": 45000
+          },
+          "paid_loss_to_date": {
+            "basis": "cumulative_at_valuation",
+            "currency": "CAD",
+            "control_cents": 55000,
+            "verified_cents": null,
+            "variance_cents": null,
+            "status": "indeterminate",
+            "diagnostic_subtotal_cents": 55000
+          },
+          "case_reserve": {
+            "basis": "balance_at_valuation",
+            "currency": "CAD",
+            "control_cents": 30000,
+            "verified_cents": null,
+            "variance_cents": null,
+            "status": "indeterminate",
+            "diagnostic_subtotal_cents": 30000
+          },
+          "reported_incurred_loss": {
+            "basis": "cumulative_at_valuation",
+            "currency": "CAD",
+            "control_cents": 85000,
+            "verified_cents": null,
+            "variance_cents": null,
+            "status": "indeterminate",
+            "diagnostic_subtotal_cents": 85000
+          }
+        },
+        "populations": {
+          "policy_term_count": {
+            "basis": "reporting_population",
+            "input_physical_rows": 5,
+            "active_physical_rows": 5,
+            "observed_distinct_count": 5,
+            "control_count": 5,
+            "verified_count": 5,
+            "variance": 0,
+            "status": "matched",
+            "raw_count_variance": 0,
+            "identifier_status": "not_supplied",
+            "missing_ids": [],
+            "unexpected_ids": []
+          },
+          "claim_count": {
+            "basis": "population_at_valuation",
+            "input_physical_rows": 4,
+            "active_physical_rows": 4,
+            "observed_distinct_count": 4,
+            "control_count": 4,
+            "verified_count": null,
+            "variance": null,
+            "status": "indeterminate",
+            "raw_count_variance": 0,
+            "identifier_status": "not_supplied",
+            "missing_ids": [],
+            "unexpected_ids": []
+          }
+        }
+      },
+      "input_sha256": {
+        "Policies": "18c2ac7c1fbccccce85285989b38d5b27772768c8286f0a42c4c2d7935d45c93",
+        "Claims": "ab0df032a4be4b7fe017e8c50c18bc210ec3f4799b1a1977381c6438c6396a34",
+        "Controls": "32617d3b06e460416410cf8673625419518181655b69dafb1485a462c82a90f5"
+      }
+    },
+    {
+      "case_id": "I01",
+      "classification": "development",
+      "data_directory": "development/I01",
+      "portfolio": "DEMO_AUTO",
+      "inventory": null,
+      "input_counts": {
+        "Policies": 5,
+        "Claims": 4,
+        "Controls": 6
+      },
+      "expected": {
+        "exit_code": 0,
+        "dataset_status": "provisional",
+        "findings": [],
+        "policy_terms": [
+          [
+            "P001",
+            "T01"
+          ],
+          [
+            "P001",
+            "T02"
+          ],
+          [
+            "P002",
+            "T01"
+          ],
+          [
+            "P003",
+            "T01"
+          ],
+          [
+            "P004",
+            "T01"
+          ]
+        ],
+        "claim_ids": [
+          "C001",
+          "C002",
+          "C003",
+          "C004"
+        ],
+        "links": [
+          {
+            "claim_row": 2,
+            "claim_id": "C001",
+            "policy_id": "P001",
+            "term_id": "T01",
+            "link_status": "matched",
+            "policy_row": 2
+          },
+          {
+            "claim_row": 3,
+            "claim_id": "C002",
+            "policy_id": "P001",
+            "term_id": "T02",
+            "link_status": "matched",
+            "policy_row": 3
+          },
+          {
+            "claim_row": 4,
+            "claim_id": "C003",
+            "policy_id": "P002",
+            "term_id": "T01",
+            "link_status": "matched",
+            "policy_row": 4
+          },
+          {
+            "claim_row": 5,
+            "claim_id": "C004",
+            "policy_id": "P004",
+            "term_id": "T01",
+            "link_status": "matched",
+            "policy_row": 6
+          }
+        ],
+        "financial": {
+          "earned_premium": {
+            "basis": "period_total",
+            "currency": "CAD",
+            "control_cents": 45000,
+            "verified_cents": 45000,
+            "variance_cents": 0,
+            "status": "matched",
+            "diagnostic_subtotal_cents": 45000
+          },
+          "paid_loss_to_date": {
+            "basis": "cumulative_at_valuation",
+            "currency": "CAD",
+            "control_cents": 55000,
+            "verified_cents": 55000,
+            "variance_cents": 0,
+            "status": "matched",
+            "diagnostic_subtotal_cents": 55000
+          },
+          "case_reserve": {
+            "basis": "balance_at_valuation",
+            "currency": "CAD",
+            "control_cents": 30000,
+            "verified_cents": 30000,
+            "variance_cents": 0,
+            "status": "matched",
+            "diagnostic_subtotal_cents": 30000
+          },
+          "reported_incurred_loss": {
+            "basis": "cumulative_at_valuation",
+            "currency": "CAD",
+            "control_cents": 85000,
+            "verified_cents": 85000,
+            "variance_cents": 0,
+            "status": "matched",
+            "diagnostic_subtotal_cents": 85000
+          }
+        },
+        "populations": {
+          "policy_term_count": {
+            "basis": "reporting_population",
+            "input_physical_rows": 5,
+            "active_physical_rows": 5,
+            "observed_distinct_count": 5,
+            "control_count": 5,
+            "verified_count": 5,
+            "variance": 0,
+            "status": "matched",
+            "raw_count_variance": 0,
+            "identifier_status": "not_supplied",
+            "missing_ids": [],
+            "unexpected_ids": []
+          },
+          "claim_count": {
+            "basis": "population_at_valuation",
+            "input_physical_rows": 4,
+            "active_physical_rows": 4,
+            "observed_distinct_count": 4,
+            "control_count": 4,
+            "verified_count": 4,
+            "variance": 0,
+            "status": "matched",
+            "raw_count_variance": 0,
+            "identifier_status": "not_supplied",
+            "missing_ids": [],
+            "unexpected_ids": []
+          }
+        }
+      },
+      "input_sha256": {
+        "Policies": "18c2ac7c1fbccccce85285989b38d5b27772768c8286f0a42c4c2d7935d45c93",
+        "Claims": "e1afde17b7022658aeed8c4bc85dd4f2011c64df50eff9e756050a9ecfcf5b45",
+        "Controls": "32617d3b06e460416410cf8673625419518181655b69dafb1485a462c82a90f5"
+      }
+    },
+    {
+      "case_id": "C01",
+      "classification": "acceptance",
+      "data_directory": "phase1c/acceptance/C01",
+      "portfolio": "ACCEPT_AUTO_1C",
+      "inventory": "acceptance",
+      "input_counts": {
+        "Policies": 4,
+        "Claims": 3,
+        "Controls": 6
+      },
+      "expected": {
+        "exit_code": 0,
+        "dataset_status": "provisional",
+        "findings": [],
+        "policy_terms": [
+          [
+            "AP001",
+            "T01"
+          ],
+          [
+            "AP002",
+            "T01"
+          ],
+          [
+            "AP003",
+            "T01"
+          ],
+          [
+            "AP003",
+            "T02"
+          ]
+        ],
+        "claim_ids": [
+          "AC001",
+          "AC002",
+          "AC003"
+        ],
+        "links": [
+          {
+            "claim_row": 2,
+            "claim_id": "AC001",
+            "policy_id": "AP001",
+            "term_id": "T01",
+            "link_status": "matched",
+            "policy_row": 2
+          },
+          {
+            "claim_row": 3,
+            "claim_id": "AC002",
+            "policy_id": "AP002",
+            "term_id": "T01",
+            "link_status": "matched",
+            "policy_row": 3
+          },
+          {
+            "claim_row": 4,
+            "claim_id": "AC003",
+            "policy_id": "AP003",
+            "term_id": "T01",
+            "link_status": "matched",
+            "policy_row": 4
+          }
+        ],
+        "financial": {
+          "earned_premium": {
+            "basis": "period_total",
+            "currency": "CAD",
+            "control_cents": 45000,
+            "verified_cents": 45000,
+            "variance_cents": 0,
+            "status": "matched",
+            "diagnostic_subtotal_cents": 45000
+          },
+          "paid_loss_to_date": {
+            "basis": "cumulative_at_valuation",
+            "currency": "CAD",
+            "control_cents": 30000,
+            "verified_cents": 30000,
+            "variance_cents": 0,
+            "status": "matched",
+            "diagnostic_subtotal_cents": 30000
+          },
+          "case_reserve": {
+            "basis": "balance_at_valuation",
+            "currency": "CAD",
+            "control_cents": 5000,
+            "verified_cents": 5000,
+            "variance_cents": 0,
+            "status": "matched",
+            "diagnostic_subtotal_cents": 5000
+          },
+          "reported_incurred_loss": {
+            "basis": "cumulative_at_valuation",
+            "currency": "CAD",
+            "control_cents": 35000,
+            "verified_cents": 35000,
+            "variance_cents": 0,
+            "status": "matched",
+            "diagnostic_subtotal_cents": 35000
+          }
+        },
+        "populations": {
+          "policy_term_count": {
+            "basis": "reporting_population",
+            "input_physical_rows": 4,
+            "active_physical_rows": 4,
+            "observed_distinct_count": 4,
+            "control_count": 4,
+            "verified_count": 4,
+            "variance": 0,
+            "status": "matched",
+            "raw_count_variance": 0,
+            "identifier_status": "matched",
+            "missing_ids": [],
+            "unexpected_ids": []
+          },
+          "claim_count": {
+            "basis": "population_at_valuation",
+            "input_physical_rows": 3,
+            "active_physical_rows": 3,
+            "observed_distinct_count": 3,
+            "control_count": 3,
+            "verified_count": 3,
+            "variance": 0,
+            "status": "matched",
+            "raw_count_variance": 0,
+            "identifier_status": "matched",
+            "missing_ids": [],
+            "unexpected_ids": []
+          }
+        }
+      },
+      "input_sha256": {
+        "Policies": "a3df9cc5b668e40cd20291e20301821f69f0b9155e5d94dbb5126312a90c3904",
+        "Claims": "11ef6a738b19e077e4b4bd77bb74d3d4d78b32430c16da0e63a5749e32c7eda3",
+        "Controls": "2d9fcf9f39b334d2dd89d82e604ec77bbe47122f5f78f2756d23e0733072949a"
+      }
+    },
+    {
+      "case_id": "C02",
+      "classification": "acceptance",
+      "data_directory": "phase1c/acceptance/C02",
+      "portfolio": "ACCEPT_AUTO_1C",
+      "inventory": "acceptance",
+      "input_counts": {
+        "Policies": 4,
+        "Claims": 3,
+        "Controls": 6
+      },
+      "expected": {
+        "exit_code": 0,
+        "dataset_status": "provisional",
+        "findings": [],
+        "policy_terms": [
+          [
+            "AP001",
+            "T01"
+          ],
+          [
+            "AP002",
+            "T01"
+          ],
+          [
+            "AP003",
+            "T01"
+          ],
+          [
+            "AP003",
+            "T02"
+          ]
+        ],
+        "claim_ids": [
+          "AC001",
+          "AC002",
+          "AC003"
+        ],
+        "links": [
+          {
+            "claim_row": 2,
+            "claim_id": "AC001",
+            "policy_id": "AP001",
+            "term_id": "T01",
+            "link_status": "matched",
+            "policy_row": 2
+          },
+          {
+            "claim_row": 3,
+            "claim_id": "AC002",
+            "policy_id": "AP002",
+            "term_id": "T01",
+            "link_status": "matched",
+            "policy_row": 3
+          },
+          {
+            "claim_row": 4,
+            "claim_id": "AC003",
+            "policy_id": "AP003",
+            "term_id": "T01",
+            "link_status": "matched",
+            "policy_row": 4
+          }
+        ],
+        "financial": {
+          "earned_premium": {
+            "basis": "period_total",
+            "currency": "CAD",
+            "control_cents": 45000,
+            "verified_cents": 45000,
+            "variance_cents": 0,
+            "status": "matched",
+            "diagnostic_subtotal_cents": 45000
+          },
+          "paid_loss_to_date": {
+            "basis": "cumulative_at_valuation",
+            "currency": "CAD",
+            "control_cents": 30000,
+            "verified_cents": 30000,
+            "variance_cents": 0,
+            "status": "matched",
+            "diagnostic_subtotal_cents": 30000
+          },
+          "case_reserve": {
+            "basis": "balance_at_valuation",
+            "currency": "CAD",
+            "control_cents": 5000,
+            "verified_cents": 5000,
+            "variance_cents": 0,
+            "status": "matched",
+            "diagnostic_subtotal_cents": 5000
+          },
+          "reported_incurred_loss": {
+            "basis": "cumulative_at_valuation",
+            "currency": "CAD",
+            "control_cents": 35000,
+            "verified_cents": 35000,
+            "variance_cents": 0,
+            "status": "matched",
+            "diagnostic_subtotal_cents": 35000
+          }
+        },
+        "populations": {
+          "policy_term_count": {
+            "basis": "reporting_population",
+            "input_physical_rows": 4,
+            "active_physical_rows": 4,
+            "observed_distinct_count": 4,
+            "control_count": 4,
+            "verified_count": 4,
+            "variance": 0,
+            "status": "matched",
+            "raw_count_variance": 0,
+            "identifier_status": "matched",
+            "missing_ids": [],
+            "unexpected_ids": []
+          },
+          "claim_count": {
+            "basis": "population_at_valuation",
+            "input_physical_rows": 3,
+            "active_physical_rows": 3,
+            "observed_distinct_count": 3,
+            "control_count": 3,
+            "verified_count": 3,
+            "variance": 0,
+            "status": "matched",
+            "raw_count_variance": 0,
+            "identifier_status": "matched",
+            "missing_ids": [],
+            "unexpected_ids": []
+          }
+        }
+      },
+      "input_sha256": {
+        "Policies": "a3df9cc5b668e40cd20291e20301821f69f0b9155e5d94dbb5126312a90c3904",
+        "Claims": "af43f1f65e369fd0ccb4d6d608ba27ed9822f2246e84334bd590385b42b7f045",
+        "Controls": "2d9fcf9f39b334d2dd89d82e604ec77bbe47122f5f78f2756d23e0733072949a"
+      }
+    },
+    {
+      "case_id": "C03",
+      "classification": "acceptance",
+      "data_directory": "phase1c/acceptance/C03",
+      "portfolio": "ACCEPT_AUTO_1C",
+      "inventory": "acceptance",
+      "input_counts": {
+        "Policies": 4,
+        "Claims": 3,
+        "Controls": 6
+      },
+      "expected": {
+        "exit_code": 1,
+        "dataset_status": "provisional",
+        "findings": [
+          {
+            "rule_id": "REV001",
+            "severity": "review",
+            "role": "Policies",
+            "worksheet": "Policies",
+            "row": 4,
+            "field": "earned_premium",
+            "record": [
+              "AP003",
+              "T01"
+            ],
+            "stage": "primary",
+            "related_records": [],
+            "mapping_reason": "The accepted signed credit remains a review finding.",
+            "review_status": "candidate_pending_independent_review"
+          }
+        ],
+        "policy_terms": [
+          [
+            "AP001",
+            "T01"
+          ],
+          [
+            "AP002",
+            "T01"
+          ],
+          [
+            "AP003",
+            "T01"
+          ],
+          [
+            "AP003",
+            "T02"
+          ]
+        ],
+        "claim_ids": [
+          "AC001",
+          "AC002",
+          "AC003"
+        ],
+        "links": [
+          {
+            "claim_row": 2,
+            "claim_id": "AC001",
+            "policy_id": "AP001",
+            "term_id": "T01",
+            "link_status": "matched",
+            "policy_row": 2
+          },
+          {
+            "claim_row": 3,
+            "claim_id": "AC002",
+            "policy_id": "AP002",
+            "term_id": "T01",
+            "link_status": "matched",
+            "policy_row": 3
+          },
+          {
+            "claim_row": 4,
+            "claim_id": "AC003",
+            "policy_id": "AP003",
+            "term_id": "T01",
+            "link_status": "matched",
+            "policy_row": 4
+          }
+        ],
+        "financial": {
+          "earned_premium": {
+            "basis": "period_total",
+            "currency": "CAD",
+            "control_cents": 42500,
+            "verified_cents": 42500,
+            "variance_cents": 0,
+            "status": "matched",
+            "diagnostic_subtotal_cents": 42500
+          },
+          "paid_loss_to_date": {
+            "basis": "cumulative_at_valuation",
+            "currency": "CAD",
+            "control_cents": 30000,
+            "verified_cents": 30000,
+            "variance_cents": 0,
+            "status": "matched",
+            "diagnostic_subtotal_cents": 30000
+          },
+          "case_reserve": {
+            "basis": "balance_at_valuation",
+            "currency": "CAD",
+            "control_cents": 5000,
+            "verified_cents": 5000,
+            "variance_cents": 0,
+            "status": "matched",
+            "diagnostic_subtotal_cents": 5000
+          },
+          "reported_incurred_loss": {
+            "basis": "cumulative_at_valuation",
+            "currency": "CAD",
+            "control_cents": 35000,
+            "verified_cents": 35000,
+            "variance_cents": 0,
+            "status": "matched",
+            "diagnostic_subtotal_cents": 35000
+          }
+        },
+        "populations": {
+          "policy_term_count": {
+            "basis": "reporting_population",
+            "input_physical_rows": 4,
+            "active_physical_rows": 4,
+            "observed_distinct_count": 4,
+            "control_count": 4,
+            "verified_count": 4,
+            "variance": 0,
+            "status": "matched",
+            "raw_count_variance": 0,
+            "identifier_status": "matched",
+            "missing_ids": [],
+            "unexpected_ids": []
+          },
+          "claim_count": {
+            "basis": "population_at_valuation",
+            "input_physical_rows": 3,
+            "active_physical_rows": 3,
+            "observed_distinct_count": 3,
+            "control_count": 3,
+            "verified_count": 3,
+            "variance": 0,
+            "status": "matched",
+            "raw_count_variance": 0,
+            "identifier_status": "matched",
+            "missing_ids": [],
+            "unexpected_ids": []
+          }
+        }
+      },
+      "input_sha256": {
+        "Policies": "817daadade5dc9e111dd75756af7495d9ff0491cbc3743c04cedad5ea2761615",
+        "Claims": "9dc2c641c16a497566a1c331fd5cb214fab8d7e9ff34d2e8797295a1a4e3696e",
+        "Controls": "6051f5f601d71d9d4377d1072d4546c0dea64266dedb4202316fac7fb5da8cd4"
+      }
+    },
+    {
+      "case_id": "C04",
+      "classification": "acceptance",
+      "data_directory": "phase1c/acceptance/C04",
+      "portfolio": "ACCEPT_AUTO_1C",
+      "inventory": "acceptance",
+      "input_counts": {
+        "Policies": 4,
+        "Claims": 2,
+        "Controls": 6
+      },
+      "expected": {
+        "exit_code": 2,
+        "dataset_status": "provisional",
+        "findings": [
+          {
+            "rule_id": "POP004",
+            "severity": "blocking",
+            "role": "Claims",
+            "worksheet": "",
+            "row": 0,
+            "field": "claim_ids",
+            "record": "AC003",
+            "stage": "primary",
+            "related_records": [],
+            "mapping_reason": "Compare both directions against the explicitly supplied independent identifier inventory.",
+            "review_status": "candidate_pending_independent_review"
+          },
+          {
+            "rule_id": "POP001",
+            "severity": "blocking",
+            "role": "Controls",
+            "worksheet": "Controls",
+            "row": 7,
+            "field": "expected_count",
+            "record": "claim_count",
+            "stage": "primary",
+            "related_records": [
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 2,
+                "record": "AC001"
+              },
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 3,
+                "record": "AC002"
+              }
+            ],
+            "mapping_reason": "Independent metric comparison and documented dependency propagation.",
+            "review_status": "candidate_pending_independent_review"
+          },
+          {
+            "rule_id": "REC002",
+            "severity": "blocking",
+            "role": "Controls",
+            "worksheet": "Controls",
+            "row": 3,
+            "field": "control_amount",
+            "record": "paid_loss_to_date",
+            "stage": "downstream",
+            "related_records": [
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 2,
+                "record": "AC001"
+              },
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 3,
+                "record": "AC002"
+              }
+            ],
+            "mapping_reason": "Independent metric comparison and documented dependency propagation.",
+            "review_status": "candidate_pending_independent_review"
+          },
+          {
+            "rule_id": "REC002",
+            "severity": "blocking",
+            "role": "Controls",
+            "worksheet": "Controls",
+            "row": 4,
+            "field": "control_amount",
+            "record": "case_reserve",
+            "stage": "downstream",
+            "related_records": [
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 2,
+                "record": "AC001"
+              },
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 3,
+                "record": "AC002"
+              }
+            ],
+            "mapping_reason": "Independent metric comparison and documented dependency propagation.",
+            "review_status": "candidate_pending_independent_review"
+          },
+          {
+            "rule_id": "REC002",
+            "severity": "blocking",
+            "role": "Controls",
+            "worksheet": "Controls",
+            "row": 5,
+            "field": "control_amount",
+            "record": "reported_incurred_loss",
+            "stage": "downstream",
+            "related_records": [
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 2,
+                "record": "AC001"
+              },
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 3,
+                "record": "AC002"
+              }
+            ],
+            "mapping_reason": "Independent metric comparison and documented dependency propagation.",
+            "review_status": "candidate_pending_independent_review"
+          }
+        ],
+        "policy_terms": [
+          [
+            "AP001",
+            "T01"
+          ],
+          [
+            "AP002",
+            "T01"
+          ],
+          [
+            "AP003",
+            "T01"
+          ],
+          [
+            "AP003",
+            "T02"
+          ]
+        ],
+        "claim_ids": [
+          "AC001",
+          "AC002"
+        ],
+        "links": [
+          {
+            "claim_row": 2,
+            "claim_id": "AC001",
+            "policy_id": "AP001",
+            "term_id": "T01",
+            "link_status": "matched",
+            "policy_row": 2
+          },
+          {
+            "claim_row": 3,
+            "claim_id": "AC002",
+            "policy_id": "AP002",
+            "term_id": "T01",
+            "link_status": "matched",
+            "policy_row": 3
+          }
+        ],
+        "financial": {
+          "earned_premium": {
+            "basis": "period_total",
+            "currency": "CAD",
+            "control_cents": 45000,
+            "verified_cents": 45000,
+            "variance_cents": 0,
+            "status": "matched",
+            "diagnostic_subtotal_cents": 45000
+          },
+          "paid_loss_to_date": {
+            "basis": "cumulative_at_valuation",
+            "currency": "CAD",
+            "control_cents": 30000,
+            "verified_cents": null,
+            "variance_cents": null,
+            "status": "indeterminate",
+            "diagnostic_subtotal_cents": 30000
+          },
+          "case_reserve": {
+            "basis": "balance_at_valuation",
+            "currency": "CAD",
+            "control_cents": 5000,
+            "verified_cents": null,
+            "variance_cents": null,
+            "status": "indeterminate",
+            "diagnostic_subtotal_cents": 5000
+          },
+          "reported_incurred_loss": {
+            "basis": "cumulative_at_valuation",
+            "currency": "CAD",
+            "control_cents": 35000,
+            "verified_cents": null,
+            "variance_cents": null,
+            "status": "indeterminate",
+            "diagnostic_subtotal_cents": 35000
+          }
+        },
+        "populations": {
+          "policy_term_count": {
+            "basis": "reporting_population",
+            "input_physical_rows": 4,
+            "active_physical_rows": 4,
+            "observed_distinct_count": 4,
+            "control_count": 4,
+            "verified_count": 4,
+            "variance": 0,
+            "status": "matched",
+            "raw_count_variance": 0,
+            "identifier_status": "matched",
+            "missing_ids": [],
+            "unexpected_ids": []
+          },
+          "claim_count": {
+            "basis": "population_at_valuation",
+            "input_physical_rows": 2,
+            "active_physical_rows": 2,
+            "observed_distinct_count": 2,
+            "control_count": 3,
+            "verified_count": 2,
+            "variance": -1,
+            "status": "variance",
+            "raw_count_variance": -1,
+            "identifier_status": "variance",
+            "missing_ids": [
+              "AC003"
+            ],
+            "unexpected_ids": []
+          }
+        }
+      },
+      "input_sha256": {
+        "Policies": "a3df9cc5b668e40cd20291e20301821f69f0b9155e5d94dbb5126312a90c3904",
+        "Claims": "49dc32a899c4abe5dedbf5fd1258159ce28f9e6e30c06b80cbc187c3e03e9f0c",
+        "Controls": "2d9fcf9f39b334d2dd89d82e604ec77bbe47122f5f78f2756d23e0733072949a"
+      }
+    },
+    {
+      "case_id": "C05",
+      "classification": "acceptance",
+      "data_directory": "phase1c/acceptance/C05",
+      "portfolio": "ACCEPT_AUTO_1C",
+      "inventory": "acceptance",
+      "input_counts": {
+        "Policies": 4,
+        "Claims": 3,
+        "Controls": 6
+      },
+      "expected": {
+        "exit_code": 2,
+        "dataset_status": "provisional",
+        "findings": [
+          {
+            "rule_id": "POP004",
+            "severity": "blocking",
+            "role": "Claims",
+            "worksheet": "",
+            "row": 0,
+            "field": "claim_ids",
+            "record": "AC002",
+            "stage": "primary",
+            "related_records": [],
+            "mapping_reason": "Compare both directions against the explicitly supplied independent identifier inventory.",
+            "review_status": "candidate_pending_independent_review"
+          },
+          {
+            "rule_id": "POP005",
+            "severity": "blocking",
+            "role": "Claims",
+            "worksheet": "",
+            "row": 0,
+            "field": "claim_ids",
+            "record": "AC999",
+            "stage": "primary",
+            "related_records": [
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 3,
+                "record": "AC999"
+              }
+            ],
+            "mapping_reason": "Compare both directions against the explicitly supplied independent identifier inventory.",
+            "review_status": "candidate_pending_independent_review"
+          },
+          {
+            "rule_id": "POP002",
+            "severity": "blocking",
+            "role": "Controls",
+            "worksheet": "Controls",
+            "row": 7,
+            "field": "expected_count",
+            "record": "claim_count",
+            "stage": "downstream",
+            "related_records": [
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 2,
+                "record": "AC001"
+              },
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 3,
+                "record": "AC999"
+              },
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 4,
+                "record": "AC003"
+              }
+            ],
+            "mapping_reason": "Independent metric comparison and documented dependency propagation.",
+            "review_status": "candidate_pending_independent_review"
+          },
+          {
+            "rule_id": "REC002",
+            "severity": "blocking",
+            "role": "Controls",
+            "worksheet": "Controls",
+            "row": 3,
+            "field": "control_amount",
+            "record": "paid_loss_to_date",
+            "stage": "downstream",
+            "related_records": [
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 2,
+                "record": "AC001"
+              },
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 3,
+                "record": "AC999"
+              },
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 4,
+                "record": "AC003"
+              }
+            ],
+            "mapping_reason": "Independent metric comparison and documented dependency propagation.",
+            "review_status": "candidate_pending_independent_review"
+          },
+          {
+            "rule_id": "REC002",
+            "severity": "blocking",
+            "role": "Controls",
+            "worksheet": "Controls",
+            "row": 4,
+            "field": "control_amount",
+            "record": "case_reserve",
+            "stage": "downstream",
+            "related_records": [
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 2,
+                "record": "AC001"
+              },
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 3,
+                "record": "AC999"
+              },
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 4,
+                "record": "AC003"
+              }
+            ],
+            "mapping_reason": "Independent metric comparison and documented dependency propagation.",
+            "review_status": "candidate_pending_independent_review"
+          },
+          {
+            "rule_id": "REC002",
+            "severity": "blocking",
+            "role": "Controls",
+            "worksheet": "Controls",
+            "row": 5,
+            "field": "control_amount",
+            "record": "reported_incurred_loss",
+            "stage": "downstream",
+            "related_records": [
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 2,
+                "record": "AC001"
+              },
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 3,
+                "record": "AC999"
+              },
+              {
+                "role": "Claims",
+                "worksheet": "Claims",
+                "row": 4,
+                "record": "AC003"
+              }
+            ],
+            "mapping_reason": "Independent metric comparison and documented dependency propagation.",
+            "review_status": "candidate_pending_independent_review"
+          }
+        ],
+        "policy_terms": [
+          [
+            "AP001",
+            "T01"
+          ],
+          [
+            "AP002",
+            "T01"
+          ],
+          [
+            "AP003",
+            "T01"
+          ],
+          [
+            "AP003",
+            "T02"
+          ]
+        ],
+        "claim_ids": [
+          "AC001",
+          "AC999",
+          "AC003"
+        ],
+        "links": [
+          {
+            "claim_row": 2,
+            "claim_id": "AC001",
+            "policy_id": "AP001",
+            "term_id": "T01",
+            "link_status": "matched",
+            "policy_row": 2
+          },
+          {
+            "claim_row": 3,
+            "claim_id": "AC999",
+            "policy_id": "AP002",
+            "term_id": "T01",
+            "link_status": "matched",
+            "policy_row": 3
+          },
+          {
+            "claim_row": 4,
+            "claim_id": "AC003",
+            "policy_id": "AP003",
+            "term_id": "T01",
+            "link_status": "matched",
+            "policy_row": 4
+          }
+        ],
+        "financial": {
+          "earned_premium": {
+            "basis": "period_total",
+            "currency": "CAD",
+            "control_cents": 45000,
+            "verified_cents": 45000,
+            "variance_cents": 0,
+            "status": "matched",
+            "diagnostic_subtotal_cents": 45000
+          },
+          "paid_loss_to_date": {
+            "basis": "cumulative_at_valuation",
+            "currency": "CAD",
+            "control_cents": 30000,
+            "verified_cents": null,
+            "variance_cents": null,
+            "status": "indeterminate",
+            "diagnostic_subtotal_cents": 30000
+          },
+          "case_reserve": {
+            "basis": "balance_at_valuation",
+            "currency": "CAD",
+            "control_cents": 5000,
+            "verified_cents": null,
+            "variance_cents": null,
+            "status": "indeterminate",
+            "diagnostic_subtotal_cents": 5000
+          },
+          "reported_incurred_loss": {
+            "basis": "cumulative_at_valuation",
+            "currency": "CAD",
+            "control_cents": 35000,
+            "verified_cents": null,
+            "variance_cents": null,
+            "status": "indeterminate",
+            "diagnostic_subtotal_cents": 35000
+          }
+        },
+        "populations": {
+          "policy_term_count": {
+            "basis": "reporting_population",
+            "input_physical_rows": 4,
+            "active_physical_rows": 4,
+            "observed_distinct_count": 4,
+            "control_count": 4,
+            "verified_count": 4,
+            "variance": 0,
+            "status": "matched",
+            "raw_count_variance": 0,
+            "identifier_status": "matched",
+            "missing_ids": [],
+            "unexpected_ids": []
+          },
+          "claim_count": {
+            "basis": "population_at_valuation",
+            "input_physical_rows": 3,
+            "active_physical_rows": 3,
+            "observed_distinct_count": 3,
+            "control_count": 3,
+            "verified_count": null,
+            "variance": null,
+            "status": "indeterminate",
+            "raw_count_variance": 0,
+            "identifier_status": "variance",
+            "missing_ids": [
+              "AC002"
+            ],
+            "unexpected_ids": [
+              "AC999"
+            ]
+          }
+        }
+      },
+      "input_sha256": {
+        "Policies": "a3df9cc5b668e40cd20291e20301821f69f0b9155e5d94dbb5126312a90c3904",
+        "Claims": "7d857753c0ae3d9cde63a7c0aa6dccf083cf248acad7c54e7769fbf4651ab7b0",
+        "Controls": "2d9fcf9f39b334d2dd89d82e604ec77bbe47122f5f78f2756d23e0733072949a"
+      }
+    },
+    {
+      "case_id": "DEV",
+      "classification": "development",
+      "data_directory": "phase1c/development",
+      "portfolio": "DEV_AUTO_1C",
+      "inventory": null,
+      "input_counts": {
+        "Policies": 24,
+        "Claims": 16,
+        "Controls": 6
+      },
+      "expected": {
+        "exit_code": 1,
+        "dataset_status": "provisional",
+        "policy_terms": [
+          [
+            "DP001",
+            "T01"
+          ],
+          [
+            "DP002",
+            "T01"
+          ],
+          [
+            "DP003",
+            "T01"
+          ],
+          [
+            "DP004",
+            "T01"
+          ],
+          [
+            "DP001",
+            "T02"
+          ],
+          [
+            "DP002",
+            "T02"
+          ],
+          [
+            "DP003",
+            "T02"
+          ],
+          [
+            "DP004",
+            "T02"
+          ],
+          [
+            "DP005",
+            "T01"
+          ],
+          [
+            "DP006",
+            "T01"
+          ],
+          [
+            "DP007",
+            "T01"
+          ],
+          [
+            "DP008",
+            "T01"
+          ],
+          [
+            "DP009",
+            "T01"
+          ],
+          [
+            "DP010",
+            "T01"
+          ],
+          [
+            "DP011",
+            "T01"
+          ],
+          [
+            "DP012",
+            "T01"
+          ],
+          [
+            "DP013",
+            "T01"
+          ],
+          [
+            "DP014",
+            "T01"
+          ],
+          [
+            "DP015",
+            "T01"
+          ],
+          [
+            "DP016",
+            "T01"
+          ],
+          [
+            "DP017",
+            "T01"
+          ],
+          [
+            "DP018",
+            "T01"
+          ],
+          [
+            "DP019",
+            "T01"
+          ],
+          [
+            "DP020",
+            "T01"
+          ]
+        ],
+        "claim_ids": [
+          "DC001",
+          "DC002",
+          "DC003",
+          "DC004",
+          "DC005",
+          "DC006",
+          "DC007",
+          "DC008",
+          "DC009",
+          "DC010",
+          "DC011",
+          "DC012",
+          "DC013",
+          "DC014",
+          "DC015",
+          "DC016"
+        ],
+        "links": [
+          {
+            "claim_row": 2,
+            "claim_id": "DC001",
+            "policy_id": "DP001",
+            "term_id": "T01",
+            "link_status": "matched",
+            "policy_row": 2
+          },
+          {
+            "claim_row": 3,
+            "claim_id": "DC002",
+            "policy_id": "DP001",
+            "term_id": "T02",
+            "link_status": "matched",
+            "policy_row": 6
+          },
+          {
+            "claim_row": 4,
+            "claim_id": "DC003",
+            "policy_id": "DP002",
+            "term_id": "T01",
+            "link_status": "matched",
+            "policy_row": 3
+          },
+          {
+            "claim_row": 5,
+            "claim_id": "DC004",
+            "policy_id": "DP002",
+            "term_id": "T02",
+            "link_status": "matched",
+            "policy_row": 7
+          },
+          {
+            "claim_row": 6,
+            "claim_id": "DC005",
+            "policy_id": "DP003",
+            "term_id": "T01",
+            "link_status": "matched",
+            "policy_row": 4
+          },
+          {
+            "claim_row": 7,
+            "claim_id": "DC006",
+            "policy_id": "DP003",
+            "term_id": "T02",
+            "link_status": "matched",
+            "policy_row": 8
+          },
+          {
+            "claim_row": 8,
+            "claim_id": "DC007",
+            "policy_id": "DP004",
+            "term_id": "T01",
+            "link_status": "matched",
+            "policy_row": 5
+          },
+          {
+            "claim_row": 9,
+            "claim_id": "DC008",
+            "policy_id": "DP004",
+            "term_id": "T02",
+            "link_status": "matched",
+            "policy_row": 9
+          },
+          {
+            "claim_row": 10,
+            "claim_id": "DC009",
+            "policy_id": "DP005",
+            "term_id": "T01",
+            "link_status": "matched",
+            "policy_row": 10
+          },
+          {
+            "claim_row": 11,
+            "claim_id": "DC010",
+            "policy_id": "DP006",
+            "term_id": "T01",
+            "link_status": "matched",
+            "policy_row": 11
+          },
+          {
+            "claim_row": 12,
+            "claim_id": "DC011",
+            "policy_id": "DP007",
+            "term_id": "T01",
+            "link_status": "matched",
+            "policy_row": 12
+          },
+          {
+            "claim_row": 13,
+            "claim_id": "DC012",
+            "policy_id": "DP008",
+            "term_id": "T01",
+            "link_status": "matched",
+            "policy_row": 13
+          },
+          {
+            "claim_row": 14,
+            "claim_id": "DC013",
+            "policy_id": "DP009",
+            "term_id": "T01",
+            "link_status": "matched",
+            "policy_row": 14
+          },
+          {
+            "claim_row": 15,
+            "claim_id": "DC014",
+            "policy_id": "DP010",
+            "term_id": "T01",
+            "link_status": "matched",
+            "policy_row": 15
+          },
+          {
+            "claim_row": 16,
+            "claim_id": "DC015",
+            "policy_id": "DP011",
+            "term_id": "T01",
+            "link_status": "matched",
+            "policy_row": 16
+          },
+          {
+            "claim_row": 17,
+            "claim_id": "DC016",
+            "policy_id": "DP012",
+            "term_id": "T01",
+            "link_status": "matched",
+            "policy_row": 17
+          }
+        ],
+        "financial": {
+          "earned_premium": {
+            "basis": "period_total",
+            "currency": "CAD",
+            "control_cents": 297500,
+            "verified_cents": 297500,
+            "variance_cents": 0,
+            "status": "matched",
+            "diagnostic_subtotal_cents": 297500
+          },
+          "paid_loss_to_date": {
+            "basis": "cumulative_at_valuation",
+            "currency": "CAD",
+            "control_cents": 190000,
+            "verified_cents": 190000,
+            "variance_cents": 0,
+            "status": "matched",
+            "diagnostic_subtotal_cents": 190000
+          },
+          "case_reserve": {
+            "basis": "balance_at_valuation",
+            "currency": "CAD",
+            "control_cents": 105000,
+            "verified_cents": 105000,
+            "variance_cents": 0,
+            "status": "matched",
+            "diagnostic_subtotal_cents": 105000
+          },
+          "reported_incurred_loss": {
+            "basis": "cumulative_at_valuation",
+            "currency": "CAD",
+            "control_cents": 295000,
+            "verified_cents": 295000,
+            "variance_cents": 0,
+            "status": "matched",
+            "diagnostic_subtotal_cents": 295000
+          }
+        },
+        "populations": {
+          "policy_term_count": {
+            "basis": "reporting_population",
+            "input_physical_rows": 24,
+            "active_physical_rows": 24,
+            "observed_distinct_count": 24,
+            "control_count": 24,
+            "verified_count": 24,
+            "variance": 0,
+            "status": "matched",
+            "raw_count_variance": 0,
+            "identifier_status": "not_supplied",
+            "missing_ids": [],
+            "unexpected_ids": []
+          },
+          "claim_count": {
+            "basis": "population_at_valuation",
+            "input_physical_rows": 16,
+            "active_physical_rows": 16,
+            "observed_distinct_count": 16,
+            "control_count": 16,
+            "verified_count": 16,
+            "variance": 0,
+            "status": "matched",
+            "raw_count_variance": 0,
+            "identifier_status": "not_supplied",
+            "missing_ids": [],
+            "unexpected_ids": []
+          }
+        },
+        "findings": [
+          {
+            "rule_id": "REV001",
+            "severity": "review",
+            "role": "Policies",
+            "worksheet": "Policies",
+            "row": 4,
+            "field": "earned_premium",
+            "record": [
+              "DP003",
+              "T01"
+            ],
+            "stage": "primary",
+            "related_records": [],
+            "mapping_reason": "The declared historical-term adjustment remains a review finding.",
+            "review_status": "candidate_pending_independent_review"
+          }
+        ]
+      },
+      "input_sha256": {
+        "Policies": "66693bec81b4a431ee7a5d5727ecd08111facd23b3f648ce43c6c800c8628845",
+        "Claims": "0917d9a85d7d536142a44380a7d4cd30d29dff8a17e34a17de90dfa46015965f",
+        "Controls": "4e3f96f88c97787322f77269de17ddcf172c21730875659bc8d2d719bd07d9d7"
+      }
+    }
+  ],
+  "probes": [
+    {
+      "probe_id": "approved_correction",
+      "case_id": "B04",
+      "scenario": "valid_correction",
+      "expected_exit": 0,
+      "oracles": [
+        {
+          "kind": "row",
+          "file": "Reconciliation_Report.xlsx",
+          "sheet": "Financial",
+          "match": {
+            "metric": "paid_loss_to_date"
+          },
+          "field": "verified_cents",
+          "equals": 55000
+        },
+        {
+          "kind": "row",
+          "file": "Reconciliation_Report.xlsx",
+          "sheet": "Financial",
+          "match": {
+            "metric": "reported_incurred_loss"
+          },
+          "field": "verified_cents",
+          "equals": 85000
+        },
+        {
+          "kind": "row_count",
+          "file": "Audit_Trail.xlsx",
+          "sheet": "Actions",
+          "match": {},
+          "equals": 1
+        },
+        {
+          "kind": "receipt",
+          "field": "dataset_status",
+          "equals": "provisional"
+        }
+      ]
+    },
+    {
+      "probe_id": "duplicate_disposition",
+      "case_id": "B02",
+      "scenario": "duplicate_disposition",
+      "expected_exit": 0,
+      "oracles": [
+        {
+          "kind": "row",
+          "file": "Reconciliation_Report.xlsx",
+          "sheet": "Financial",
+          "match": {
+            "metric": "paid_loss_to_date"
+          },
+          "field": "verified_cents",
+          "equals": 55000
+        },
+        {
+          "kind": "row",
+          "file": "Reconciliation_Report.xlsx",
+          "sheet": "Population",
+          "match": {
+            "metric": "claim_count"
+          },
+          "field": "input_physical_rows",
+          "equals": 5
+        },
+        {
+          "kind": "row",
+          "file": "Reconciliation_Report.xlsx",
+          "sheet": "Population",
+          "match": {
+            "metric": "claim_count"
+          },
+          "field": "active_physical_rows",
+          "equals": 4
+        },
+        {
+          "kind": "row_count",
+          "file": "Audit_Trail.xlsx",
+          "sheet": "Original_Rows",
+          "match": {
+            "workbook_role": "Claims"
+          },
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "probe_id": "stale_correction",
+      "case_id": "B04",
+      "scenario": "stale_correction",
+      "expected_exit": 2,
+      "oracles": [
+        {
+          "kind": "row",
+          "file": "Cleaned_Claims.xlsx",
+          "sheet": "Claims",
+          "match": {
+            "claim_id": "C003"
+          },
+          "field": "paid_loss_to_date",
+          "equals": "350.00"
+        },
+        {
+          "kind": "row_count",
+          "file": "Audit_Trail.xlsx",
+          "sheet": "Actions",
+          "match": {},
+          "equals": 0
+        },
+        {
+          "kind": "finding",
+          "rule_id": "COR002",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "probe_id": "exact_release",
+      "case_id": "golden",
+      "scenario": "release_exact",
+      "expected_exit": 0,
+      "oracles": [
+        {
+          "kind": "receipt",
+          "field": "dataset_status",
+          "equals": "approved"
+        },
+        {
+          "kind": "row",
+          "file": "Reconciliation_Report.xlsx",
+          "sheet": "Financial",
+          "match": {
+            "metric": "reported_incurred_loss"
+          },
+          "field": "verified_cents",
+          "equals": 85000
+        }
+      ]
+    },
+    {
+      "probe_id": "wrong_release",
+      "case_id": "golden",
+      "scenario": "release_wrong",
+      "expected_exit": 2,
+      "oracles": [
+        {
+          "kind": "receipt",
+          "field": "dataset_status",
+          "equals": "provisional"
+        },
+        {
+          "kind": "finding",
+          "rule_id": "APR001",
+          "equals": true
+        }
+      ]
+    }
+  ],
+  "mutations": [
+    {
+      "mutation_id": "M01",
+      "name": "Incorrect inclusive start",
+      "case_id": "C01",
+      "scenario": "normal",
+      "edits": [
+        {
+          "file": "linkage.py",
+          "old": "term.values[\"coverage_start\"] <= loss_date < term.values[\"coverage_end\"]",
+          "new": "term.values[\"coverage_start\"] < loss_date < term.values[\"coverage_end\"]"
+        }
+      ],
+      "oracles": [
+        {
+          "kind": "row",
+          "file": "Exception_Report.xlsx",
+          "sheet": "Claim_Links",
+          "match": {
+            "claim_id": "AC001"
+          },
+          "field": "link_status",
+          "equals": "matched"
+        }
+      ],
+      "review_status": "candidate_pending_independent_review"
+    },
+    {
+      "mutation_id": "M02",
+      "name": "Incorrect exclusive end",
+      "case_id": "B06",
+      "scenario": "normal",
+      "edits": [
+        {
+          "file": "linkage.py",
+          "old": "term.values[\"coverage_start\"] <= loss_date < term.values[\"coverage_end\"]",
+          "new": "term.values[\"coverage_start\"] <= loss_date <= term.values[\"coverage_end\"]"
+        }
+      ],
+      "oracles": [
+        {
+          "kind": "row",
+          "file": "Exception_Report.xlsx",
+          "sheet": "Claim_Links",
+          "match": {
+            "claim_id": "C004"
+          },
+          "field": "link_status",
+          "equals": "missing"
+        }
+      ],
+      "review_status": "candidate_pending_independent_review"
+    },
+    {
+      "mutation_id": "M03",
+      "name": "Reversed financial variance",
+      "case_id": "B04",
+      "scenario": "normal",
+      "edits": [
+        {
+          "file": "reconciliation.py",
+          "old": "amount - expected if amount is not None else None",
+          "new": "expected - amount if amount is not None else None"
+        }
+      ],
+      "oracles": [
+        {
+          "kind": "row",
+          "file": "Reconciliation_Report.xlsx",
+          "sheet": "Financial",
+          "match": {
+            "metric": "paid_loss_to_date"
+          },
+          "field": "variance_cents",
+          "equals": 10000
+        }
+      ],
+      "review_status": "candidate_pending_independent_review"
+    },
+    {
+      "mutation_id": "M04",
+      "name": "Reserves omitted from incurred",
+      "case_id": "golden",
+      "scenario": "normal",
+      "edits": [
+        {
+          "file": "reconciliation.py",
+          "old": "sum(record.values[name] for name in fields)",
+          "new": "record.values[fields[0]]"
+        }
+      ],
+      "oracles": [
+        {
+          "kind": "row",
+          "file": "Reconciliation_Report.xlsx",
+          "sheet": "Financial",
+          "match": {
+            "metric": "reported_incurred_loss"
+          },
+          "field": "verified_cents",
+          "equals": 85000
+        }
+      ],
+      "review_status": "candidate_pending_independent_review"
+    },
+    {
+      "mutation_id": "M05",
+      "name": "Population uncertainty ignored",
+      "case_id": "B05",
+      "scenario": "normal",
+      "edits": [
+        {
+          "file": "reconciliation.py",
+          "old": "if population[\"status\"] != \"matched\":",
+          "new": "if False:"
+        }
+      ],
+      "oracles": [
+        {
+          "kind": "row",
+          "file": "Reconciliation_Report.xlsx",
+          "sheet": "Financial",
+          "match": {
+            "metric": "case_reserve"
+          },
+          "field": "verified_cents",
+          "equals": null
+        }
+      ],
+      "review_status": "candidate_pending_independent_review"
+    },
+    {
+      "mutation_id": "M06",
+      "name": "Duplicate uncertainty ignored",
+      "case_id": "B02",
+      "scenario": "normal",
+      "edits": [
+        {
+          "file": "validation.py",
+          "old": "record.duplicate = True",
+          "new": "record.duplicate = False"
+        },
+        {
+          "file": "validation.py",
+          "old": "findings, record, rule_id, \"blocking\", fields[0],",
+          "new": "findings, record, rule_id, \"review\", fields[0],"
+        }
+      ],
+      "oracles": [
+        {
+          "kind": "row",
+          "file": "Reconciliation_Report.xlsx",
+          "sheet": "Population",
+          "match": {
+            "metric": "claim_count"
+          },
+          "field": "status",
+          "equals": "indeterminate"
+        }
+      ],
+      "review_status": "candidate_pending_independent_review"
+    },
+    {
+      "mutation_id": "M07",
+      "name": "Stale correction accepted",
+      "case_id": "B04",
+      "scenario": "stale_correction",
+      "edits": [
+        {
+          "file": "approvals.py",
+          "old": "if not isinstance(supplied_hash, str) or supplied_hash.lower() != sheet.source.sha256 or not sheet.source.sha256:",
+          "new": "if not isinstance(supplied_hash, str):"
+        }
+      ],
+      "oracles": [
+        {
+          "kind": "row",
+          "file": "Cleaned_Claims.xlsx",
+          "sheet": "Claims",
+          "match": {
+            "claim_id": "C003"
+          },
+          "field": "paid_loss_to_date",
+          "equals": "350.00"
+        },
+        {
+          "kind": "row_count",
+          "file": "Audit_Trail.xlsx",
+          "sheet": "Actions",
+          "match": {},
+          "equals": 0
+        },
+        {
+          "kind": "finding",
+          "rule_id": "COR002",
+          "equals": true
+        }
+      ],
+      "review_status": "candidate_pending_independent_review"
+    },
+    {
+      "mutation_id": "M08",
+      "name": "Wrong dataset release accepted",
+      "case_id": "golden",
+      "scenario": "release_wrong",
+      "edits": [
+        {
+          "file": "reconciliation.py",
+          "old": "if document.get(\"decision\") != \"approve\" or document.get(\"dataset_version\") != version:",
+          "new": "if document.get(\"decision\") != \"approve\":"
+        }
+      ],
+      "oracles": [
+        {
+          "kind": "receipt",
+          "field": "dataset_status",
+          "equals": "provisional"
+        },
+        {
+          "kind": "finding",
+          "rule_id": "APR001",
+          "equals": true
+        }
+      ],
+      "review_status": "candidate_pending_independent_review"
+    }
+  ],
+  "reproducibility_cases": [
+    "golden",
+    "B02",
+    "C03"
+  ],
+  "required_test_functions": [
+    "test_fixed_reference_cases_through_cli",
+    "test_schema_and_control_rules_through_cli",
+    "test_formula_cells_are_invalid_and_exported_as_inert_text",
+    "test_all_fixed_reconciliation_references",
+    "test_approved_cell_correction_revalidates_and_preserves_original_evidence",
+    "test_invalid_correction_batches_are_rejected_without_partial_application",
+    "test_reviewer_duplicate_disposition_preserves_both_original_rows",
+    "test_exact_version_release_is_distinct_from_successful_processing",
+    "test_release_cannot_override_unresolved_negative_balance",
+    "test_reproducible_normalized_results_and_auxiliary_input_preservation"
+  ]
+}

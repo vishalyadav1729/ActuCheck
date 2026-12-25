@@ -1,6 +1,6 @@
 # Roadmap
 
-The owner approved the core requirements on 2026-12-17, authorized Phase 1B on 2026-12-20, accepted the Phase 1C cases on 2026-12-21, and accepted Phase 2 for its reviewed scope and authorized Phase 3 on 2026-12-24.
+The owner approved the core requirements on 2026-12-17, authorized Phase 1B on 2026-12-20, accepted the Phase 1C cases on 2026-12-21, and accepted Phase 2 for its reviewed scope and authorized Phase 3 on 2026-12-24. Phase 4 was authorized on 2026-12-24 under D19.
 
 | Phase | Deliverables | Acceptance criteria |
 | --- | --- | --- |
@@ -19,4 +19,4 @@ The owner approved the core requirements on 2026-12-17, authorized Phase 1B on 2
 
 ## Current review
 
-Use the [Phase 3 command examples](CLI_GUIDE.md#phase-3-golden-reconciliation) to inspect reconciliations, corrections and provisional dataset versions. Review D18's proposed handling for negative paid/reserve/exposure eligibility. All accepted fixtures and reference values remain fixed. A separate public-data demonstration can follow the synthetic work under D12.
+Use the [evaluation guide](EVALUATION_GUIDE.md) to reproduce Phase 4 evidence and inspect the versioned rule mappings. Review those new candidate mappings independently before accepting finding-accuracy gates. Blind evaluation remains not evaluated until the owner tests independently held data after freezing the candidate version. Phase 4 completion remains conditional on these evaluation gates. D16/D18 negative paid/reserve/exposure eligibility decisions remain pending. All accepted fixtures and reference values remain fixed. Later AI verification and productivity gates retain their own phases. A separate public-data demonstration can follow the synthetic work under D12.

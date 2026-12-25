@@ -25,6 +25,8 @@ The planned first release uses a local Python command line to check workbook sch
 
 The owner accepted Phase 2 for its reviewed scope and authorized Phase 3 on 2026-12-24. The [local command](docs/CLI_GUIDE.md) adds approved corrections, independent population checks and exact-cent reconciliation with `--reconcile`. It retains validation-only behavior, source evidence and the accepted [golden reference](tests/fixtures/golden/REFERENCE.md), [Phase 1B cases](tests/fixtures/development/README.md), and [Phase 1C reference cases](tests/fixtures/phase1c/REVIEW_GUIDE.md). Derived datasets remain provisional until exact-version release approval.
 
+The owner authorized Phase 4 on 2026-12-24. The [evaluation guide](docs/EVALUATION_GUIDE.md) provides one command that executes the CLI, compares exported reports with the [versioned evaluation reference](evaluation/SPECIFICATION_v1.md), runs eight isolated mutations and the full test suite, and publishes Validation_Report.html with machine-readable results. New finding mappings remain candidates pending independent review. Blind evaluation and unresolved business eligibility decisions remain open gates.
+
 ## Project documents
 
 - [Project specification](docs/PROJECT_SPECIFICATION.md) defines the requirements, proposed architecture and run behavior.
