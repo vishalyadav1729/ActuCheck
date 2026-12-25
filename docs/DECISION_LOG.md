@@ -135,3 +135,25 @@ This conservative hold is implementation handling pending the owner's eligibilit
 **Approved 2026-12-24 by the project owner, Vishal Yadav.** Begin comprehensive software verification and a reproducible HTML validation report. Establish a versioned evaluation specification before execution, run the real CLI, report finding-level detection metrics and exact comparisons, exercise eight specified mutations, and prepare an owner-run blind evaluator after freezing the candidate version.
 
 **Pending independent review.** New mappings from accepted case narratives to stable rule IDs, physical source records and downstream findings are candidate evaluation expectations. Preserve accepted numerical values and explain mapping decisions in the evaluation specification. D16/D18 business eligibility decisions remain pending. Blind evaluation remains not evaluated until independently held data has actually been tested.
+
+## D20 — Phase 5A local AI foundation
+
+**Approved 2026-12-25 by the project owner, Vishal Yadav.** Implement versioned local mapping and explanation interfaces, explicit human-reviewed schema mappings, evidence-bound draft explanations, local audit artifacts and offline workflow tests with explicit test doubles. Keep existing deterministic commands working and preserve accepted fixture/reference values. Keep changes local and uncommitted.
+
+**Pending separate authorization.** Installing provider-specific dependencies, integrating credentials and making external model calls are outside this authorization. Review the integration proposal before any such work. Offline test-double results provide no actual AI-quality evidence. Phase 4 finding-mapping approval, blind evaluation and D16/D18 eligibility decisions remain pending. The owner's positive review of Phase 4 work does not supply the missing mapping or blind evidence.
+
+## D21 — Phases 5B/5C implementation and evaluation preparation
+
+**Approved 2026-12-25 by the project owner, Vishal Yadav.** Implement the proposed provider adapter, failure/spending controls, human-review integration and versioned actual-output evaluation preparation. Preserve deterministic results and source lineage. Use actual model outputs only after separately recorded external-action authorization. Keep work local and uncommitted.
+
+**Pending external-action authorization.** Present the exact synthetic packet, provider/model, optional dependency pins, cost estimate and shared spending cap before installation or any model API request. Neither this entry nor a generated authorization template supplies that consent. New evaluation expectations are candidates pending independent review. Phase 4 finding-mapping approval, blind evaluation, D16/D18 eligibility and live AI quality remain pending.
+
+## D22 — Bounded provider installation and packet calls
+
+**Approved 2026-12-25 by the project owner, Vishal Yadav.** In response to the explicit packet authorization question, the owner selected: “Authorize installation and the bounded packet API calls.” Install openai==3.76.1 and tiktoken==0.14.0 with their dependencies in an isolated local environment. Call OpenAI's gpt-5.4-mini-2026-03-17 only for the prepared 15-case/21-call packet, with at most 40 attempts including retries and a shared USD 2 pre-tax cap. Exact field/payload previews are retained in runs/phase5bc-packet and the external-action request.
+
+This authorizes neither changed outbound packets nor owner mapping/narrative approvals. Independent AI-reference review, the actual end-to-end human decisions, Phase 4 finding-mapping approval, blind evaluation and D16/D18 eligibility remain pending. No API key is supplied or stored in this decision entry.
+
+## D23 — Owner defers live calls
+
+**Owner instruction recorded 2026-12-25.** After being told that OPENAI_API_KEY was absent, the owner selected: “Keep live calls pending; finish local preparation.” Complete the authorized isolated dependency installation and local verification, but do not execute live calls in this turn. Retain D22 as historical authorization and place an explicit execution hold on its packet. Resume only after another explicit owner decision bound to that hold and packet. Installing or discovering a key alone does not resume calls. Actual-model evaluation and human end-to-end review remain not evaluated.

@@ -54,6 +54,7 @@ def main(argv=None):
     for role in ("policies", "claims", "controls"):
         parser.add_argument(f"--{role}", type=Path, required=True)
         parser.add_argument(f"--{role}-sheet", default=role.title())
+        parser.add_argument(f"--{role}-mapping", type=Path, help="Explicit human-approved schema mapping JSON.")
     parser.add_argument("--portfolio", required=True)
     parser.add_argument("--month", required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
@@ -74,6 +75,7 @@ def main(argv=None):
             inputs = {
                 role: read_input(
                     role, getattr(args, role.lower()), getattr(args, f"{role.lower()}_sheet"), findings,
+                    getattr(args, f"{role.lower()}_mapping"),
                 ) for role in ("Policies", "Claims", "Controls")
             }
             intake_findings = list(findings)

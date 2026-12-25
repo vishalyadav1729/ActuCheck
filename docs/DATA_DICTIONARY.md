@@ -1,5 +1,15 @@
 # Data dictionary
 
+## Phase 5A schema and narrative metadata
+
+The canonical field names, types, accounting conventions and eligibility rules below remain unchanged. Unfamiliar headers can use an explicitly supplied approved mapping under [contracts v1](AI_CONTRACTS.md). Every required canonical header must have one source column. Role-incompatible targets and duplicate targets are invalid; controls retain headers for conditionally blank values. Source label/position, role, selected worksheet, canonical dictionary and mapping version are bound to the reviewer record. Headers remain literal, identifiers text and money exact cents.
+
+**MAP001 — blocking:** a submitted schema mapping is unapproved, malformed, stale, incomplete or incompatible. The selected role remains unavailable; reports retain the rejected mapping audit and source evidence where readable. Existing canonical-header findings remain in use when no mapping is submitted. INT007 continues to identify approved-but-unmapped extra columns, which are excluded from canonical processing. No mapping transforms values or supplies missing data.
+
+The local AI workflow has separate review issue codes (AI_MALFORMED_RESPONSE, AI_MAPPING_REVIEW, AI_DUPLICATE_TARGET, AI_UNKNOWN_EVIDENCE, AI_UNSUPPORTED_CLAIM, AI_INCONSISTENT_CLAIM, AI_UNCITED_TEXT_FACT and AI_UNCITED_TEXT_AMOUNT). These describe drafts, not new insurance eligibility rules. They are not retroactively added to the frozen Phase 4 evaluation catalog. Structured monetary claims use exact integer cents or null. Financial/population status, severity and source pointers come from deterministic evidence. Every free-text draft still requires human review.
+
+The versioned response may carry a confidence number; it is uncalibrated and supplies no approval. Mapping and explanation approvals are distinct from correction, duplicate, exclusion and exact-version dataset approvals. D16/D18 eligibility remains unresolved.
+
 The three workbook roles, synthetic personal auto scope and core accounting conventions are approved. Phase 1A uses the fields, row keys and measurement bases below for the canonical templates. See the [decision log](DECISION_LOG.md) for the scope of each approval and details reserved for later review.
 
 ## Common conventions

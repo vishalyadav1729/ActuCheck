@@ -76,6 +76,12 @@ def write_reports(output_directory, scope, inputs, findings, links, phase3=None)
         status = "blocked"
     workbook = Workbook()
     workbook.remove(workbook.active)
+    mappings = [sheet for sheet in inputs.values() if sheet.mapping_audit is not None]
+    if mappings:
+        append_sheet(workbook, "Mappings", ("workbook_role", "worksheet", "input_sha256", "mapping_audit"), [
+            (sheet.source.role, sheet.source.worksheet, sheet.source.sha256,
+             json.dumps(sheet.mapping_audit, ensure_ascii=True, sort_keys=True)) for sheet in mappings
+        ])
     append_sheet(workbook, "Findings", (
         "rule_id", "severity", "workbook_role", "workbook", "sha256", "worksheet",
         "excel_row", "field", "excel_column", "source_value", "related_sources", "explanation",
@@ -135,6 +141,8 @@ def write_reports(output_directory, scope, inputs, findings, links, phase3=None)
         "findings": [asdict(item) for item in findings],
         "links": [asdict(link) for link in links],
     }
+    if mappings:
+        evidence["schema_mappings"] = {sheet.source.role: sheet.mapping_audit for sheet in mappings}
     if phase3 is not None:
         from .phase3_reporting import phase3_evidence
         evidence["phase3"] = phase3_evidence(phase3)

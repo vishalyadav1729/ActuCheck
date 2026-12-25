@@ -1,0 +1,94 @@
+"""Prepare/review/evaluate AI output artifacts; live execution requires explicit authorization."""
+
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from src.actucheck.cli import ArgumentParser
+from evaluation.ai_prepare import prepare
+from evaluation.ai_report import report, safe_path
+from evaluation.ai_e2e import stage_workbooks, process_reviewed, derived_packet
+from src.actucheck.ai_contracts import read_json, write_json
+from src.actucheck.ai_workflow import save_draft
+from src.actucheck.provider_openai import OpenAIResponseProvider, packet_manifest, authorization
+
+
+def main(argv=None):
+    parser = ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest="command", required=True)
+    command = sub.add_parser("prepare")
+    command.add_argument("--output-dir", type=Path, required=True)
+    command = sub.add_parser("report")
+    command.add_argument("--packet-dir", type=Path, required=True)
+    command = sub.add_parser("run")
+    command.add_argument("--packet-dir", type=Path, required=True)
+    command.add_argument("--authorization", type=Path, required=True)
+    command.add_argument("--retry-failed", action="store_true")
+    command = sub.add_parser("stage-workbooks")
+    command.add_argument("--packet-dir", type=Path, required=True)
+    command = sub.add_parser("process-reviewed")
+    command.add_argument("--packet-dir", type=Path, required=True)
+    command.add_argument("--output-dir", type=Path, required=True)
+    for role in ("policies", "claims", "controls"):
+        command.add_argument("--" + role + "-mapping", type=Path, required=True)
+    command = sub.add_parser("derived-packet")
+    command.add_argument("--parent-packet", type=Path, required=True)
+    command.add_argument("--run-dir", type=Path, required=True)
+    command.add_argument("--output-dir", type=Path, required=True)
+    args = parser.parse_args(argv)
+    try:
+        if args.command == "prepare":
+            prepare(args.output_dir)
+            report(args.output_dir)
+        elif args.command == "report":
+            result = report(args.packet_dir)
+            print("Actual outputs evaluated: " + str(result["evaluated_outputs"]))
+            return 1
+        elif args.command == "stage-workbooks":
+            stage_workbooks(args.packet_dir)
+        elif args.command == "process-reviewed":
+            checks = process_reviewed(args.packet_dir, {role: getattr(args, role.lower() + "_mapping") for role in ("Policies", "Claims", "Controls")}, args.output_dir)
+            return 0 if all(checks.values()) else 2
+        elif args.command == "derived-packet":
+            derived_packet(args.parent_packet, args.run_dir, args.output_dir)
+        else:
+            directory = args.packet_dir.resolve()
+            packet = packet_manifest(directory)
+            authorization(read_json(args.authorization), packet)
+            for entry in packet["entries"]:
+                folder = directory / "responses" / (entry["case_id"] + "-" + str(entry["repetition"]))
+                if folder.exists():
+                    if args.retry_failed and (folder / "failure.json").exists():
+                        archive = directory / "archived_failures"
+                        archive.mkdir(exist_ok=True)
+                        target = archive / (folder.name + "-" + str(len(list(archive.iterdir())) + 1))
+                        if not folder.resolve().is_relative_to(directory) or not target.resolve().is_relative_to(directory):
+                            raise ValueError("Retry archive must remain within the packet.")
+                        folder.rename(target)
+                    else:
+                        print("Retaining prior attempt: " + folder.name, flush=True)
+                        continue
+                print("Requesting actual output: " + folder.name, flush=True)
+                folder.mkdir(parents=True)
+                try:
+                    provider = OpenAIResponseProvider(directory, args.authorization, folder / "provider")
+                    save_draft(folder / "draft", read_json(safe_path(directory, entry["request_path"])), provider)
+                except Exception as error:
+                    write_json(folder / "failure.json", {"error_type": type(error).__name__, "code": getattr(error, "code", "setup_or_provider_failure")})
+                    report(directory)
+                    # Stop after a failure rather than silently exhausting the batch budget.
+                    print("AI batch stopped; deterministic results and prior outputs retained.", file=sys.stderr)
+                    return 2
+                report(directory)
+            report(directory)
+            return 1
+        return 0
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        print("AI evaluation preparation failed: " + type(error).__name__ + ": " + str(error), file=sys.stderr)
+        return 3
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

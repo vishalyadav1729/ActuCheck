@@ -137,6 +137,11 @@ def write_phase3_artifacts(directory, scope, inputs, context):
          str(item.source_value) if item.source_value is not None else None, item.explanation)
         for item in context["original_findings"]
     ])
+    mappings = [sheet for sheet in context["original_inputs"].values() if sheet.mapping_audit is not None]
+    if mappings:
+        append_sheet(workbook, "Mappings", ("workbook_role", "worksheet", "input_sha256", "mapping_audit"), [
+            (sheet.source.role, sheet.source.worksheet, sheet.source.sha256, encoded(sheet.mapping_audit)) for sheet in mappings
+        ])
     append_sheet(workbook, "Original_Inputs", (
         "workbook_role", "workbook", "worksheet", "input_sha256", "schema_available", "physical_rows",
     ), [

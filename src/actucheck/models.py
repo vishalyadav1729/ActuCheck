@@ -53,6 +53,7 @@ class InputSheet:
     source: Source
     records: list[Record] = field(default_factory=list)
     available: bool = False
+    mapping_audit: dict | None = None
 
 
 @dataclass

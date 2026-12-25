@@ -1,0 +1,90 @@
+# Phases 5B/5C usage and current evidence
+
+D21 authorized local implementation. D22 separately authorized the pinned dependency installation and the exact bounded packet. D23 then directed **“Keep live calls pending; finish local preparation.”** The isolated SDK install is complete. Live execution is held; there are no live outputs or model charges. The API key was absent and has not been stored in project files.
+
+The provider adapter, strict response schemas, persistent spending ledger, evaluation packet, human-review integration and report commands are implemented. Offline tests, including an in-process HTTP mock using the installed SDK, supply no actual-model quality evidence. Phase 5 is not complete while required live and human-review evidence is absent.
+
+## Local preparation and report
+
+The existing packet is `runs/phase5bc-packet`. It contains 15 independently specified candidate cases and 21 planned outputs, including three repetitions each of M02, E04 and E06. Exact outbound JSON is under cases/*/outbound.json. Expected answers stay local. Seven synthetic unfamiliar workbooks are under workbooks/. The eight explanation requests came from actual deterministic runs that first passed the independent fixed comparisons.
+
+Rebuild a fresh packet locally if needed:
+
+```powershell
+$packet = "runs/phase5bc-" + (Get-Date -Format "yyyyMMdd-HHmmss")
+python scripts/evaluate_ai.py prepare --output-dir $packet
+python scripts/evaluate_ai.py stage-workbooks --packet-dir $packet
+```
+
+A new packet has a new authorization hash. Do not copy an old authorization onto it or reset its shared budget. The prepared original packet remains unchanged after approval.
+
+Regenerate the current HTML/JSON report without any model call:
+
+```powershell
+$packet = "runs/phase5bc-packet"
+.\.venv-ai\Scripts\python.exe scripts/evaluate_ai.py report --packet-dir $packet
+```
+
+Open Validation_Report.html and phase5_results.json. Zero live outputs produce undefined quality metrics and not-evaluated variability. Case failures, missing outputs and offline transport tests are separate categories. The report lists per-case errors, numerators/denominators, latency, shared attempt count and usage-based estimates or conservative unknown-usage reservations. These costs are not an invoice.
+
+The versioned [AI specification](../evaluation/AI_SPECIFICATION_v1.md) covers clear/unfamiliar, ambiguous, missing, extra, competing, incompatible and malicious-instruction headers; matched/variance/indeterminate findings; signed premium, duplicates and incomplete populations. New expectations require independent review. To record such a review, save reference_review.json with explicit approve/reject, reviewer, timezone-aware approved_at, rationale, evidence_ref and reference_sha256 matching packet_manifest.json's specification_sha256. This does not automatically approve Phase 4's separate finding mappings.
+
+## Resume only after another owner decision
+
+The historical owner_api_authorization.json is retained. api_execution_hold.json takes precedence. A missing key or a newly configured key cannot remove the hold. After the owner explicitly resumes the same packet, record api_execution_resume.json with explicit approve, resume_api true, reviewer, approved_at, rationale, evidence_ref, packet_sha256 and hold_sha256. Both hashes must match the retained packet and hold. The coding agent must not manufacture that decision.
+
+Keep the key in OPENAI_API_KEY in the environment inherited by the process. Configure it locally through a secure prompt or Windows environment settings; do not paste it into chat, tracked files or command arguments. A key set in a different shell may not be inherited by the existing session. Review current provider documentation, account access and prices before the eventual live batch.
+
+Only after the hold has a valid explicit resume decision and credentials are configured:
+
+```powershell
+$packet = "runs/phase5bc-packet"
+.\.venv-ai\Scripts\python.exe scripts/evaluate_ai.py run `
+  --packet-dir $packet --authorization "$packet/owner_api_authorization.json"
+```
+
+This is the live command. It cannot execute under the current hold. It writes actual drafts and provider envelopes to responses/CASE-REPETITION, with prompt/model/settings, timings, usage and review templates. There is no automatic mapping or narrative approval. Model text is untrusted. Follow the existing [human workflow](AI_WORKFLOW_GUIDE.md) using the actual live draft directories, not demonstration responses.
+
+The adapter checks exact outbound hashes and allowlisted fields before client initialization. SDK retries are disabled; one counted transient retry is allowed. The shared 40-attempt/USD 2 ledger is durable before submission. It initially reserves the full documented model context cost (USD 0.3135 per attempt at pinned rates), then settles to an estimate from reported usage. Unknown failures retain the reservation and can stop the batch early. The intended 10000-token input check is a local tokenizer estimate with overhead allowance; actual reported overages stop further use. The reservation protects the budget when that estimate is imperfect. Cached-input savings are not assumed.
+
+Rate limits, timeouts, refusals, malformed/incomplete responses and provider failures retain artifacts and stop the batch clearly. Existing deterministic results are never rewritten by AI processing. A retry after inspection uses --retry-failed; failed folders move to archived_failures and the same budget continues. Completed outputs are retained. A stale budget lock requires inspection; never remove a lock or reset a ledger merely to obtain more attempts.
+
+## Actual end-to-end review path
+
+1. Inspect actual model drafts for M02, M03 and M07 repetition 1. Use the existing mapping-review command against workbooks/M02/Policies.xlsx, workbooks/M03/Claims.xlsx and workbooks/M07/Controls.xlsx. Selected worksheets are “Policies Export”, “Claims Export” and “Controls Export”. Save each reviewed result under responses/CASE-1/review. Resolve Balance A/B only from independent source-layout evidence; model confidence provides no authority.
+2. Process only those approved live mappings:
+
+```powershell
+$packet = "runs/phase5bc-packet"
+.\.venv-ai\Scripts\python.exe scripts/evaluate_ai.py process-reviewed `
+  --packet-dir $packet --output-dir "$packet/e2e" `
+  --policies-mapping "$packet/responses/M02-1/review/approved_mapping.json" `
+  --claims-mapping "$packet/responses/M03-1/review/approved_mapping.json" `
+  --controls-mapping "$packet/responses/M07-1/review/approved_mapping.json"
+```
+
+3. Inspect the original workbook hashes, mapping source columns, record lineage, four links, five policy terms/four claims, and 45000/55000/30000/85000 verified cents. Corrected amounts/dates/keys/population membership still require existing input-bound correction approvals. AI suggestions supply none. Existing mapped-correction and stale-release regression tests remain in the full suite.
+4. Prepare the exact narrative request for that reviewed mapped dataset:
+
+```powershell
+.\.venv-ai\Scripts\python.exe scripts/evaluate_ai.py derived-packet `
+  --parent-packet $packet --run-dir "$packet/e2e/run" `
+  --output-dir "$packet/e2e/narrative_packet"
+```
+
+The new payload includes a new dataset version, so this derived packet needs its own explicit outbound authorization; it shares the original budget ID and ledger. The original batch approval does not cover the new hash. After that authorization, use the same run command on the derived packet. Review its actual E2E-1 draft with explanation-review, using the exact mapped run directory and saving the decision under its responses/E2E-1/review folder. Regenerate the parent report to capture that path.
+
+Report approval/rejection/overrides from actual review artifacts. Full free prose still needs human review even if structured claims pass. Independent reference approval and reviewed live end-to-end evidence are required before component completion. Phase 4 finding-mapping approval, private blind evaluation and D16/D18 remain separate pending project gates.
+
+## Verification and installation
+
+The optional pins are in requirements-ai.txt, separate from deterministic requirements.txt. The owner-authorized installation used an ignored `.venv-ai` environment with system-site-packages to reuse existing openpyxl/pytest without modifying the original environment. The pinned SDK/tokenizer import successfully; the tokenizer recognizes the model's o200k_base encoding. No tokenizer asset download or model call is required for the local HTTP-mock check.
+
+```powershell
+.\.venv-ai\Scripts\python.exe -m pytest -q `
+  --junitxml runs/phase5bc-packet/verification/pytest.xml
+```
+
+Driver exits: 0 for successful local preparation/staging/processing, 1 for reports/completed batches with human or reference gates pending, 2 for a stopped or failed batch/comparison, and 3 for setup or authorization errors. A recorded human rejection remains a review decision, not an approved dataset. Local review metadata records assertions rather than authenticated digital signatures.
+
+Final observed result: **285 passed in 278.53 seconds**, including the installed SDK HTTP-mock test, with no failures or skips. The current report has zero model attempts and zero cost. Whole-response variability uses normalized JSON object keys; ordering/prose changes still count as output variation and do not automatically establish a change in factual meaning. No variability result is reported before the repeated live outputs exist.

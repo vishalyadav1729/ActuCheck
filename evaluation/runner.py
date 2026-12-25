@@ -34,7 +34,9 @@ def source_snapshot():
         *(ROOT / "src" / "actucheck").glob("*.py"),
         *(ROOT / "evaluation").glob("*.py"),
         *(ROOT / "tests").glob("test_*.py"),
-        ROOT / "scripts" / "evaluate.py", ROOT / "requirements.txt",
+        *(ROOT / "scripts").glob("*.py"), ROOT / "requirements.txt", ROOT / "requirements-ai.txt",
+        *(ROOT / "tests/fixtures/ai_offline").glob("*.json"),
+        ROOT / "evaluation/ai_spec_v1.json", ROOT / "evaluation/AI_SPECIFICATION_v1.md",
         DEFAULT_SPEC, ROOT / "evaluation" / "SPECIFICATION_v1.md",
     ]
     hashes = {path.relative_to(ROOT).as_posix(): file_hash(path) for path in sorted(paths)}

@@ -224,3 +224,4 @@ __marimo__/
 
 # Local ActuCheck run reports and cell evidence
 /runs/
+/.venv-ai/

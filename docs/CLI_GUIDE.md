@@ -1,5 +1,9 @@
 # Local validation and reconciliation commands
 
+See the [Phase 5B/5C guide](AI_LIVE_GUIDE.md) for the authorized isolated SDK, owner execution hold, exact synthetic packet, actual-output report and reviewed mapping-to-narrative commands. Current live outputs and model cost are zero. Deterministic commands below retain their behavior.
+
+Phase 5A adds a separate [local AI review workflow](AI_WORKFLOW_GUIDE.md). It uses explicit offline test doubles and versioned request/response JSON. The deterministic command accepts optional `--policies-mapping`, `--claims-mapping` and `--controls-mapping` paths to explicitly approved schema mappings. Original headers and source cells remain traceable in Mappings sheets and evidence.json. Canonical commands below retain their behavior. The [integration proposal](AI_INTEGRATION_PROPOSAL.md) requires separate approval for provider dependencies and external calls. Live AI quality, Phase 4 finding-mapping approval, blind evaluation and D16/D18 decisions remain pending.
+
 Run these commands in PowerShell from the repository root using the Python environment with the declared dependencies. The verified environment uses Python 3.13.5, openpyxl 3.1.5 and pytest 8.3.4. The existing package runs directly through `python -m src.actucheck`.
 
 The command accepts the three XLSX paths, selected worksheet names, portfolio label, calendar month in `YYYY-MM` format and an output directory. Worksheet flags default to Policies, Claims and Controls. The examples specify them explicitly.
@@ -223,6 +227,8 @@ $LASTEXITCODE
 This executes the application cases, independent report comparisons, correction/release probes, recovery checks, normalized repeat runs, eight isolated mutations and the full pytest suite. Inspect Validation_Report.html and results.json in that folder. Evaluator exit 1 records pending gates when executed checks succeed. The existing application CLI and its exit codes remain unchanged. Review candidate rule mappings and freeze the candidate fingerprint before owner-run blind evaluation. Accepted fixture values remain fixed.
 
 ## Executed verification
+
+Phase 5A's final regression command `python scripts/evaluate.py --output-dir runs/phase5a-verification` reran all 14 references, eight mutations and the full suite: **260 passed in 175.42 seconds**. It returned exit 1 for pending gates and no failed gate. The local demonstration `python scripts/demo_ai_workflow.py --output-dir runs/phase5a-demo-final` returned exit 0 with exact golden amounts, approved synthetic schema mappings and a provisional dataset. See the [Phase 5A guide](AI_WORKFLOW_GUIDE.md) for fresh output directories and explicit owner review. Offline results provide no live-model quality score.
 
 Phase 4's `python scripts/evaluate.py --output-dir runs/phase4-evaluation-final` returned exit 1 for pending gates. All 14 cases matched their fixed comparisons; candidate finding agreement was TP 37, FP 0, FN 0. All eight mutations were detected. The evaluator's full pytest run returned **201 passed in 213.61 seconds**. See the [validation evidence](VALIDATION_PLAN.md#phase-4-executed-evidence-2026-12-24) for exact scope and pending gates, and the [evaluation guide](EVALUATION_GUIDE.md) for fresh output paths. These results preserve the earlier evidence below.
 

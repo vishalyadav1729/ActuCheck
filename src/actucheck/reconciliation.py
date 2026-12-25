@@ -253,6 +253,8 @@ def dataset_version(scope, inputs, inventory, correction_metadata):
             {
                 "role": role, "sha256": sheet.source.sha256, "worksheet": sheet.source.worksheet,
                 "available": sheet.available,
+                **({"schema_mapping": {key: value for key, value in sheet.mapping_audit.items() if key != "path"}}
+                   if sheet.mapping_audit is not None else {}),
                 "records": [
                     {"row": row.source.row, "raw": row.raw, "cell_types": row.cell_types}
                     for row in sheet.records

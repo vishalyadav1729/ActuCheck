@@ -44,7 +44,7 @@ def exact_numeric_cells(contents, worksheet_path, columns):
     return numbers
 
 
-def read_input(role, path, worksheet, findings):
+def read_input(role, path, worksheet, findings, approved_mapping=None):
     path = Path(path)
     sheet_input = InputSheet(Source(role, str(path.resolve()), "", worksheet))
     try:
@@ -77,9 +77,26 @@ def read_input(role, path, worksheet, findings):
             rows = sheet.iter_rows()
             header_cells = next(rows, ())
             headers = [cell.value for cell in header_cells]
+            if approved_mapping is not None:
+                from .ai_mapping import load_approved, source_schema
+                try:
+                    schema = source_schema(role, worksheet, [(cell.value, cell.data_type) for cell in header_cells])
+                    columns, sheet_input.mapping_audit = load_approved(approved_mapping, schema)
+                except (OSError, ValueError, TypeError, KeyError, AttributeError) as error:
+                    sheet_input.mapping_audit = getattr(error, "audit", {
+                        "path": str(Path(approved_mapping).resolve()), "status": "rejected", "error": str(error)})
+                    findings.append(Finding("MAP001", "blocking", replace(sheet_input.source, row=1, field="mapping"),
+                                            "The submitted schema mapping was rejected: " + str(error)))
+                    return sheet_input
+                for column, name in enumerate(headers, start=1):
+                    if not is_blank(name) and column not in columns.values():
+                        findings.append(Finding("INT007", "informational", replace(sheet_input.source, row=1, column=column, field=name),
+                                                "The reviewed source column is unmapped and excluded.", name))
+            else:
+                columns = None
             text_headers = [value for value in headers if isinstance(value, str) and value.strip()]
             duplicates = {name for name, count in Counter(text_headers).items() if count > 1}
-            missing = set(FIELDS[role]) - set(text_headers)
+            missing = set(FIELDS[role]) - set(text_headers) if columns is None else set()
             for name in sorted(missing):
                 findings.append(Finding(
                     "INT004", "blocking", replace(sheet_input.source, row=1, field=name),
@@ -101,14 +118,15 @@ def read_input(role, path, worksheet, findings):
                         "INT005", "blocking", source,
                         f"The header '{name}' occurs more than once. Resolve the column ambiguity.", name,
                     ))
-                elif name not in FIELDS[role]:
+                elif name not in FIELDS[role] and columns is None:
                     findings.append(Finding(
                         "INT007", "informational", source,
                         "This extra column is outside the canonical schema and is excluded.", name,
                     ))
             if missing or duplicates or invalid_header:
                 return sheet_input
-            columns = {name: headers.index(name) + 1 for name in FIELDS[role]}
+            if columns is None:
+                columns = {name: headers.index(name) + 1 for name in FIELDS[role]}
             numeric_columns = {
                 columns[name] for name, kind in FIELDS[role].items()
                 if kind in ("money", "exposure", "count")

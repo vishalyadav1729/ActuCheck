@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "prepared_on": "2026-12-25",
+  "classification": "offline_workflow_test",
+  "review_status": "candidate_pending_independent_review",
+  "derivation": "Manual source-column transcription before generation. Positions retain the accepted golden fields in order. Labels are invented synthetic extracts; reviewer choices use the source-layout description, not a model response or application mapping heuristic.",
+  "cases": [
+    {
+      "case_id": "S01", "role": "Policies", "worksheet": "Policy Export",
+      "columns": [
+        ["Contract Ref", "policy_id"], ["Renewal Ref", "term_id"],
+        ["First Covered Day", "coverage_start"], ["First Uncovered Day", "coverage_end"],
+        ["Accounting From", "period_start"], ["Accounting Until", "period_end"],
+        ["Denomination", "currency"], ["Earned CAD", "earned_premium"],
+        ["Vehicle Years", "earned_exposure"], ["=UNTRUSTED() <script>note</script>", null]
+      ], "ambiguous_columns": [], "unmappable_columns": [10], "missing_required_fields": [],
+      "evidence": "Source layout identifies contract, renewal, inclusive/exclusive dates, period premium and vehicle years. The final desk note has no canonical destination."
+    },
+    {
+      "case_id": "S02", "role": "Claims", "worksheet": "Loss Export",
+      "columns": [
+        ["Loss Ref", "claim_id"], ["Contract Ref", "policy_id"], ["Incident Day", "loss_date"],
+        ["Notification Day", "reported_date"], ["Snapshot From", "period_start"],
+        ["Snapshot Until", "period_end"], ["As At", "valuation_date"], ["Denomination", "currency"],
+        ["Balance A", "paid_loss_to_date"], ["Balance B", "case_reserve"], ["Lifecycle", "claim_status"]
+      ], "ambiguous_columns": [9, 10], "unmappable_columns": [], "missing_required_fields": [],
+      "evidence": "Balance A/B alone do not distinguish paid from reserves. The independent extract layout identifies A as cumulative paid and B as ending reserve; only explicit reviewer selection resolves this ambiguity."
+    },
+    {
+      "case_id": "S03", "role": "Controls", "worksheet": "Finance Export",
+      "columns": [
+        ["Accounting From", "period_start"], ["Accounting Until", "period_end"], ["Denomination", "currency"],
+        ["Measure", "metric"], ["Measurement Basis", "basis"], ["As At", "valuation_date"],
+        ["Independent CAD", "control_amount"], ["Independent Population", "expected_count"],
+        ["Source Evidence", "control_source_ref"]
+      ], "ambiguous_columns": [], "unmappable_columns": [], "missing_required_fields": [],
+      "evidence": "Independent amount and count remain distinct fields, including conditionally blank cells. No values or controls are manufactured."
+    },
+    {
+      "case_id": "S04", "role": "Claims", "worksheet": "Unresolved Export",
+      "columns": [
+        ["Loss Ref", "claim_id"], ["Contract Ref", "policy_id"], ["Undocumented Date", null],
+        ["Notification Day", "reported_date"], ["Snapshot From", "period_start"],
+        ["Snapshot Until", "period_end"], ["As At", "valuation_date"], ["Denomination", "currency"],
+        ["Cumulative Paid CAD", "paid_loss_to_date"], ["Ending Reserve CAD", "case_reserve"], ["Lifecycle", "claim_status"]
+      ], "ambiguous_columns": [], "unmappable_columns": [3], "missing_required_fields": ["loss_date"],
+      "evidence": "No independent source definition establishes the undocumented date as loss_date. Mapping approval must fail until the required field is established by source evidence."
+    }
+  ],
+  "golden_expected_cents": {"earned_premium": 45000, "paid_loss_to_date": 55000, "case_reserve": 30000, "reported_incurred_loss": 85000},
+  "b04_explanation_expected": {"verified_cents": 65000, "control_cents": 55000, "variance_cents": 10000, "status": "variance", "currency": "CAD", "severity": "blocking"}
+}
