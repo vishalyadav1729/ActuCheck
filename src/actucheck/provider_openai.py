@@ -10,7 +10,9 @@ from datetime import datetime, timezone
 import json
 import logging
 import os
+import re
 import time
+from email.utils import parsedate_to_datetime
 
 from .ai_contracts import digest, fields, parse_json, read_json, review_metadata, write_json
 from .provider_formats import MODEL, PROMPT_VERSION, ENDPOINT, LIMITS, PRICES, DEPENDENCIES, wire_request
@@ -20,6 +22,47 @@ class ProviderFailure(ValueError):
     def __init__(self, code):
         super().__init__("AI provider operation did not complete: " + code)
         self.code = code
+
+
+def safe_error_details(error):
+    """Retain selected provider fields, never exception repr, raw bodies or headers."""
+    body = getattr(error, "body", None)
+    body = body.get("error", body) if isinstance(body, dict) else {}
+    body = body if isinstance(body, dict) else {}
+
+    def label(value):
+        return value if isinstance(value, str) and re.fullmatch(r"[a-z_][a-z0-9_]{0,79}", value) else None
+
+    message = body.get("message")
+    if isinstance(message, str):
+        # Redact configured secrets and account identifiers before truncation.
+        for name, value in os.environ.items():
+            if value and re.search(r"KEY|TOKEN|SECRET|PASSWORD|AUTH|OPENAI_ORG|OPENAI_PROJECT", name, re.I):
+                message = message.replace(value, "[redacted]")
+        for pattern in (r"(?i)\bBearer\s+\S+", r"(?i)\b(?:sk-|org[-_]|proj[-_]|user[-_]|acct[-_])\S+",
+                        r"https?://\S+", r"[\w.+-]+@[\w.-]+", r"[\"'][^\"'\r\n]*[\"']",
+                        r"(?i)\b(?:organization|project|account|api[-_ ]?key|authorization)(?:\s+(?:id|name))?\s*[:=]\s*\S+",
+                        r"\b[\w-]{24,}\b"):
+            message = re.sub(pattern, "[redacted]", message)
+        message = " ".join(message.split())[:2048]
+    else:
+        message = None
+    retry_after = None
+    response = getattr(error, "response", None)
+    headers = getattr(response, "headers", {})
+    candidate = headers.get("retry-after") if hasattr(headers, "get") else None
+    if isinstance(candidate, str) and len(candidate) <= 80:
+        if re.fullmatch(r"\d+(?:\.\d+)?", candidate):
+            retry_after = candidate
+        else:
+            try:
+                parsed = parsedate_to_datetime(candidate)
+                if parsed.tzinfo is not None:
+                    retry_after = parsed.isoformat()
+            except (ValueError, TypeError, OverflowError):
+                pass
+    return {"provider_error_code": label(body.get("code")), "provider_error_type": label(body.get("type")),
+            "sanitized_provider_message": message, "retry_after": retry_after}
 
 
 def packet_manifest(directory):
@@ -214,7 +257,7 @@ class OpenAIResponseProvider:
                     budget.finish(index, category, None, latency)
                     write_json(attempt / "failure.json", {"category": category, "exception_type": name,
                                "status_code": status if type(status) is int else None, "latency_ms": latency,
-                               "execution_mode": self.mode, "retry": retry})
+                               "execution_mode": self.mode, "retry": retry, **safe_error_details(error)})
                     if transient and retry < LIMITS["retries"]:
                         self.sleep(1)
                         continue

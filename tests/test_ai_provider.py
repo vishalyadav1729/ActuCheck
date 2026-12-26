@@ -151,6 +151,29 @@ def test_retry_success_retains_failed_reservation(tmp_path):
     assert attempts[1]["cost_kind"].startswith("estimated_from_reported_usage")
 
 
+@pytest.mark.parametrize("retry_after,expected", [("12", "12"), ("Fri, 26 Dec 2025 04:00:00 GMT", "2025-12-26T04:00:00+00:00"),
+                                                 ("Bearer private-header", None)])
+def test_error_details_retain_only_sanitized_fields_and_preserve_budget(tmp_path, monkeypatch, retry_after, expected):
+    monkeypatch.setenv("OPENAI_API_KEY", "fake-configured-credential")
+    error = RateLimitError("EXCEPTION_REPR_MUST_NOT_BE_RETAINED")
+    error.body = {"error": {"code": "insufficient_quota", "type": "insufficient_quota",
+        "message": 'Quota exhausted for org-private proj_private "Private Account" fake-configured-credential Bearer private-token; see https://private.invalid?key=secret.',
+        "authorization": "EXCLUDED_BODY_FIELD"}}
+    error.response = SimpleNamespace(headers={"retry-after": retry_after, "authorization": "EXCLUDED_HEADER"})
+    req, packet, instance, client = provider(tmp_path, [error, error])
+    with pytest.raises(ProviderFailure):
+        instance.respond(req)
+    details = read_json(tmp_path / "transport/attempt-001/failure.json")
+    assert details["provider_error_code"] == details["provider_error_type"] == "insufficient_quota"
+    assert details["sanitized_provider_message"].startswith("Quota exhausted")
+    assert details["retry_after"] == expected
+    saved = " ".join(path.read_text() for path in tmp_path.rglob("*.json"))
+    for secret in ("EXCEPTION_REPR", "fake-configured-credential", "org-private", "proj_private", "Private Account", "private-token", "private.invalid", "EXCLUDED_HEADER", "EXCLUDED_BODY_FIELD"):
+        assert secret not in saved
+    assert len(client.calls) == 2
+    assert sum(item["charged_nano_usd"] for item in SharedBudget(packet).state()["attempts"]) == 627_000_000
+
+
 def test_attempt_and_spending_caps_survive_new_budget_instances(tmp_path):
     _, packet, _, _ = local_packet(tmp_path)
     budget = SharedBudget(packet)
@@ -218,6 +241,14 @@ def test_mapping_score_denominators_and_unsupported_confidence():
 def prepared_packet(tmp_path_factory):
     directory = tmp_path_factory.mktemp("ai-packet") / "packet"
     prepare(directory)
+    # Prepared production packets intentionally share the owner budget. Tests must
+    # read/write a temporary ledger even when a real evaluation has already run.
+    manifest = read_json(directory / "packet_manifest.json")
+    manifest["ledger_directory"] = str(directory.parent / "test-ledger")
+    (directory / "packet_manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+    template = read_json(directory / "authorization_template.json")
+    template["packet_sha256"] = digest(manifest)
+    (directory / "authorization_template.json").write_text(json.dumps(template), encoding="utf-8")
     return directory
 
 
