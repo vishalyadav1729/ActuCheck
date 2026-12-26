@@ -215,8 +215,10 @@ class OpenAIResponseProvider:
         import tiktoken
         encoding = tiktoken.encoding_for_model(MODEL)
         self.counter = lambda data: len(encoding.encode(data, disallowed_special=())) + 1024
+        # The inherited Brotli 1.0.9 decoder rejects httpx2's output_buffer_limit.
         self.client = OpenAI(api_key=os.environ["OPENAI_API_KEY"], base_url=ENDPOINT,
-                             max_retries=0, timeout=LIMITS["timeout_seconds"])
+                             max_retries=0, timeout=LIMITS["timeout_seconds"],
+                             default_headers={"Accept-Encoding": "gzip, deflate"})
 
     def respond(self, request):
         wire = wire_request(request)
