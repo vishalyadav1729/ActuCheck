@@ -12,7 +12,7 @@ from evaluation.ai_report import report, safe_path
 from evaluation.ai_e2e import stage_workbooks, process_reviewed, derived_packet
 from src.actucheck.ai_contracts import read_json, write_json
 from src.actucheck.ai_workflow import save_draft
-from src.actucheck.provider_openai import OpenAIResponseProvider, packet_manifest, authorization
+from src.actucheck.provider_openai import OpenAIResponseProvider, ProviderFailure, packet_manifest, authorization
 
 
 def main(argv=None):
@@ -26,6 +26,7 @@ def main(argv=None):
     command.add_argument("--packet-dir", type=Path, required=True)
     command.add_argument("--authorization", type=Path, required=True)
     command.add_argument("--retry-failed", action="store_true")
+    command.add_argument("--max-new-outputs", type=int, help="Pause after this many newly validated outputs.")
     command = sub.add_parser("stage-workbooks")
     command.add_argument("--packet-dir", type=Path, required=True)
     command = sub.add_parser("process-reviewed")
@@ -54,9 +55,12 @@ def main(argv=None):
         elif args.command == "derived-packet":
             derived_packet(args.parent_packet, args.run_dir, args.output_dir)
         else:
+            if args.max_new_outputs is not None and args.max_new_outputs < 1:
+                raise ValueError("--max-new-outputs must be positive.")
             directory = args.packet_dir.resolve()
             packet = packet_manifest(directory)
             authorization(read_json(args.authorization), packet)
+            completed = 0
             for entry in packet["entries"]:
                 folder = directory / "responses" / (entry["case_id"] + "-" + str(entry["repetition"]))
                 if folder.exists():
@@ -74,7 +78,11 @@ def main(argv=None):
                 folder.mkdir(parents=True)
                 try:
                     provider = OpenAIResponseProvider(directory, args.authorization, folder / "provider")
-                    save_draft(folder / "draft", read_json(safe_path(directory, entry["request_path"])), provider)
+                    draft = save_draft(folder / "draft", read_json(safe_path(directory, entry["request_path"])), provider)
+                    if not draft["response_valid"]:
+                        raise ProviderFailure("invalid_structured_output")
+                    if "usage" not in draft["model_metadata"]:
+                        raise ProviderFailure("missing_usage_evidence")
                 except Exception as error:
                     write_json(folder / "failure.json", {"error_type": type(error).__name__, "code": getattr(error, "code", "setup_or_provider_failure")})
                     report(directory)
@@ -82,6 +90,10 @@ def main(argv=None):
                     print("AI batch stopped; deterministic results and prior outputs retained.", file=sys.stderr)
                     return 2
                 report(directory)
+                completed += 1
+                if args.max_new_outputs is not None and completed >= args.max_new_outputs:
+                    print("Controlled output limit reached; no further request submitted.", flush=True)
+                    return 1
             report(directory)
             return 1
         return 0

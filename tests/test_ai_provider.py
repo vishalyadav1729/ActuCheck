@@ -261,6 +261,54 @@ def test_zero_call_report_has_undefined_quality_metrics(prepared_packet):
     assert result["phase5_complete"] is False
 
 
+@pytest.mark.parametrize("outcome", ["controlled_success", "malformed", "missing_usage"])
+def test_batch_checks_first_output_before_continuing(prepared_packet, tmp_path, monkeypatch, outcome):
+    import shutil
+    from scripts import evaluate_ai
+    directory = tmp_path / "packet"
+    shutil.copytree(prepared_packet, directory)
+    packet = read_json(directory / "packet_manifest.json")
+    packet["ledger_directory"] = str(tmp_path / "ledger")
+    (directory / "packet_manifest.json").write_text(json.dumps(packet))
+    auth = read_json(directory / "authorization_template.json")
+    auth.update(decision="approve", authorize_api=True, packet_sha256=digest(packet),
+                reviewer="Offline test assertion", approved_at="2026-12-26T12:00:00Z",
+                rationale="Injected SDK double only", evidence_ref="Offline driver regression")
+    write_json(tmp_path / "auth.json", auth)
+    req = read_json(directory / "cases/M01/request.json")
+    raw = raw_response(response_for(req))
+    if outcome == "malformed":
+        raw["output"][0]["content"][0]["text"] = json.dumps({"version": 1})
+    if outcome == "missing_usage":
+        raw.pop("usage")
+    client = ClientDouble([raw])
+
+    def injected(packet_dir, authorization_path, output_dir):
+        instance = OpenAIResponseProvider(packet_dir, authorization_path, output_dir,
+                                         test_client=client, test_counter=lambda data: 1000)
+        # Simulate live metadata solely to exercise reporting; HTTP remains doubled
+        # and all artifacts and the ledger are confined to this temporary fixture.
+        instance.mode = "live_model"
+        return instance
+
+    monkeypatch.setattr(evaluate_ai, "OpenAIResponseProvider", injected)
+    result = evaluate_ai.main(["run", "--packet-dir", str(directory), "--authorization", str(tmp_path / "auth.json"),
+                               "--max-new-outputs", "1"])
+    assert len(client.calls) == 1 and not (directory / "responses/M02-1").exists()
+    assert (directory / "responses/M01-1/draft/draft.json").exists()
+    results = read_json(directory / "phase5_results.json")
+    assert results["evaluated_outputs"] == 1
+    assert results["execution_errors"] == (0 if outcome == "controlled_success" else 1)
+    assert results["usable_outputs"] == (1 if outcome == "controlled_success" else 0)
+    assert results["usage_evidence"]["reported_attempts"] == (0 if outcome == "missing_usage" else 1)
+    if outcome == "controlled_success":
+        assert result == 1 and not (directory / "responses/M01-1/failure.json").exists()
+    else:
+        assert result == 2
+        assert read_json(directory / "responses/M01-1/failure.json")["code"] == (
+            "invalid_structured_output" if outcome == "malformed" else "missing_usage_evidence")
+
+
 def test_offline_sdk_response_is_excluded_from_live_evidence(prepared_packet, tmp_path):
     packet = read_json(prepared_packet / "packet_manifest.json")
     req = read_json(prepared_packet / "cases/M01/request.json")

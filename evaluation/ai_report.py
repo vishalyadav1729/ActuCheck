@@ -87,6 +87,8 @@ def report(directory):
         folder = directory / "responses" / identifier
         item = {"case_id": entry["case_id"], "repetition": entry["repetition"], "task": entry["task"], "status": "not_evaluated"}
         draft_path = folder / "draft" / "draft.json"
+        if (folder / "failure.json").exists():
+            item["failure"] = read_json(folder / "failure.json")
         if draft_path.exists():
             draft = load_draft(folder / "draft")
             if draft["request"]["request_id"] != entry["request_id"]:
@@ -105,7 +107,9 @@ def report(directory):
             item.update(status="execution_error", failure=read_json(folder / "failure.json"))
         outcomes.append(item)
     live = [item for item in outcomes if item["status"] == "evaluated"]
-    errors = [item for item in outcomes if item["status"] == "execution_error"]
+    errors = [item for item in outcomes if "failure" in item]
+    usable = [item for item in live if item["score"]["status"] != "malformed" and
+              "usage" in item["model_metadata"] and "failure" not in item]
     budget_path = Path(packet["ledger_directory"]) / "budget.json"
     budget = SharedBudget(packet).state() if budget_path.exists() else {"attempts": []}
     variability = []
@@ -133,14 +137,24 @@ def report(directory):
               "reference_review_status": ref_review, "packet_sha256": digest(packet),
               "live_model": "evaluated" if len(live) == len(packet["entries"]) else "partially_evaluated" if live else "not_evaluated", "prepared_cases": len(cases),
               "planned_outputs": len(packet["entries"]), "evaluated_outputs": len(live), "execution_errors": len(errors),
+              "usable_outputs": len(usable),
               "cases": outcomes, "offline_outputs_excluded": offline, "variability": variability,
               "shared_attempt_count": len(budget["attempts"]),
               "estimated_or_reserved_cost_nano_usd": sum(item["charged_nano_usd"] for item in budget["attempts"]),
+              "usage_evidence": {
+                  "reported_attempts": sum("usage" in item for item in budget["attempts"]),
+                  "unknown_usage_attempts": sum("usage" not in item for item in budget["attempts"]),
+                  "input_tokens": sum(item.get("usage", {}).get("input_tokens", 0) for item in budget["attempts"]),
+                  "output_tokens": sum(item.get("usage", {}).get("output_tokens", 0) for item in budget["attempts"]),
+                  "usage_based_estimated_cost_nano_usd": sum(item["charged_nano_usd"] for item in budget["attempts"] if "usage" in item),
+                  "unknown_usage_reservations_nano_usd": sum(item["charged_nano_usd"] for item in budget["attempts"] if "usage" not in item),
+                  "remaining_budget_nano_usd": packet["limits"]["budget_nano_usd"] - sum(item["charged_nano_usd"] for item in budget["attempts"])},
               "cost_kind": "published_rate_estimates_plus_conservative_unknown_usage_reservations; not an invoice",
               "metrics": {"mapping_precision": ratio(correct, correct + wrong), "mapping_recall": ratio(correct, correct + missed),
                           "correct_mappings": correct, "incorrect_mappings": wrong, "missed_mappings": missed,
                           "required_narrative_claim_accuracy": ratio(narrative_correct, narrative_required),
                           "completed_output_fraction": ratio(len(live), len(packet["entries"])),
+                          "usable_output_fraction": ratio(len(usable), len(packet["entries"])),
                           "response_latencies_ms": [item["model_metadata"]["latency_ms"] for item in live],
                           "malformed_outputs": sum(score["status"] == "malformed" for score in mapping_scores + narrative_scores)},
               "human_decisions": {status: sum(item.get("human_review", {}).get("status") == status for item in live)
