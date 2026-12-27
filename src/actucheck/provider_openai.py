@@ -16,6 +16,7 @@ from email.utils import parsedate_to_datetime
 
 from .ai_contracts import digest, fields, parse_json, read_json, review_metadata, write_json
 from .provider_formats import MODEL, PROMPT_VERSION, ENDPOINT, LIMITS, PRICES, DEPENDENCIES, wire_request
+from .provider_mapping_v2 import CANDIDATE_PROMPT_VERSION, candidate_wire_request, normalize_candidate_response
 
 
 class ProviderFailure(ValueError):
@@ -69,8 +70,18 @@ def packet_manifest(directory):
     directory = Path(directory)
     packet = read_json(directory / "packet_manifest.json")
     if any(packet.get(key) != value for key, value in (("version", 1), ("kind", "ai_packet"), ("model", MODEL),
-              ("prompt_version", PROMPT_VERSION), ("limits", LIMITS), ("prices", PRICES), ("dependencies", DEPENDENCIES))):
+              ("limits", LIMITS), ("prices", PRICES), ("dependencies", DEPENDENCIES))):
         raise ProviderFailure("unsupported_packet_configuration")
+    mapping_format = packet.get("mapping_response_format", "array_v1")
+    if (mapping_format, packet.get("prompt_version")) not in (
+            ("array_v1", PROMPT_VERSION), ("by_column_v2", CANDIDATE_PROMPT_VERSION)):
+        raise ProviderFailure("unsupported_packet_configuration")
+    if packet.get("endpoint", ENDPOINT) != ENDPOINT:
+        raise ProviderFailure("unsupported_packet_configuration")
+    if mapping_format == "by_column_v2" and (
+            len(packet.get("entries", [])) != 1 or packet["entries"][0].get("task") != "mapping" or
+            packet.get("execution_policy") != {"max_outputs": 1, "max_attempts": LIMITS["retries"] + 1}):
+        raise ProviderFailure("unsupported_pilot_configuration")
     return packet
 
 
@@ -149,6 +160,7 @@ class SharedBudget:
             raise ProviderFailure("shared_attempt_or_spending_cap")
         index = len(state["attempts"]) + 1
         state["attempts"].append({"attempt": index, "request_id": request_id, "wire_sha256": wire_hash,
+                                  "packet_sha256": digest(self.packet),
                                   "status": "reserved_unknown_usage", "charged_nano_usd": reserve,
                                   "cost_kind": "conservative_unknown_usage_reservation",
                                   "started_at": datetime.now(timezone.utc).isoformat()})
@@ -221,7 +233,8 @@ class OpenAIResponseProvider:
                              default_headers={"Accept-Encoding": "gzip, deflate"})
 
     def respond(self, request):
-        wire = wire_request(request)
+        keyed_mapping = self.packet.get("mapping_response_format") == "by_column_v2"
+        wire = candidate_wire_request(request) if keyed_mapping else wire_request(request)
         payload_allowed(request)
         wire_hash = digest(wire)
         if not any(item["request_id"] == request["request_id"] and item["wire_sha256"] == wire_hash for item in self.packet["entries"]):
@@ -233,6 +246,12 @@ class OpenAIResponseProvider:
         budget = SharedBudget(self.packet)
         with budget.locked():
             for retry in range(LIMITS["retries"] + 1):
+                if keyed_mapping:
+                    previous = [item for item in budget.state()["attempts"] if item["wire_sha256"] == wire_hash and
+                                item.get("packet_sha256") == digest(self.packet)]
+                    if (len(previous) >= self.packet["execution_policy"]["max_attempts"] or
+                            any(item["status"] == "response_received" for item in previous)):
+                        raise ProviderFailure("single_pilot_already_attempted_or_completed")
                 index = budget.reserve(request["request_id"], wire_hash)
                 attempt = self.output_directory / f"attempt-{index:03d}"
                 attempt.mkdir()
@@ -240,7 +259,7 @@ class OpenAIResponseProvider:
                 write_json(attempt / "authorization_binding.json", {"authorization_sha256": digest(self.authority),
                            "packet_sha256": digest(self.packet), "execution_mode": self.mode, "input_token_estimate": estimate})
                 write_json(attempt / "response_context.json", {"provider": "OpenAI", "model": MODEL,
-                           "prompt_version": PROMPT_VERSION, "wire_sha256": wire_hash, "execution_mode": self.mode,
+                           "prompt_version": self.packet["prompt_version"], "wire_sha256": wire_hash, "execution_mode": self.mode,
                            "dependencies": DEPENDENCIES, "settings": {key: wire[key] for key in ("reasoning", "max_output_tokens", "store", "background", "tools")}})
                 start = time.perf_counter()
                 try:
@@ -309,11 +328,23 @@ class OpenAIResponseProvider:
                     parsed = parse_json(output.encode("utf-8"))
                 except (ValueError, UnicodeError):
                     raise ProviderFailure("malformed_provider_json") from None
+                if keyed_mapping:
+                    write_json(attempt / "raw_mapping_response.json", parsed)
+                    try:
+                        normalized = normalize_candidate_response(request, parsed)
+                    except (ValueError, TypeError, KeyError):
+                        raise ProviderFailure("invalid_mapping_response_format") from None
+                    write_json(attempt / "normalized_mapping_response.json", normalized)
+                    write_json(attempt / "normalization_binding.json", {
+                        "request_sha256": digest(request), "wire_sha256": wire_hash,
+                        "raw_response_sha256": digest(parsed), "normalized_response_sha256": digest(normalized),
+                        "normalization": "exact column-keyed entries to ordered list; unchanged strict validation; no filling or approval"})
+                    parsed = normalized
                 if usage is not None and (usage["input_tokens"] > LIMITS["input_tokens"] or usage["output_tokens"] > LIMITS["output_tokens"]):
                     raise ProviderFailure("reported_tokens_exceed_local_cap")
                 metadata = {"provider": "OpenAI", "model": MODEL, "execution_mode": self.mode,
                             "live_ai_quality": "pending_evaluation", "provider_request_id": str(raw.get("id", "unavailable")),
-                            "prompt_version": PROMPT_VERSION, "latency_ms": latency, "input_token_estimate": estimate,
+                            "prompt_version": self.packet["prompt_version"], "latency_ms": latency, "input_token_estimate": estimate,
                             "cost_nano_usd": settled["charged_nano_usd"], "cost_kind": settled["cost_kind"],
                             "generation_settings": {"max_output_tokens": 3000, "reasoning_effort": "none", "store": False,
                                                     "background": False, "sdk_retries": 0, "manual_retries": 1, "timeout_seconds": 30}}
