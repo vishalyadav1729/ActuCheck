@@ -78,10 +78,17 @@ def packet_manifest(directory):
         raise ProviderFailure("unsupported_packet_configuration")
     if packet.get("endpoint", ENDPOINT) != ENDPOINT:
         raise ProviderFailure("unsupported_packet_configuration")
-    if mapping_format == "by_column_v2" and (
-            len(packet.get("entries", [])) != 1 or packet["entries"][0].get("task") != "mapping" or
-            packet.get("execution_policy") != {"max_outputs": 1, "max_attempts": LIMITS["retries"] + 1}):
-        raise ProviderFailure("unsupported_pilot_configuration")
+    if mapping_format == "by_column_v2":
+        entries, policy = packet.get("entries", []), packet.get("execution_policy")
+        if packet.get("execution_scope") == "remaining_revised_evaluation":
+            if (not entries or any(e.get("task") not in ("mapping", "explanation") for e in entries) or
+                    not isinstance(policy, dict) or set(policy) != {"max_outputs", "max_attempts"} or
+                    policy["max_outputs"] != len(entries) or type(policy["max_attempts"]) is not int or
+                    not len(entries) <= policy["max_attempts"] <= min(LIMITS["attempts"], len(entries) * (LIMITS["retries"] + 1))):
+                raise ProviderFailure("unsupported_evaluation_execution_policy")
+        elif (len(entries) != 1 or entries[0].get("task") != "mapping" or
+                policy != {"max_outputs": 1, "max_attempts": LIMITS["retries"] + 1}):
+            raise ProviderFailure("unsupported_pilot_configuration")
     return packet
 
 
@@ -233,7 +240,9 @@ class OpenAIResponseProvider:
                              default_headers={"Accept-Encoding": "gzip, deflate"})
 
     def respond(self, request):
-        keyed_mapping = self.packet.get("mapping_response_format") == "by_column_v2"
+        revised_packet = self.packet.get("mapping_response_format") == "by_column_v2"
+        keyed_mapping = revised_packet and request.get("kind") == "mapping_request"
+        prompt_version = CANDIDATE_PROMPT_VERSION if keyed_mapping else PROMPT_VERSION
         wire = candidate_wire_request(request) if keyed_mapping else wire_request(request)
         payload_allowed(request)
         wire_hash = digest(wire)
@@ -246,12 +255,17 @@ class OpenAIResponseProvider:
         budget = SharedBudget(self.packet)
         with budget.locked():
             for retry in range(LIMITS["retries"] + 1):
-                if keyed_mapping:
-                    previous = [item for item in budget.state()["attempts"] if item["wire_sha256"] == wire_hash and
-                                item.get("packet_sha256") == digest(self.packet)]
-                    if (len(previous) >= self.packet["execution_policy"]["max_attempts"] or
-                            any(item["status"] == "response_received" for item in previous)):
-                        raise ProviderFailure("single_pilot_already_attempted_or_completed")
+                if revised_packet:
+                    packet_attempts = [item for item in budget.state()["attempts"]
+                                       if item.get("packet_sha256") == digest(self.packet)]
+                    previous = [item for item in packet_attempts if item["wire_sha256"] == wire_hash]
+                    planned = sum(entry["wire_sha256"] == wire_hash for entry in self.packet["entries"])
+                    if (len(packet_attempts) >= self.packet["execution_policy"]["max_attempts"] or
+                            len(previous) >= planned * (LIMITS["retries"] + 1) or
+                            sum(item["status"] == "response_received" for item in previous) >= planned):
+                        code = ("authorized_evaluation_execution_bound" if self.packet.get("execution_scope") ==
+                                "remaining_revised_evaluation" else "single_pilot_already_attempted_or_completed")
+                        raise ProviderFailure(code)
                 index = budget.reserve(request["request_id"], wire_hash)
                 attempt = self.output_directory / f"attempt-{index:03d}"
                 attempt.mkdir()
@@ -259,7 +273,7 @@ class OpenAIResponseProvider:
                 write_json(attempt / "authorization_binding.json", {"authorization_sha256": digest(self.authority),
                            "packet_sha256": digest(self.packet), "execution_mode": self.mode, "input_token_estimate": estimate})
                 write_json(attempt / "response_context.json", {"provider": "OpenAI", "model": MODEL,
-                           "prompt_version": self.packet["prompt_version"], "wire_sha256": wire_hash, "execution_mode": self.mode,
+                           "prompt_version": prompt_version, "wire_sha256": wire_hash, "execution_mode": self.mode,
                            "dependencies": DEPENDENCIES, "settings": {key: wire[key] for key in ("reasoning", "max_output_tokens", "store", "background", "tools")}})
                 start = time.perf_counter()
                 try:
@@ -344,7 +358,7 @@ class OpenAIResponseProvider:
                     raise ProviderFailure("reported_tokens_exceed_local_cap")
                 metadata = {"provider": "OpenAI", "model": MODEL, "execution_mode": self.mode,
                             "live_ai_quality": "pending_evaluation", "provider_request_id": str(raw.get("id", "unavailable")),
-                            "prompt_version": self.packet["prompt_version"], "latency_ms": latency, "input_token_estimate": estimate,
+                            "prompt_version": prompt_version, "latency_ms": latency, "input_token_estimate": estimate,
                             "cost_nano_usd": settled["charged_nano_usd"], "cost_kind": settled["cost_kind"],
                             "generation_settings": {"max_output_tokens": 3000, "reasoning_effort": "none", "store": False,
                                                     "background": False, "sdk_retries": 0, "manual_retries": 1, "timeout_seconds": 30}}

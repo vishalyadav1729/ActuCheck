@@ -10,6 +10,7 @@ from src.actucheck.cli import ArgumentParser
 from evaluation.ai_prepare import prepare
 from evaluation.ai_report import report, safe_path
 from evaluation.ai_e2e import stage_workbooks, process_reviewed, derived_packet
+from evaluation.ai_remaining import prepare_remaining
 from src.actucheck.ai_contracts import read_json, write_json
 from src.actucheck.ai_workflow import save_draft
 from src.actucheck.provider_openai import OpenAIResponseProvider, ProviderFailure, packet_manifest, authorization
@@ -22,6 +23,10 @@ def main(argv=None):
     command.add_argument("--output-dir", type=Path, required=True)
     command = sub.add_parser("report")
     command.add_argument("--packet-dir", type=Path, required=True)
+    command = sub.add_parser("prepare-remaining")
+    command.add_argument("--parent-packet", type=Path, required=True)
+    command.add_argument("--pilot-packet", type=Path, required=True)
+    command.add_argument("--output-dir", type=Path, required=True)
     command = sub.add_parser("run")
     command.add_argument("--packet-dir", type=Path, required=True)
     command.add_argument("--authorization", type=Path, required=True)
@@ -49,6 +54,9 @@ def main(argv=None):
             return 1
         elif args.command == "stage-workbooks":
             stage_workbooks(args.packet_dir)
+        elif args.command == "prepare-remaining":
+            _, costs = prepare_remaining(args.parent_packet, args.pilot_packet, args.output_dir)
+            print("Prepared " + str(costs["planned_new_calls"]) + " new calls; explicit outbound authorization is still required.")
         elif args.command == "process-reviewed":
             checks = process_reviewed(args.packet_dir, {role: getattr(args, role.lower() + "_mapping") for role in ("Policies", "Claims", "Controls")}, args.output_dir)
             return 0 if all(checks.values()) else 2

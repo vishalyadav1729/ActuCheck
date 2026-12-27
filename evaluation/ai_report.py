@@ -82,15 +82,28 @@ def report(directory):
         raise ValueError("The frozen AI evaluation reference changed.")
     cases = {case["case_id"]: case for case in reference["cases"]}
     outcomes, offline = [], []
-    for entry in packet["entries"]:
+    reused = packet.get("reused_outputs", [])
+    for entry in packet["entries"] + reused:
         identifier = entry["case_id"] + "-" + str(entry["repetition"])
         folder = directory / "responses" / identifier
         item = {"case_id": entry["case_id"], "repetition": entry["repetition"], "task": entry["task"], "status": "not_evaluated"}
+        if "source_packet_directory" in entry:
+            source = Path(entry["source_packet_directory"]).resolve()
+            source_packet = packet_manifest(source)
+            if digest(source_packet) != entry["source_packet_sha256"]:
+                raise ValueError("Reused output source packet changed.")
+            if not any(e["request_id"] == entry["request_id"] and e["wire_sha256"] == entry["wire_sha256"]
+                       for e in source_packet["entries"]):
+                raise ValueError("Reused output request or exact wire differs from the cohort.")
+            folder = safe_path(source, entry["source_output_directory"])
+            item["reused_from"] = {"packet_sha256": entry["source_packet_sha256"], "draft_sha256": entry["draft_sha256"]}
         draft_path = folder / "draft" / "draft.json"
         if (folder / "failure.json").exists():
             item["failure"] = read_json(folder / "failure.json")
         if draft_path.exists():
             draft = load_draft(folder / "draft")
+            if "draft_sha256" in entry and digest(draft) != entry["draft_sha256"]:
+                raise ValueError("Reused actual draft changed.")
             if draft["request"]["request_id"] != entry["request_id"]:
                 raise ValueError("AI output is bound to another request.")
             if draft["model_metadata"].get("execution_mode") != "live_model":
@@ -135,8 +148,9 @@ def report(directory):
             ref_review = "independently_reviewed"
     result = {"version": 1, "classification": "actual_model_output_evaluation", "status": "pending",
               "reference_review_status": ref_review, "packet_sha256": digest(packet),
-              "live_model": "evaluated" if len(live) == len(packet["entries"]) else "partially_evaluated" if live else "not_evaluated", "prepared_cases": len(cases),
-              "planned_outputs": len(packet["entries"]), "evaluated_outputs": len(live), "execution_errors": len(errors),
+              "live_model": "evaluated" if len(live) == len(packet["entries"]) + len(reused) else "partially_evaluated" if live else "not_evaluated", "prepared_cases": len(cases),
+              "planned_outputs": len(packet["entries"]) + len(reused), "planned_new_calls": len(packet["entries"]),
+              "reused_outputs": len(reused), "evaluated_outputs": len(live), "execution_errors": len(errors),
               "usable_outputs": len(usable),
               "cases": outcomes, "offline_outputs_excluded": offline, "variability": variability,
               "shared_attempt_count": len(budget["attempts"]),
@@ -153,14 +167,18 @@ def report(directory):
               "metrics": {"mapping_precision": ratio(correct, correct + wrong), "mapping_recall": ratio(correct, correct + missed),
                           "correct_mappings": correct, "incorrect_mappings": wrong, "missed_mappings": missed,
                           "required_narrative_claim_accuracy": ratio(narrative_correct, narrative_required),
-                          "completed_output_fraction": ratio(len(live), len(packet["entries"])),
-                          "usable_output_fraction": ratio(len(usable), len(packet["entries"])),
+                          "completed_output_fraction": ratio(len(live), len(packet["entries"]) + len(reused)),
+                          "usable_output_fraction": ratio(len(usable), len(packet["entries"]) + len(reused)),
                           "response_latencies_ms": [item["model_metadata"]["latency_ms"] for item in live],
                           "malformed_outputs": sum(score["status"] == "malformed" for score in mapping_scores + narrative_scores)},
               "human_decisions": {status: sum(item.get("human_review", {}).get("status") == status for item in live)
                                   for status in ("approved", "rejected", "pending", "rejected_submission")},
-              "human_mapping_review": "pending" if any(item.get("human_review", {}).get("status") == "pending" for item in live if item["task"] == "mapping") or not any(item["task"] == "mapping" for item in live) else "decisions_recorded",
-              "human_narrative_review": "pending" if any(item.get("human_review", {}).get("status") == "pending" for item in live if item["task"] == "explanation") or not any(item["task"] == "explanation" for item in live) else "decisions_recorded",
+              "human_mapping_review": "pending" if any(item["status"] != "evaluated" or
+                  item.get("human_review", {}).get("status") not in ("approved", "rejected")
+                  for item in outcomes if item["task"] == "mapping") or not any(item["task"] == "mapping" for item in outcomes) else "decisions_recorded",
+              "human_narrative_review": "pending" if any(item["status"] != "evaluated" or
+                  item.get("human_review", {}).get("status") not in ("approved", "rejected")
+                  for item in outcomes if item["task"] == "explanation") or not any(item["task"] == "explanation" for item in outcomes) else "decisions_recorded",
               "end_to_end_live_path": end_to_end_status(directory),
               "prior_failed_executions": [read_json(path) for path in sorted((directory / "archived_failures").glob("*/failure.json"))],
               "gates": reference["gates"], "phase5_complete": False}
@@ -176,7 +194,7 @@ def report(directory):
         except PackageNotFoundError:
             dependencies[name] = "not_installed"
     result["environment"] = {"python": sys.version, "platform": platform.platform(), "dependencies": dependencies}
-    result["phase5_complete"] = (len(live) == len(packet["entries"]) and not errors and
+    result["phase5_complete"] = (len(live) == len(packet["entries"]) + len(reused) and not errors and
         ref_review == "independently_reviewed" and result["end_to_end_live_path"]["status"] == "passed" and
         all(item.get("human_review", {}).get("status") in ("approved", "rejected") for item in live))
     if result["phase5_complete"]:

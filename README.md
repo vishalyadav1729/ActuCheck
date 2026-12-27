@@ -23,6 +23,8 @@ The planned first release uses a local Python command line to check workbook sch
 
 ## Development status
 
+D30 records the owner's approval of the revised M02 pilot's ten mapping choices; its ambiguity false positive remains unchanged. The remaining revised cohort is prepared as 20 new calls plus reuse of that approved pilot, with exact request hashes and cost assumptions in runs/phase5bc-remaining-D30/AUTHORIZATION_REVIEW.md. The packet is held pending explicit outbound authorization; no new calls were made. An [independent reference-review guide](docs/AI_REFERENCE_REVIEW_GUIDE.md) lists the candidate labels and source calculations still needing separate review. M03/M07 approval, mapped processing and the separately authorized narrative remain pending.
+
 D29 authorized one separately hash-bound revised M02 pilot. It completed and stopped after one new attempt: provider schema accepted, all ten columns present, column 10 explicitly null and nine business mappings matching the reference. The extra column has one ambiguity false positive; the new draft awaits owner review. Pilot usage was 2587 input/696 output tokens, estimated USD 0.00507225. Six shared attempts now leave USD 1.0476065 under the original cap, with all USD 0.9405 prior reservations intact. Original M02 rejection/scores are preserved separately. No broader batch or mapping approval followed; Phase 5 remains incomplete.
 
 Earlier D28 work recorded rejection of original M02 and prepared a [separate response-format proposal](docs/AI_MAPPING_FORMAT_PROPOSAL.md), passing 111 offline checks. D29 supplied authorization for only the completed pilot described above. Original responses, scores, usage and strict validation remain preserved; the original broader batch stays paused.
