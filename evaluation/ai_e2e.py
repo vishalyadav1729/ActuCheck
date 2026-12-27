@@ -121,11 +121,18 @@ def derived_packet(parent, run_directory, output):
     write_json(folder / "expected.json", {"claims": expected})
     derived_reference = {**reference, "cases": [case], "repeat_cases": [], "repetitions": 1, "parent_packet_sha256": digest(packet)}
     write_json(output / "evaluation_reference.json", derived_reference)
+    from src.actucheck.provider_formats import PROMPT_VERSION, LIMITS
     updated = {**packet, "source_snapshot": source_snapshot(), "specification_sha256": digest(derived_reference),
+               "mapping_response_format": "array_v1", "prompt_version": PROMPT_VERSION,
+               "execution_scope": "derived_mapped_narrative", "reused_outputs": [],
+               "execution_policy": {"max_outputs": 1, "max_attempts": LIMITS["retries"] + 1},
                "source_run_directory": str(Path(run_directory).resolve()),
                "parent_packet_sha256": digest(packet), "entries": [{"case_id": "E2E", "task": "explanation", "repetition": 1,
                "request_path": "cases/E2E/request.json", "expected_path": "cases/E2E/expected.json", "request_id": request["request_id"], "wire_sha256": digest(wire_request(request))}]}
     write_json(output / "packet_manifest.json", updated)
     template = read_json(parent / "authorization_template.json")
-    write_json(output / "authorization_template.json", {**template, "packet_sha256": digest(updated)})
+    write_json(output / "authorization_template.json", {**template, "decision": "pending", "authorize_api": False,
+        "authorize_install": False, "reviewer": "", "approved_at": "", "rationale": "", "evidence_ref": "",
+        "packet_sha256": digest(updated)})
+    write_json(output / "api_execution_hold.json", {"decision": "hold", "reason": "Derived mapped narrative requires its own exact outbound authorization and shared project budget resume."})
     return updated

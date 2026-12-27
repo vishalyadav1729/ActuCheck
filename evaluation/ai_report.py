@@ -212,6 +212,12 @@ def report(directory):
     result["api_execution"] = "owner_deferred" if (directory / "api_execution_hold.json").exists() and not (directory / "api_execution_resume.json").exists() else "explicit_authorization_required_or_checked_at_execution"
     if (directory / "api_execution_pause.json").exists() and not (directory / "api_execution_pause_resume.json").exists():
         result["api_execution"] = "owner_paused"
+    project_budget = SharedBudget(packet).guard
+    if project_budget.installed:
+        try:
+            result["project_budget"] = project_budget.summary(budget)
+        except (OSError, ValueError, KeyError, TypeError):
+            result["project_budget"] = {"status": "invalid_accounting_API_calls_blocked"}
     result["gates"] = {**result["gates"], "actual_model_outputs": result["live_model"],
                        "new_ai_reference": ref_review,
                        "live_ai_quality": "pending_independent_reference_and_human_review" if live else "not_evaluated"}

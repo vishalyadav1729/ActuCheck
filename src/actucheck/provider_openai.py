@@ -17,6 +17,9 @@ from email.utils import parsedate_to_datetime
 from .ai_contracts import digest, fields, parse_json, read_json, review_metadata, write_json
 from .provider_formats import MODEL, PROMPT_VERSION, ENDPOINT, LIMITS, PRICES, DEPENDENCIES, wire_request
 from .provider_mapping_v2 import CANDIDATE_PROMPT_VERSION, candidate_wire_request, normalize_candidate_response
+from . import provider_budget
+from .provider_budget import ProjectBudget, BudgetFailure, atomic_json, maximum_reservation
+from .provider_mapping_v3 import PROPOSED_PROMPT_VERSION, proposed_wire_request, normalize_proposed_response
 
 
 class ProviderFailure(ValueError):
@@ -74,11 +77,12 @@ def packet_manifest(directory):
         raise ProviderFailure("unsupported_packet_configuration")
     mapping_format = packet.get("mapping_response_format", "array_v1")
     if (mapping_format, packet.get("prompt_version")) not in (
-            ("array_v1", PROMPT_VERSION), ("by_column_v2", CANDIDATE_PROMPT_VERSION)):
+            ("array_v1", PROMPT_VERSION), ("by_column_v2", CANDIDATE_PROMPT_VERSION),
+            ("by_column_v3", PROPOSED_PROMPT_VERSION)):
         raise ProviderFailure("unsupported_packet_configuration")
     if packet.get("endpoint", ENDPOINT) != ENDPOINT:
         raise ProviderFailure("unsupported_packet_configuration")
-    if mapping_format == "by_column_v2":
+    if mapping_format in ("by_column_v2", "by_column_v3"):
         entries, policy = packet.get("entries", []), packet.get("execution_policy")
         if packet.get("execution_scope") == "remaining_revised_evaluation":
             if (not entries or any(e.get("task") not in ("mapping", "explanation") for e in entries) or
@@ -89,6 +93,12 @@ def packet_manifest(directory):
         elif (len(entries) != 1 or entries[0].get("task") != "mapping" or
                 policy != {"max_outputs": 1, "max_attempts": LIMITS["retries"] + 1}):
             raise ProviderFailure("unsupported_pilot_configuration")
+    if packet.get("execution_scope") == "derived_mapped_narrative":
+        entries = packet.get("entries", [])
+        if (mapping_format != "array_v1" or len(entries) != 1 or entries[0].get("task") != "explanation" or
+                packet.get("reused_outputs") != [] or
+                packet.get("execution_policy") != {"max_outputs": 1, "max_attempts": LIMITS["retries"] + 1}):
+            raise ProviderFailure("unsupported_derived_narrative_configuration")
     return packet
 
 
@@ -120,19 +130,27 @@ def payload_allowed(request):
             raise ProviderFailure("outbound_field_not_allowed")
 
 
-def atomic_json(path, document):
-    temporary = path.with_suffix(".tmp")
-    with temporary.open("w", encoding="utf-8") as handle:
-        json.dump(document, handle, ensure_ascii=True, indent=2, allow_nan=False)
-        handle.flush()
-        os.fsync(handle.fileno())
-    temporary.replace(path)
-
-
 class SharedBudget:
     def __init__(self, packet):
         self.packet = packet
         self.directory = Path(packet["ledger_directory"])
+        self.guard = ProjectBudget(self.directory)
+
+    def _check(self, state, **kwargs):
+        if self.guard.installed:
+            try:
+                return self.guard.check(state, **kwargs)
+            except BudgetFailure as error:
+                raise ProviderFailure(error.code) from None
+
+    def _save(self, state):
+        if self.guard.installed:
+            self.guard.checkpoint(state)
+        atomic_json(self.directory / "budget.json", state)
+
+    def require_project_controls(self):
+        if self.directory.resolve() != provider_budget.PROJECT_LEDGER.resolve() or not self.guard.installed:
+            raise ProviderFailure("project_budget_registered_ledger_required")
 
     @contextmanager
     def locked(self):
@@ -155,13 +173,16 @@ class SharedBudget:
             if state["budget_id"] != self.packet["budget_id"] or state["limits"] != LIMITS or state["prices"] != PRICES:
                 raise ProviderFailure("budget_binding_changed")
             return state
+        if self.guard.installed:
+            raise ProviderFailure("project_budget_ledger_missing_no_reset")
         return {"version": 1, "budget_id": self.packet["budget_id"], "limits": LIMITS, "prices": PRICES, "attempts": []}
 
     def reserve(self, request_id, wire_hash):
         state = self.state()
         # The API has no input-token maximum parameter. Reserve the model's full
         # documented context, even though the local estimated input cap is 10000.
-        reserve = PRICES["model_context_tokens"] * PRICES["input_nano_usd_per_token"] + LIMITS["output_tokens"] * PRICES["output_nano_usd_per_token"]
+        reserve = maximum_reservation()
+        self._check(state, reserve=reserve, new_attempt=True, packet_sha256=digest(self.packet))
         committed = sum(item["charged_nano_usd"] for item in state["attempts"])
         if len(state["attempts"]) >= LIMITS["attempts"] or committed + reserve > LIMITS["budget_nano_usd"]:
             raise ProviderFailure("shared_attempt_or_spending_cap")
@@ -171,12 +192,24 @@ class SharedBudget:
                                   "status": "reserved_unknown_usage", "charged_nano_usd": reserve,
                                   "cost_kind": "conservative_unknown_usage_reservation",
                                   "started_at": datetime.now(timezone.utc).isoformat()})
-        atomic_json(self.directory / "budget.json", state)
+        self._save(state)
+        self._check(state)
         return index
 
     def finish(self, index, status, usage, latency_ms):
         state = self.state()
+        if type(index) is not int or index != len(state["attempts"]) or index < 1:
+            raise ProviderFailure("provider_attempt_not_current")
+        if self.guard.installed:
+            try:
+                self.guard.summary(state)  # Validate continuity; retain new usage before checking limits.
+                if index <= len(self.guard._read("budget_controls.json")["opening_attempts"]):
+                    raise BudgetFailure("project_budget_historical_attempt_immutable")
+            except BudgetFailure as error:
+                raise ProviderFailure(error.code) from None
         item = state["attempts"][index - 1]
+        if "usage" in item:
+            raise ProviderFailure("provider_attempt_already_settled")
         item.update(status=status, latency_ms=latency_ms)
         if usage is not None:
             fields(usage, "input_tokens output_tokens")
@@ -185,11 +218,18 @@ class SharedBudget:
             amount = usage["input_tokens"] * PRICES["input_nano_usd_per_token"] + usage["output_tokens"] * PRICES["output_nano_usd_per_token"]
             if amount > item["charged_nano_usd"]:
                 # Never release a reservation when reported usage violates its bound.
-                item["status"] = "provider_usage_exceeds_reserved_bound"
-                atomic_json(self.directory / "budget.json", state)
+                item.update(status="provider_usage_exceeds_reserved_bound", usage=usage,
+                            charged_nano_usd=amount, cost_kind="usage_estimate_exceeds_reserved_bound")
+                self._save(state)
+                if self.guard.installed:
+                    try:
+                        self.guard.stop("provider_usage_exceeds_reserved_bound", self.guard.summary(state))
+                    except BudgetFailure:
+                        pass
                 raise ProviderFailure("provider_usage_exceeds_reserved_bound")
             item.update(charged_nano_usd=amount, usage=usage, cost_kind="estimated_from_reported_usage_at_pinned_uncached_rates")
-        atomic_json(self.directory / "budget.json", state)
+        self._save(state)
+        self._check(state)
         return item
 
 
@@ -223,6 +263,7 @@ class OpenAIResponseProvider:
         self.output_directory.mkdir(parents=True, exist_ok=False)
         write_json(self.output_directory / "api_authorization.json", self.authority)
         self.client, self.counter = test_client, test_counter
+        self.external_transport = test_client is None
         self.mode = "offline_transport_test" if test_client is not None else "live_model"
         self.sleep = sleep
 
@@ -251,22 +292,26 @@ class OpenAIResponseProvider:
                              default_headers={"Accept-Encoding": "gzip, deflate"})
 
     def respond(self, request):
-        revised_packet = self.packet.get("mapping_response_format") == "by_column_v2"
+        revised_packet = self.packet.get("mapping_response_format") in ("by_column_v2", "by_column_v3")
+        bounded_packet = revised_packet or self.packet.get("execution_scope") == "derived_mapped_narrative"
         keyed_mapping = revised_packet and request.get("kind") == "mapping_request"
-        prompt_version = CANDIDATE_PROMPT_VERSION if keyed_mapping else PROMPT_VERSION
-        wire = candidate_wire_request(request) if keyed_mapping else wire_request(request)
+        derived_inventories = keyed_mapping and self.packet["mapping_response_format"] == "by_column_v3"
+        prompt_version = (PROPOSED_PROMPT_VERSION if derived_inventories else CANDIDATE_PROMPT_VERSION) if keyed_mapping else PROMPT_VERSION
+        wire = (proposed_wire_request(request) if derived_inventories else candidate_wire_request(request)) if keyed_mapping else wire_request(request)
         payload_allowed(request)
         wire_hash = digest(wire)
         if not any(item["request_id"] == request["request_id"] and item["wire_sha256"] == wire_hash for item in self.packet["entries"]):
             raise ProviderFailure("request_not_in_authorized_packet")
+        budget = SharedBudget(self.packet)
+        if self.external_transport:
+            budget.require_project_controls()
         self.initialize()
         estimate = self.counter(json.dumps(wire, ensure_ascii=True, sort_keys=True))
         if type(estimate) is not int or estimate > LIMITS["input_tokens"] or estimate < 0:
             raise ProviderFailure("input_estimate_exceeds_cap")
-        budget = SharedBudget(self.packet)
         with budget.locked():
             for retry in range(LIMITS["retries"] + 1):
-                if revised_packet:
+                if bounded_packet:
                     packet_attempts = [item for item in budget.state()["attempts"]
                                        if item.get("packet_sha256") == digest(self.packet)]
                     previous = [item for item in packet_attempts if item["wire_sha256"] == wire_hash]
@@ -276,6 +321,8 @@ class OpenAIResponseProvider:
                             sum(item["status"] == "response_received" for item in previous) >= planned):
                         code = ("authorized_evaluation_execution_bound" if self.packet.get("execution_scope") ==
                                 "remaining_revised_evaluation" else "single_pilot_already_attempted_or_completed")
+                        if self.packet.get("execution_scope") == "derived_mapped_narrative":
+                            code = "authorized_narrative_already_attempted_or_completed"
                         raise ProviderFailure(code)
                 index = budget.reserve(request["request_id"], wire_hash)
                 attempt = self.output_directory / f"attempt-{index:03d}"
@@ -356,14 +403,15 @@ class OpenAIResponseProvider:
                 if keyed_mapping:
                     write_json(attempt / "raw_mapping_response.json", parsed)
                     try:
-                        normalized = normalize_candidate_response(request, parsed)
+                        normalized = (normalize_proposed_response if derived_inventories else normalize_candidate_response)(request, parsed)
                     except (ValueError, TypeError, KeyError):
                         raise ProviderFailure("invalid_mapping_response_format") from None
                     write_json(attempt / "normalized_mapping_response.json", normalized)
                     write_json(attempt / "normalization_binding.json", {
                         "request_sha256": digest(request), "wire_sha256": wire_hash,
                         "raw_response_sha256": digest(parsed), "normalized_response_sha256": digest(normalized),
-                        "normalization": "exact column-keyed entries to ordered list; unchanged strict validation; no filling or approval"})
+                        "normalization": ("complete v3 column entries; inventories derived from explicit null/ambiguity; unchanged strict validation; no field choice or approval" if derived_inventories else
+                                          "exact column-keyed entries to ordered list; unchanged strict validation; no filling or approval")})
                     parsed = normalized
                 if usage is not None and (usage["input_tokens"] > LIMITS["input_tokens"] or usage["output_tokens"] > LIMITS["output_tokens"]):
                     raise ProviderFailure("reported_tokens_exceed_local_cap")

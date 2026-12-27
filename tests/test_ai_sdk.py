@@ -58,6 +58,10 @@ def test_initialized_sdk_negotiates_supported_compression_without_changing_wire(
     req, packet, directory, auth = local_packet(tmp_path)
     calls = []
     encodings = []
+    from src.actucheck import provider_budget
+    from test_project_budget import install_controls
+    install_controls(packet)
+    monkeypatch.setattr(provider_budget, "PROJECT_LEDGER", tmp_path / "ledger")
 
     def handler(transport, request):
         assert str(request.url) == "https://api.openai.com/v1/responses"
