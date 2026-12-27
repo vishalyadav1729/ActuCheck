@@ -8,13 +8,14 @@ import sys
 from importlib.metadata import version, PackageNotFoundError
 
 from .ai_prepare import expected_claims
-from .ai_score import score_mapping, score_explanation, normalized_response, ratio, malformed_mapping_score
+from .ai_score import score_mapping, score_explanation, normalized_response, ratio, malformed_mapping_score, malformed_explanation_score
 from .runner import source_snapshot
 from src.actucheck.ai_contracts import digest, read_json, review_metadata
 from src.actucheck.ai_workflow import load_draft
 from src.actucheck.ai_mapping import load_approved
 from src.actucheck.ai_explanations import approve_explanation, explanation_request
 from src.actucheck.provider_openai import packet_manifest, SharedBudget, atomic_json
+from src.actucheck.provider_execution import retained_usage_attempt, OUTPUT_FAILURE_CODES
 
 
 def safe_path(root, relative):
@@ -143,6 +144,16 @@ def report(directory):
                             raise ValueError("Failed-response review must reject the exact retained response without mapping choices.")
                         item["human_review"] = {"status": "rejected", "review_kind": "failed_response_rejection_only", "review": review}
                     break
+            if ("score" not in item and item["failure"].get("code") in OUTPUT_FAILURE_CODES and
+                    retained_usage_attempt(folder, entry, packet)):
+                request = read_json(safe_path(directory, entry["request_path"]))
+                expected = ({"mapping": cases[entry["case_id"]]["expected"]} if entry["task"] == "mapping" else
+                            {"claims": expected_claims(cases[entry["case_id"]], request)})
+                if read_json(safe_path(directory, entry["expected_path"])) != expected:
+                    raise ValueError("Failed-response reference differs from the frozen specification.")
+                score = (malformed_mapping_score(expected["mapping"], request, [item["failure"]]) if entry["task"] == "mapping" else
+                         malformed_explanation_score(expected["claims"], [item["failure"]]))
+                item.update(retained_failed_model_output=True, score=score)
         outcomes.append(item)
     live = [item for item in outcomes if item["status"] == "evaluated"]
     errors = [item for item in outcomes if "failure" in item]
@@ -157,7 +168,7 @@ def report(directory):
                             "distinct_normalized_outputs": len({item["response_digest"] for item in repeats}),
                             "status": "evaluated" if len(repeats) == reference["repetitions"] else "not_evaluated"})
     mapping_scores = [item["score"] for item in outcomes if item["task"] == "mapping" and "score" in item]
-    narrative_scores = [item["score"] for item in live if item["task"] == "explanation"]
+    narrative_scores = [item["score"] for item in outcomes if item["task"] == "explanation" and "score" in item]
     correct = sum(score["correct"] for score in mapping_scores)
     wrong = sum(score["incorrect"] for score in mapping_scores)
     missed = sum(score["missed"] for score in mapping_scores)

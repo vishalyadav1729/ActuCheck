@@ -1,5 +1,7 @@
 # Independent review of the candidate Phase 5 references
 
+Current D36 review book: [complete offline HTML](../runs/phase5-human-review-D36/REVIEW.html), [plain decision table](../runs/phase5-human-review-D36/DECISIONS.md), and [source/version/hash index](../runs/phase5-human-review-D36/SOURCE_INDEX.md). It includes every reference below plus all actual outputs/repetitions and three prior decisions. Reply by stable item ID with approve/reject/pending; no JSON editing is required. New proposed decisions remain pending. The earlier D35 pack remains preserved separately. API execution is still halted.
+
 **Status: pending independent owner approval.** M02 mapping approval authorizes its displayed column choices only. It does not approve this evaluation reference or erase the model ambiguity false positive. No reference approval was generated.
 
 The frozen source is [evaluation/ai_spec_v1.json](../evaluation/ai_spec_v1.json), canonical reference digest `sha256:d9a8c7eb91e1b09dbde5a5f010fcf96904a89518f057532554305947c8f358f5`. The remaining packet uses this exact unchanged reference. Source/reference hash checks establish preservation, not independent correctness. Model agreement, application agreement and passing tests do not independently prove an expectation.

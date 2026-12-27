@@ -20,6 +20,7 @@ from .provider_mapping_v2 import CANDIDATE_PROMPT_VERSION, candidate_wire_reques
 from . import provider_budget
 from .provider_budget import ProjectBudget, BudgetFailure, atomic_json, maximum_reservation
 from .provider_mapping_v3 import PROPOSED_PROMPT_VERSION, proposed_wire_request, normalize_proposed_response
+from .provider_execution import execution_policy, policy_attempt, ExecutionFailure
 
 
 class ProviderFailure(ValueError):
@@ -177,7 +178,7 @@ class SharedBudget:
             raise ProviderFailure("project_budget_ledger_missing_no_reset")
         return {"version": 1, "budget_id": self.packet["budget_id"], "limits": LIMITS, "prices": PRICES, "attempts": []}
 
-    def reserve(self, request_id, wire_hash):
+    def reserve(self, request_id, wire_hash, *, entry_id=None):
         state = self.state()
         # The API has no input-token maximum parameter. Reserve the model's full
         # documented context, even though the local estimated input cap is 10000.
@@ -192,6 +193,8 @@ class SharedBudget:
                                   "status": "reserved_unknown_usage", "charged_nano_usd": reserve,
                                   "cost_kind": "conservative_unknown_usage_reservation",
                                   "started_at": datetime.now(timezone.utc).isoformat()})
+        if entry_id is not None:
+            state["attempts"][-1]["execution_entry_id"] = entry_id
         self._save(state)
         self._check(state)
         return index
@@ -259,6 +262,10 @@ class OpenAIResponseProvider:
                     resume.get("hold_sha256") != digest(read_json(hold_path)) or resume.get("packet_sha256") != digest(self.packet)):
                 raise ProviderFailure("owner_execution_deferred")
         self.authority = authorization(read_json(authorization_path), self.packet)
+        try:
+            self.owner_policy = execution_policy(self.packet_directory, self.packet)
+        except ExecutionFailure as error:
+            raise ProviderFailure(error.code) from None
         self.output_directory = Path(output_directory)
         self.output_directory.mkdir(parents=True, exist_ok=False)
         write_json(self.output_directory / "api_authorization.json", self.authority)
@@ -311,6 +318,11 @@ class OpenAIResponseProvider:
             raise ProviderFailure("input_estimate_exceeds_cap")
         with budget.locked():
             for retry in range(LIMITS["retries"] + 1):
+                entry_id = self.output_directory.parent.name
+                try:
+                    policy_attempt(self.owner_policy, self.packet, budget.state(), entry_id, request["request_id"], wire_hash)
+                except ExecutionFailure as error:
+                    raise ProviderFailure(error.code) from None
                 if bounded_packet:
                     packet_attempts = [item for item in budget.state()["attempts"]
                                        if item.get("packet_sha256") == digest(self.packet)]
@@ -324,7 +336,7 @@ class OpenAIResponseProvider:
                         if self.packet.get("execution_scope") == "derived_mapped_narrative":
                             code = "authorized_narrative_already_attempted_or_completed"
                         raise ProviderFailure(code)
-                index = budget.reserve(request["request_id"], wire_hash)
+                index = budget.reserve(request["request_id"], wire_hash, entry_id=entry_id if self.owner_policy else None)
                 attempt = self.output_directory / f"attempt-{index:03d}"
                 attempt.mkdir()
                 write_json(attempt / "outbound.json", wire)
@@ -351,7 +363,7 @@ class OpenAIResponseProvider:
                     write_json(attempt / "failure.json", {"category": category, "exception_type": name,
                                "status_code": status if type(status) is int else None, "latency_ms": latency,
                                "execution_mode": self.mode, "retry": retry, **safe_error_details(error)})
-                    if transient and retry < LIMITS["retries"]:
+                    if transient and retry < LIMITS["retries"] and not self.owner_policy:
                         self.sleep(1)
                         continue
                     raise ProviderFailure(category) from None
@@ -420,7 +432,8 @@ class OpenAIResponseProvider:
                             "prompt_version": prompt_version, "latency_ms": latency, "input_token_estimate": estimate,
                             "cost_nano_usd": settled["charged_nano_usd"], "cost_kind": settled["cost_kind"],
                             "generation_settings": {"max_output_tokens": 3000, "reasoning_effort": "none", "store": False,
-                                                    "background": False, "sdk_retries": 0, "manual_retries": 1, "timeout_seconds": 30}}
+                                                    "background": False, "sdk_retries": 0,
+                                                    "manual_retries": 0 if self.owner_policy else 1, "timeout_seconds": 30}}
                 if usage is not None:
                     metadata["usage"] = usage
                 write_json(attempt / "model_metadata.json", metadata)

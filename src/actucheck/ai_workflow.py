@@ -38,7 +38,14 @@ def make_draft(request, response, metadata):
 
 def validate_draft(draft):
     envelope(draft, "ai_draft", "request response model_metadata response_valid issues status free_text_verification")
-    if make_draft(draft["request"], draft["response"], draft["model_metadata"]) != draft:
+    current = make_draft(draft["request"], draft["response"], draft["model_metadata"])
+    # Legacy prose checks iterated sets. Preserve the exact persisted bundle/hash,
+    # but compare warning records as a multiset, including duplicate warnings.
+    if (not isinstance(draft["issues"], list) or
+            sorted(map(digest, current["issues"])) != sorted(map(digest, draft["issues"]))):
+        raise ValueError("Draft checks or contents differ from the retained request/response.")
+    current["issues"] = draft["issues"]
+    if current != draft:
         raise ValueError("Draft checks or contents differ from the retained request/response.")
 
 

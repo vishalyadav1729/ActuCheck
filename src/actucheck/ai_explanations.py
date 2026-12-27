@@ -121,10 +121,10 @@ def check_response(request, response):
     # These conservative checks flag recognizable uncited facts. They are not a prose verifier.
     prose = response["draft_text"]
     cited_words = {value for _, value in supported_values if isinstance(value, str)}
-    for token in set(re.findall(r"\b(?:CAD|USD|EUR|GBP|blocking|review|informational|matched|variance|indeterminate)\b", prose)):
+    for token in sorted(set(re.findall(r"\b(?:CAD|USD|EUR|GBP|blocking|review|informational|matched|variance|indeterminate)\b", prose))):
         if token not in cited_words:
             issues.append({"code": "AI_UNCITED_TEXT_FACT", "detail": token})
-    for token in set(re.findall(r"\b[A-Z]{3}[0-9]{3}\b", prose)):
+    for token in sorted(set(re.findall(r"\b[A-Z]{3}[0-9]{3}\b", prose))):
         if token not in cited_words:
             issues.append({"code": "AI_UNCITED_TEXT_FACT", "detail": token})
     cited_money = {value for field, value in supported_values if field.endswith("_cents") and type(value) is int}

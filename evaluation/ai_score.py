@@ -60,8 +60,7 @@ def score_mapping(expected, draft):
 def score_explanation(expected_claims, draft):
     validate_draft(draft)
     if not draft["response_valid"]:
-        return {"status": "malformed", "required_claims": len(expected_claims), "correct_required_claims": 0,
-                "omissions": expected_claims, "errors": draft["issues"]}
+        return malformed_explanation_score(expected_claims, draft["issues"])
     actual = {(c["evidence_id"], c["field"]): c for c in draft["response"]["claims"]}
     correct, errors, omissions = 0, [], []
     for expected in expected_claims:
@@ -87,6 +86,11 @@ def score_explanation(expected_claims, draft):
             "errors": errors, "omissions": omissions, "unsupported_claims": unsupported,
             "factual_check_detection": ratio(detected, len(unsupported)), "factual_flags": flagged,
             "free_prose_status": "pending_independent_human_review"}
+
+
+def malformed_explanation_score(expected_claims, errors):
+    return {"status": "malformed", "required_claims": len(expected_claims), "correct_required_claims": 0,
+            "omissions": expected_claims, "errors": errors}
 
 
 def normalized_response(draft):

@@ -16,6 +16,7 @@ from evaluation.ai_mapping_v3 import prepare_m03_pilot
 from src.actucheck.ai_contracts import read_json, write_json
 from src.actucheck.ai_workflow import save_draft
 from src.actucheck.provider_openai import OpenAIResponseProvider, ProviderFailure, packet_manifest, authorization
+from src.actucheck.provider_execution import execution_policy, may_continue
 
 
 def main(argv=None):
@@ -38,6 +39,7 @@ def main(argv=None):
     command.add_argument("--authorization", type=Path, required=True)
     command.add_argument("--retry-failed", action="store_true")
     command.add_argument("--max-new-outputs", type=int, help="Pause after this many newly validated outputs.")
+    command.add_argument("--continue-output-validation", action="store_true", help="Requires an exact owner continuation decision; transport/accounting/scope failures still stop.")
     command = sub.add_parser("stage-workbooks")
     command.add_argument("--packet-dir", type=Path, required=True)
     command = sub.add_parser("process-reviewed")
@@ -77,8 +79,14 @@ def main(argv=None):
             directory = args.packet_dir.resolve()
             packet = packet_manifest(directory)
             authorization(read_json(args.authorization), packet)
+            policy = execution_policy(directory, packet)
+            if args.continue_output_validation and policy is None:
+                raise ValueError("Owner-bound continuation policy required.")
             completed = 0
             for entry in packet["entries"]:
+                if policy is not None and entry not in policy["allowed_entries"]:
+                    print("Outside resumed subset; preserving prior evidence: " + entry["case_id"] + "-" + str(entry["repetition"]), flush=True)
+                    continue
                 folder = directory / "responses" / (entry["case_id"] + "-" + str(entry["repetition"]))
                 if folder.exists():
                     if args.retry_failed and (folder / "failure.json").exists():
@@ -101,8 +109,14 @@ def main(argv=None):
                     if "usage" not in draft["model_metadata"]:
                         raise ProviderFailure("missing_usage_evidence")
                 except Exception as error:
-                    write_json(folder / "failure.json", {"error_type": type(error).__name__, "code": getattr(error, "code", "setup_or_provider_failure")})
+                    code = getattr(error, "code", "setup_or_provider_failure")
+                    recoverable = args.continue_output_validation and may_continue(policy, folder, entry, packet, code)
+                    write_json(folder / "failure.json", {"error_type": type(error).__name__, "code": code,
+                        "continuation": "unrelated_authorized_cases_only" if recoverable else "stop"})
                     result = report(directory)
+                    if recoverable:
+                        print("Retained output-validation failure and score; continuing unrelated authorized cases.", flush=True)
+                        continue
                     # Stop after a failure rather than silently exhausting the batch budget.
                     if getattr(error, "code", "").startswith("project_budget"):
                         print("Budget halt; no further project request. " + json.dumps(result.get("project_budget", {"status": "accounting_unavailable"})), file=sys.stderr)

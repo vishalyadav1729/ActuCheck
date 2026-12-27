@@ -1,5 +1,7 @@
 # Persistent API budgets and offline review — D34
 
+**Current D35 authorization:** The owner authorizes at most one exact corrected-M03 pilot attempt and resumes only the sixteen unchanged unsubmitted D30/D31 entries. Preserve all packet/wire hashes, historical decisions, six-attempt USD 0.42 baseline, USD 2 shared/USD 5 outer caps, forty attempts and USD 0.9405 unknown reservations. Usage-backed output-validation failures may be retained/scored while unrelated authorized cases continue; financial/auth/billing/unknown-usage/scope failures stop. No later mapped narrative or human approval is authorized. Pre-paid implementation/tests and actual execution evidence are retained under runs/phase5-live-D35; consolidated review pack under runs/phase5-human-review-D35. Earlier status entries below are historical.
+
 The owner resumed offline implementation and explicitly confirmed the **six-attempt D31 baseline** for the USD 0.42 allowance. Count every later project attempt, including retries, other packets and separately authorized narratives. This does not authorize any API call or raise a limit. The final provider invoice being unavailable is not, by itself, a reason to stop local work or estimate-based budget checks.
 
 ## Preserved baseline
