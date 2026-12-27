@@ -197,6 +197,17 @@ class OpenAIResponseProvider:
     def __init__(self, packet_directory, authorization_path, output_directory, *, test_client=None, test_counter=None, sleep=time.sleep):
         self.packet_directory = Path(packet_directory).resolve()
         self.packet = packet_manifest(self.packet_directory)
+        pause_path = self.packet_directory / "api_execution_pause.json"
+        if pause_path.exists():
+            resume_path = self.packet_directory / "api_execution_pause_resume.json"
+            if not resume_path.exists():
+                raise ProviderFailure("owner_execution_paused")
+            resume = read_json(resume_path)
+            review_metadata(resume)
+            if (resume["decision"] != "approve" or resume.get("resume_api") is not True or
+                    resume.get("pause_sha256") != digest(read_json(pause_path)) or
+                    resume.get("packet_sha256") != digest(self.packet)):
+                raise ProviderFailure("owner_execution_paused")
         hold_path = self.packet_directory / "api_execution_hold.json"
         if hold_path.exists():
             resume_path = self.packet_directory / "api_execution_resume.json"

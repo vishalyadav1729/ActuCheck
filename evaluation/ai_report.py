@@ -8,7 +8,7 @@ import sys
 from importlib.metadata import version, PackageNotFoundError
 
 from .ai_prepare import expected_claims
-from .ai_score import score_mapping, score_explanation, normalized_response, ratio
+from .ai_score import score_mapping, score_explanation, normalized_response, ratio, malformed_mapping_score
 from .runner import source_snapshot
 from src.actucheck.ai_contracts import digest, read_json, review_metadata
 from src.actucheck.ai_workflow import load_draft
@@ -118,6 +118,31 @@ def report(directory):
                         human_review=human_decision(folder, draft, Path(packet.get("source_run_directory", directory / "cases" / entry["case_id"] / "deterministic/run"))))
         elif (folder / "failure.json").exists():
             item.update(status="execution_error", failure=read_json(folder / "failure.json"))
+            if entry["task"] == "mapping":
+                for raw_path in sorted((folder / "provider").glob("attempt-*/raw_mapping_response.json")):
+                    context = read_json(raw_path.parent / "response_context.json")
+                    if context.get("execution_mode") != "live_model":
+                        continue
+                    if context.get("wire_sha256") != entry["wire_sha256"]:
+                        raise ValueError("Failed actual response is bound to another wire request.")
+                    expected = {"mapping": cases[entry["case_id"]]["expected"]}
+                    if read_json(safe_path(directory, entry["expected_path"])) != expected:
+                        raise ValueError("Failed-response reference differs from the frozen specification.")
+                    request = read_json(safe_path(directory, entry["request_path"]))
+                    item.update(retained_failed_model_output=True,
+                                score=malformed_mapping_score(expected["mapping"], request, [item["failure"]]))
+                    review_path = folder / "failure_review.json"
+                    if review_path.exists():
+                        review = read_json(review_path)
+                        review_metadata(review)
+                        if (review["decision"] != "reject" or review.get("choices") not in (None, []) or
+                                review.get("packet_sha256") != digest(packet) or
+                                review.get("request_sha256") != digest(request) or
+                                review.get("wire_sha256") != entry["wire_sha256"] or
+                                review.get("response_sha256") != digest(read_json(raw_path))):
+                            raise ValueError("Failed-response review must reject the exact retained response without mapping choices.")
+                        item["human_review"] = {"status": "rejected", "review_kind": "failed_response_rejection_only", "review": review}
+                    break
         outcomes.append(item)
     live = [item for item in outcomes if item["status"] == "evaluated"]
     errors = [item for item in outcomes if "failure" in item]
@@ -131,7 +156,7 @@ def report(directory):
         variability.append({"case_id": case_id, "planned_repetitions": reference["repetitions"], "completed": len(repeats),
                             "distinct_normalized_outputs": len({item["response_digest"] for item in repeats}),
                             "status": "evaluated" if len(repeats) == reference["repetitions"] else "not_evaluated"})
-    mapping_scores = [item["score"] for item in live if item["task"] == "mapping"]
+    mapping_scores = [item["score"] for item in outcomes if item["task"] == "mapping" and "score" in item]
     narrative_scores = [item["score"] for item in live if item["task"] == "explanation"]
     correct = sum(score["correct"] for score in mapping_scores)
     wrong = sum(score["incorrect"] for score in mapping_scores)
@@ -151,6 +176,8 @@ def report(directory):
               "live_model": "evaluated" if len(live) == len(packet["entries"]) + len(reused) else "partially_evaluated" if live else "not_evaluated", "prepared_cases": len(cases),
               "planned_outputs": len(packet["entries"]) + len(reused), "planned_new_calls": len(packet["entries"]),
               "reused_outputs": len(reused), "evaluated_outputs": len(live), "execution_errors": len(errors),
+              "retained_failed_model_outputs": sum(item.get("retained_failed_model_output", False) for item in outcomes),
+              "received_model_outputs": len(live) + sum(item.get("retained_failed_model_output", False) for item in outcomes),
               "usable_outputs": len(usable),
               "cases": outcomes, "offline_outputs_excluded": offline, "variability": variability,
               "shared_attempt_count": len(budget["attempts"]),
@@ -171,7 +198,7 @@ def report(directory):
                           "usable_output_fraction": ratio(len(usable), len(packet["entries"]) + len(reused)),
                           "response_latencies_ms": [item["model_metadata"]["latency_ms"] for item in live],
                           "malformed_outputs": sum(score["status"] == "malformed" for score in mapping_scores + narrative_scores)},
-              "human_decisions": {status: sum(item.get("human_review", {}).get("status") == status for item in live)
+              "human_decisions": {status: sum(item.get("human_review", {}).get("status") == status for item in outcomes)
                                   for status in ("approved", "rejected", "pending", "rejected_submission")},
               "human_mapping_review": "pending" if any(item["status"] != "evaluated" or
                   item.get("human_review", {}).get("status") not in ("approved", "rejected")
@@ -183,6 +210,8 @@ def report(directory):
               "prior_failed_executions": [read_json(path) for path in sorted((directory / "archived_failures").glob("*/failure.json"))],
               "gates": reference["gates"], "phase5_complete": False}
     result["api_execution"] = "owner_deferred" if (directory / "api_execution_hold.json").exists() and not (directory / "api_execution_resume.json").exists() else "explicit_authorization_required_or_checked_at_execution"
+    if (directory / "api_execution_pause.json").exists() and not (directory / "api_execution_pause_resume.json").exists():
+        result["api_execution"] = "owner_paused"
     result["gates"] = {**result["gates"], "actual_model_outputs": result["live_model"],
                        "new_ai_reference": ref_review,
                        "live_ai_quality": "pending_independent_reference_and_human_review" if live else "not_evaluated"}

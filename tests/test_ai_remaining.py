@@ -134,3 +134,56 @@ def test_batch_allows_fixed_repetitions_and_original_explanation_wire(tmp_path, 
     provider = OpenAIResponseProvider(output, output / "test_auth.json", tmp_path / "explanation", test_client=client, test_counter=lambda wire: 5000)
     _, metadata = provider.respond(explanation)
     assert client.calls == [wire_request(explanation)] and metadata["prompt_version"] == PROMPT_VERSION
+
+
+def test_raw_response_rejected_during_normalization_stays_in_mapping_score_denominator(tmp_path, prepared_packet, monkeypatch):
+    from scripts import evaluate_ai
+    from test_mapping_format_candidate import CASES, case_pair
+    parent, pilot, _, _ = setup_sources(tmp_path, prepared_packet)
+    output = tmp_path / "remaining"
+    packet, _ = prepare_remaining(parent, pilot, output, token_counter=lambda wire: 5000)
+    packet["entries"] = [next(e for e in packet["entries"] if e["case_id"] == "M03")]
+    packet["execution_policy"] = {"max_outputs": 1, "max_attempts": 2}
+    (output / "packet_manifest.json").write_text(json.dumps(packet))
+    auth = read_json(pilot / "auth.json")
+    auth["packet_sha256"] = digest(packet)
+    write_json(output / "test_auth.json", auth)
+    write_json(output / "api_execution_resume.json", {**{k: auth[k] for k in ["decision", "reviewer", "approved_at", "rationale", "evidence_ref"]},
+        "resume_api": True, "packet_sha256": digest(packet), "hold_sha256": digest(read_json(output / "api_execution_hold.json"))})
+    _, response = case_pair(next(c for c in CASES if c["case_id"] == "M03"))
+    response["suggestions"]["column_9"]["canonical_field"] = "paid_loss_to_date"
+    response["suggestions"]["column_10"]["canonical_field"] = "case_reserve"
+    response["unmapped_columns"] = response["unmapped_fields"] = []
+    client = ClientDouble([raw_response(response)])
+
+    def injected(directory, authority, folder):
+        provider = OpenAIResponseProvider(directory, authority, folder, test_client=client, test_counter=lambda wire: 5000)
+        provider.mode = "live_model"  # Simulated reporting metadata; temporary fixture and transport double only.
+        return provider
+
+    monkeypatch.setattr(evaluate_ai, "OpenAIResponseProvider", injected)
+    assert evaluate_ai.main(["run", "--packet-dir", str(output), "--authorization", str(output / "test_auth.json")]) == 2
+    result = read_json(output / "phase5_results.json")
+    assert len(client.calls) == 1 and result["execution_errors"] == 1
+    assert result["metrics"]["malformed_outputs"] == 1
+    assert result["metrics"]["correct_mappings"] == 9  # Reused valid M02 fixture only.
+    assert result["metrics"]["missed_mappings"] == 9  # Failed M03 cannot disappear from recall.
+    assert result["metrics"]["mapping_recall"]["value"] == 0.5
+    assert not (output / "responses/M03-1/draft/draft.json").exists()
+    raw_path = output / "responses/M03-1/provider/attempt-002/raw_mapping_response.json"
+    # The setup's reused pilot consumed the first temporary-ledger attempt.
+    review = {"version": 1, "kind": "failed_mapping_response_review", "decision": "reject", "choices": [],
+        "reviewer": "Offline rejection assertion", "approved_at": "2026-12-27T00:00:00Z", "rationale": "Consistency failure only; no field choice",
+        "evidence_ref": "Offline test", "packet_sha256": digest(packet), "request_sha256": digest(read_json(output / "cases/M03/request.json")),
+        "wire_sha256": packet["entries"][0]["wire_sha256"], "response_sha256": digest(read_json(raw_path))}
+    review_path = output / "responses/M03-1/failure_review.json"
+    write_json(review_path, review)
+    write_json(output / "api_execution_pause.json", {"decision": "hold"})
+    rejected = report(output)
+    assert rejected["api_execution"] == "owner_paused"
+    assert rejected["human_decisions"]["rejected"] == 1
+    assert rejected["metrics"] == result["metrics"]
+    for bad_change in ({"decision": "approve"}, {"choices": [{"canonical_field": "paid_loss_to_date"}]}, {"response_sha256": "stale"}):
+        review_path.write_text(json.dumps({**review, **bad_change}))
+        with pytest.raises(ValueError, match="reject the exact retained"):
+            report(output)

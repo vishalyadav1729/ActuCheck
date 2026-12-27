@@ -9,11 +9,17 @@ def ratio(numerator, denominator):
             "value": numerator / denominator if denominator else None}
 
 
+def malformed_mapping_score(expected, request, errors):
+    """Apply the frozen whole-response failure rule, even before draft creation."""
+    return {"status": "malformed", "correct": 0, "incorrect": 0,
+            "missed": sum(x["canonical_field"] is not None and not x["ambiguous"] for x in expected),
+            "errors": errors, "required_fields": len(request["canonical_fields"])}
+
+
 def score_mapping(expected, draft):
     validate_draft(draft)
     if not draft["response_valid"]:
-        return {"status": "malformed", "correct": 0, "incorrect": 0, "missed": sum(x["canonical_field"] is not None and not x["ambiguous"] for x in expected),
-                "errors": draft["issues"], "required_fields": len(draft["request"]["canonical_fields"])}
+        return malformed_mapping_score(expected, draft["request"], draft["issues"])
     observed = {x["source_column"]: x for x in draft["response"]["suggestions"]}
     correct = incorrect = missed = ambiguity_tp = ambiguity_fp = ambiguity_fn = confident_bad = scored_confidence = 0
     errors, expected_targets, actual_targets = [], set(), set()

@@ -108,6 +108,29 @@ def test_owner_execution_hold_overrides_earlier_api_authorization(tmp_path):
     assert not (tmp_path / "unused").exists()
 
 
+def test_later_owner_pause_cannot_be_cleared_by_older_authorization_or_resume(tmp_path):
+    _, packet, directory, auth_path = local_packet(tmp_path)
+    hold = {"decision": "hold", "reason": "Original hold"}
+    write_json(directory / "api_execution_hold.json", hold)
+    auth = read_json(auth_path)
+    metadata = {key: auth[key] for key in ["decision", "reviewer", "approved_at", "rationale", "evidence_ref"]}
+    write_json(directory / "api_execution_resume.json", {**metadata, "resume_api": True,
+        "packet_sha256": digest(packet), "hold_sha256": digest(hold)})
+    pause = {"decision": "hold", "reason": "Owner later pauses remaining requests"}
+    write_json(directory / "api_execution_pause.json", pause)
+    with pytest.raises(ProviderFailure, match="owner_execution_paused"):
+        OpenAIResponseProvider(directory, auth_path, tmp_path / "unused")
+    assert not (tmp_path / "unused").exists()
+    resume_path = directory / "api_execution_pause_resume.json"
+    write_json(resume_path, {**metadata, "resume_api": True, "packet_sha256": digest(packet), "pause_sha256": "stale"})
+    with pytest.raises(ProviderFailure, match="owner_execution_paused"):
+        OpenAIResponseProvider(directory, auth_path, tmp_path / "unused")
+    resume = read_json(resume_path)
+    resume["pause_sha256"] = digest(pause)
+    resume_path.write_text(json.dumps(resume))
+    OpenAIResponseProvider(directory, auth_path, tmp_path / "explicitly_resumed_no_client_initialized")
+
+
 def test_changed_wire_request_rejected_before_client_initialization(tmp_path, monkeypatch):
     req, _, instance, client = provider(tmp_path, [])
     other = mapping_request(source_schema("Policies", "Other Sheet", [(name, "s") for name in req["canonical_fields"]]))
