@@ -6,7 +6,7 @@ import json
 
 import pytest
 
-from evaluation.ai_human_review import Document, ReviewBook
+from evaluation.ai_human_review import Document, ReviewBook, FileLink, EXPORT_NAME
 from src.actucheck.ai_contracts import digest, seal_request
 from src.actucheck.ai_workflow import make_draft, validate_draft, review_template
 from src.actucheck.ai_explanations import approve_explanation, check_response
@@ -114,6 +114,7 @@ def test_offline_decision_widget_exports_text_without_python_escape_damage(tmp_p
     assert r"lines.join('\n')" in result
     assert "lines.join('\n')" not in result  # Literal newline inside a JS single-quoted string would be invalid.
     assert "fetch(" not in result and "XMLHttpRequest" not in result
+    assert (tmp_path / "REVIEW.html").read_bytes() == (tmp_path / EXPORT_NAME).read_bytes()
 
 
 def test_untrusted_headers_and_model_text_are_escaped_without_losing_literal_values():
@@ -126,6 +127,14 @@ def test_untrusted_headers_and_model_text_are_escaped_without_losing_literal_val
     assert "&lt;script&gt;unsafe()&lt;/script&gt;" in rendered
     assert "=UNTRUSTED()" in rendered
     assert "&#124;" in "\n".join(doc.md)
+
+
+def test_frozen_snapshot_links_remain_relative_in_exported_packet(tmp_path):
+    doc = Document("Portable evidence")
+    path = tmp_path / "SOURCE_SNAPSHOTS/abc.json"
+    doc.table(["Frozen source"], [[FileLink(path, snapshot=True)]])
+    assert 'href="SOURCE_SNAPSHOTS/abc.json"' in "\n".join(doc.html)
+    assert "](<SOURCE_SNAPSHOTS/abc.json>)" in "\n".join(doc.md)
 
 
 def test_existing_rejection_is_bound_to_exact_reviewed_draft(tmp_path):
@@ -148,9 +157,11 @@ def test_existing_rejection_is_bound_to_exact_reviewed_draft(tmp_path):
 
 
 @pytest.mark.parametrize("tentative", [None, "paid_loss_to_date"])
-def test_proposed_financial_resolution_is_separate_and_pending(tmp_path, tentative):
+@pytest.mark.parametrize("source_verified", [True, False])
+def test_proposed_financial_resolution_is_separate_and_pending(tmp_path, tentative, source_verified):
     book = ReviewBook.__new__(ReviewBook)
     book.root, book.sections, book.items = tmp_path, [], []
+    book.m03 = {"verification_status": "verified" if source_verified else "unverified"}
     case = {"case_id": "M03", "role": "Claims", "worksheet": "Claims Export", "description": "Offline ambiguity fixture",
         "headers": ["unused"] * 8 + ["Balance A", "Balance B"],
         "expected": [{"source_column": 9, "canonical_field": None, "ambiguous": True},
@@ -172,6 +183,7 @@ def test_proposed_financial_resolution_is_separate_and_pending(tmp_path, tentati
     item = book.items[0]
     assert actual == before
     assert item["reviewed_value"]["original_model_response"]["suggestions"]["column_9"]["canonical_field"] == tentative
-    assert item["reviewed_value"]["proposed_reviewer_resolutions"][0]["proposed_reviewer_target"] == "paid_loss_to_date"
+    assert item["reviewed_value"]["proposed_reviewer_resolutions"][0]["proposed_reviewer_target"] == ("paid_loss_to_date" if source_verified else None)
+    assert item["reviewed_value"]["approval_currently_eligible"] is source_verified
     assert item["recorded_decision"] == "pending" and item["proposed_decision"] == "pending"
     assert all(x["decision"] == "pending" for x in item["reviewed_value"]["proposed_reviewer_resolutions"])
