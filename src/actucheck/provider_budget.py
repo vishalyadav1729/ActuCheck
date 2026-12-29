@@ -67,12 +67,55 @@ class ProjectBudget:
         path = self.directory / "billing_evidence.json"
         return self._read(path.name) if path.exists() else {"confirmed_attempt_charges": [], "known_fees": []}
 
+    def _archive_read(self, reference):
+        path = (self.directory / reference["path"]).resolve()
+        if not path.is_relative_to(self.directory.resolve()):
+            raise BudgetFailure("project_budget_amendment_path_invalid")
+        document = read_json(path)
+        if digest(document) != reference["sha256"]:
+            raise BudgetFailure("project_budget_amendment_binding_invalid")
+        return document
+
+    def _caps(self, controls, state):
+        if controls["version"] == 1:
+            return CAPS
+        if controls["version"] != 2:
+            raise BudgetFailure("project_budget_controls_version_invalid")
+        ref = controls["allowance_amendment"]
+        amendment = self._archive_read(ref)
+        review_metadata(amendment)
+        previous = self._archive_read(amendment["previous_controls"])
+        checkpoint = self._archive_read(amendment["previous_checkpoint"])
+        old_state = checkpoint["state"]
+        cap = {**CAPS, "allowance_nano_usd": 560_000_000}
+        expected = {**previous, "version": 2, "caps": cap, "allowance_amendment": ref}
+        if (amendment["decision"] != "approve" or amendment["kind"] != "project_allowance_amendment" or
+                amendment["new_total_allowance_nano_usd"] != 560_000_000 or
+                previous["version"] != 1 or previous["caps"] != CAPS or controls != expected or
+                checkpoint["controls_sha256"] != digest(previous) or
+                amendment["ledger_sha256_at_amendment"] != digest(old_state) or
+                state["attempts"][:len(old_state["attempts"])] != old_state["attempts"] or
+                amendment["baseline_attempts_sha256"] != digest(previous["allowance_baseline_attempts"])):
+            raise BudgetFailure("project_budget_amendment_invalid")
+        return cap
+
+    def _halt_resumed(self):
+        try:
+            resume = self._read("budget_halt_resume.json")
+            review_metadata(resume)
+            return (resume["decision"] == "approve" and resume["resume_api"] is True and
+                    resume["halt_sha256"] == digest(self._read("budget_halt.json")) and
+                    resume["controls_sha256"] == digest(self._read("budget_controls.json")))
+        except (OSError, ValueError, TypeError, KeyError):
+            return False
+
     def _validated(self, state):
         controls, checkpoint = self._read("budget_controls.json"), self._read("budget_checkpoint.json")
+        caps = self._caps(controls, state)
         baseline, opening = controls["allowance_baseline_attempts"], controls["opening_attempts"]
-        if (type(controls["version"]) is not int or controls["version"] != 1 or checkpoint["version"] != 1 or
+        if (type(controls["version"]) is not int or controls["version"] not in (1, 2) or checkpoint["version"] != 1 or
                 controls["kind"] != "project_api_budget_controls" or
-                controls["caps"] != CAPS or controls["prices"] != PRICES or
+                controls["caps"] != caps or controls["prices"] != PRICES or
                 controls["budget_id"] != state["budget_id"] or state["limits"] != LIMITS or state["prices"] != PRICES or
                 checkpoint["controls_sha256"] != digest(controls) or checkpoint["state"] != state or
                 controls["initial_ledger_sha256"] != digest({**state, "attempts": opening}) or
@@ -133,14 +176,14 @@ class ProjectBudget:
                 "unverified_amounts": "Final invoice and unreported taxes/fees are not verified or assumed zero; checks use retained estimates, reservations and all supplied billing evidence.",
                 "shared_accounted_nano_usd": shared, "project_accounted_nano_usd": shared + fees,
                 "allowance_accounted_nano_usd": allowance,
-                "allowance_remaining_nano_usd": CAPS["allowance_nano_usd"] - allowance,
+                "allowance_remaining_nano_usd": controls["caps"]["allowance_nano_usd"] - allowance,
                 "maximum_next_attempt_reservation_nano_usd": maximum_reservation(), "attempt_count": len(state["attempts"]),
-                "persistent_halt": (self.directory / "budget_halt.json").exists(),
+                "persistent_halt": (self.directory / "budget_halt.json").exists() and not self._halt_resumed(),
                 "api_resume_present": (self.directory / "project_api_resume.json").exists()}
 
     def stop(self, code, summary=None):
         path = self.directory / "budget_halt.json"
-        if not path.exists():
+        if not path.exists() or self._halt_resumed():
             # Called under the shared ledger lock. Preserve the first stop evidence.
             atomic_json(path, {"version": 1, "decision": "halt", "code": code,
                 "recorded_at": datetime.now(timezone.utc).isoformat(), "accounting": summary,
@@ -156,7 +199,7 @@ class ProjectBudget:
         if summary["persistent_halt"]:
             raise BudgetFailure("project_budget_halted_pending_owner_instruction")
         for scope in ("shared", "project", "allowance"):
-            if summary[scope + "_accounted_nano_usd"] + reserve > CAPS[scope + "_nano_usd"]:
+            if summary[scope + "_accounted_nano_usd"] + reserve > summary["caps"][scope + "_nano_usd"]:
                 self.stop("project_budget_" + scope + "_cap", summary)
         if summary["attempt_count"] + int(new_attempt) > CAPS["attempts"]:
             self.stop("project_budget_attempt_cap", summary)
