@@ -21,6 +21,8 @@ from . import provider_budget
 from .provider_budget import ProjectBudget, BudgetFailure, atomic_json, maximum_reservation
 from .provider_mapping_v3 import PROPOSED_PROMPT_VERSION, proposed_wire_request, normalize_proposed_response
 from .provider_execution import execution_policy, policy_attempt, ExecutionFailure
+from .explanation_candidate import (PROMPT_VERSION as EXPLANATION_V2_PROMPT,
+    candidate_wire_request as explanation_v2_wire, normalize_candidate_response as normalize_explanation_v2)
 
 
 class ProviderFailure(ValueError):
@@ -77,7 +79,19 @@ def packet_manifest(directory):
               ("limits", LIMITS), ("prices", PRICES), ("dependencies", DEPENDENCIES))):
         raise ProviderFailure("unsupported_packet_configuration")
     mapping_format = packet.get("mapping_response_format", "array_v1")
-    if (mapping_format, packet.get("prompt_version")) not in (
+    explanation_format = packet.get("explanation_response_format", "array_v1")
+    corrected_explanation = explanation_format == "by_fact_v2_candidate"
+    if explanation_format not in ("array_v1", "by_fact_v2_candidate"):
+        raise ProviderFailure("unsupported_packet_configuration")
+    if corrected_explanation:
+        entries = packet.get("entries", [])
+        if (mapping_format != "array_v1" or packet.get("prompt_version") != EXPLANATION_V2_PROMPT or
+                packet.get("execution_scope") != "corrected_E2E_pilot" or len(entries) != 1 or
+                entries[0].get("case_id") != "E2E" or entries[0].get("task") != "explanation" or
+                entries[0].get("repetition") != 1 or
+                packet.get("execution_policy") != {"max_outputs": 1, "max_attempts": 1, "retries": 0}):
+            raise ProviderFailure("unsupported_corrected_narrative_configuration")
+    elif (mapping_format, packet.get("prompt_version")) not in (
             ("array_v1", PROMPT_VERSION), ("by_column_v2", CANDIDATE_PROMPT_VERSION),
             ("by_column_v3", PROPOSED_PROMPT_VERSION)):
         raise ProviderFailure("unsupported_packet_configuration")
@@ -299,12 +313,17 @@ class OpenAIResponseProvider:
                              default_headers={"Accept-Encoding": "gzip, deflate"})
 
     def respond(self, request):
+        corrected_explanation = self.packet.get("explanation_response_format") == "by_fact_v2_candidate"
         revised_packet = self.packet.get("mapping_response_format") in ("by_column_v2", "by_column_v3")
-        bounded_packet = revised_packet or self.packet.get("execution_scope") == "derived_mapped_narrative"
+        bounded_packet = revised_packet or corrected_explanation or self.packet.get("execution_scope") == "derived_mapped_narrative"
         keyed_mapping = revised_packet and request.get("kind") == "mapping_request"
         derived_inventories = keyed_mapping and self.packet["mapping_response_format"] == "by_column_v3"
         prompt_version = (PROPOSED_PROMPT_VERSION if derived_inventories else CANDIDATE_PROMPT_VERSION) if keyed_mapping else PROMPT_VERSION
         wire = (proposed_wire_request(request) if derived_inventories else candidate_wire_request(request)) if keyed_mapping else wire_request(request)
+        if corrected_explanation:
+            if request.get("kind") != "explanation_request":
+                raise ProviderFailure("request_not_in_authorized_packet")
+            prompt_version, wire = EXPLANATION_V2_PROMPT, explanation_v2_wire(request)
         payload_allowed(request)
         wire_hash = digest(wire)
         if not any(item["request_id"] == request["request_id"] and item["wire_sha256"] == wire_hash for item in self.packet["entries"]):
@@ -317,7 +336,8 @@ class OpenAIResponseProvider:
         if type(estimate) is not int or estimate > LIMITS["input_tokens"] or estimate < 0:
             raise ProviderFailure("input_estimate_exceeds_cap")
         with budget.locked():
-            for retry in range(LIMITS["retries"] + 1):
+            retry_limit = 0 if corrected_explanation else LIMITS["retries"]
+            for retry in range(retry_limit + 1):
                 entry_id = self.output_directory.parent.name
                 try:
                     policy_attempt(self.owner_policy, self.packet, budget.state(), entry_id, request["request_id"], wire_hash)
@@ -363,7 +383,7 @@ class OpenAIResponseProvider:
                     write_json(attempt / "failure.json", {"category": category, "exception_type": name,
                                "status_code": status if type(status) is int else None, "latency_ms": latency,
                                "execution_mode": self.mode, "retry": retry, **safe_error_details(error)})
-                    if transient and retry < LIMITS["retries"] and not self.owner_policy:
+                    if transient and retry < retry_limit and not self.owner_policy:
                         self.sleep(1)
                         continue
                     raise ProviderFailure(category) from None
@@ -425,6 +445,18 @@ class OpenAIResponseProvider:
                         "normalization": ("complete v3 column entries; inventories derived from explicit null/ambiguity; unchanged strict validation; no field choice or approval" if derived_inventories else
                                           "exact column-keyed entries to ordered list; unchanged strict validation; no filling or approval")})
                     parsed = normalized
+                if corrected_explanation:
+                    write_json(attempt / "raw_explanation_response.json", parsed)
+                    try:
+                        normalized = normalize_explanation_v2(request, parsed)
+                    except (ValueError, TypeError, KeyError):
+                        raise ProviderFailure("invalid_explanation_response_format") from None
+                    write_json(attempt / "normalized_explanation_response.json", normalized)
+                    write_json(attempt / "normalization_binding.json", {
+                        "request_sha256": digest(request), "wire_sha256": wire_hash,
+                        "raw_response_sha256": digest(parsed), "normalized_response_sha256": digest(normalized),
+                        "normalization": "complete keyed required facts to explicit claims; no missing-value filling, unit repair or approval"})
+                    parsed = normalized
                 if usage is not None and (usage["input_tokens"] > LIMITS["input_tokens"] or usage["output_tokens"] > LIMITS["output_tokens"]):
                     raise ProviderFailure("reported_tokens_exceed_local_cap")
                 metadata = {"provider": "OpenAI", "model": MODEL, "execution_mode": self.mode,
@@ -433,7 +465,7 @@ class OpenAIResponseProvider:
                             "cost_nano_usd": settled["charged_nano_usd"], "cost_kind": settled["cost_kind"],
                             "generation_settings": {"max_output_tokens": 3000, "reasoning_effort": "none", "store": False,
                                                     "background": False, "sdk_retries": 0,
-                                                    "manual_retries": 0 if self.owner_policy else 1, "timeout_seconds": 30}}
+                                                    "manual_retries": 0 if self.owner_policy or corrected_explanation else 1, "timeout_seconds": 30}}
                 if usage is not None:
                     metadata["usage"] = usage
                 write_json(attempt / "model_metadata.json", metadata)

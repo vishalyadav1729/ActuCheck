@@ -22,13 +22,16 @@ def execution_policy(directory, packet):
     policy = read_json(path)
     review_metadata(policy)
     allowed = policy.get("allowed_entries")
-    if (policy.get("version") != 1 or policy.get("kind") != "owner_bounded_continuation" or
+    single = policy.get("kind") == "owner_single_attempt"
+    if (policy.get("version") != 1 or policy.get("kind") not in ("owner_bounded_continuation", "owner_single_attempt") or
             policy.get("decision") != "approve" or policy.get("packet_sha256") != digest(packet) or
             type(policy.get("baseline_shared_attempts")) is not int or policy["baseline_shared_attempts"] < 0 or
             type(policy.get("max_new_attempts")) is not int or policy["max_new_attempts"] < 1 or
-            policy.get("continue_output_validation") is not True or policy.get("stop_unknown_usage") is not True or
+            policy.get("continue_output_validation") is not (not single) or policy.get("stop_unknown_usage") is not True or
             not isinstance(allowed, list) or not allowed or any(e not in packet["entries"] for e in allowed) or
             len({(e["case_id"], e["repetition"]) for e in allowed}) != len(allowed)):
+        raise ExecutionFailure("invalid_owner_execution_policy")
+    if single and (policy["max_new_attempts"] != 1 or len(allowed) != 1):
         raise ExecutionFailure("invalid_owner_execution_policy")
     return policy
 
