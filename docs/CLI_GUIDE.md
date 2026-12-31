@@ -1,5 +1,7 @@
 # Local validation and reconciliation commands
 
+> Prefer a web page? The same engine runs behind the [interface](UI_GUIDE.md), with a live demo at https://actucheck.streamlit.app/. Both give identical results.
+
 See the [Phase 5B/5C guide](AI_LIVE_GUIDE.md) for the authorized isolated SDK, owner execution hold, exact synthetic packet, actual-output report and reviewed mapping-to-narrative commands. Actual live results and current budget totals are recorded in that guide and the [decision log](DECISION_LOG.md). Deterministic commands below retain their behavior.
 
 Phase 5A adds a separate [local AI review workflow](AI_WORKFLOW_GUIDE.md). It uses explicit offline test doubles and versioned request/response JSON. The deterministic command accepts optional `--policies-mapping`, `--claims-mapping` and `--controls-mapping` paths to explicitly approved schema mappings. Original headers and source cells remain traceable in Mappings sheets and evidence.json. Canonical commands below retain their behavior. The [integration proposal](AI_INTEGRATION_PROPOSAL.md) requires separate approval for provider dependencies and external calls. Live AI quality, Phase 4 finding-mapping approval, blind evaluation and D16/D18 decisions remain pending.

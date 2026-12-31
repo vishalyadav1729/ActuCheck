@@ -21,7 +21,7 @@ The owner approved the core requirements on 2026-12-17, authorized Phase 1B on 2
 
 ## Current review
 
-D49 note: an early local Streamlit interface over the deterministic command was built ahead of the Phase 7 position on a contributor's instruction. Owner confirmation of that order change is pending; Phase 7 is not accepted and no gate is closed. See [D49](DECISION_LOG.md) and the [interface guide](UI_GUIDE.md).
+D49/D50 note: a Streamlit interface over the deterministic command was built ahead of the Phase 7 position, with an optional free-tier AI demonstration, and is hosted at https://actucheck.streamlit.app/. The owner confirmed that order change under D50. Phase 7 acceptance is not recorded and no other gate is closed. See [D49](DECISION_LOG.md) and the [interface guide](UI_GUIDE.md).
 
 Current D48 overlay: the exact corrected E2E pilot was integrated and executed once (029), no retries. EXP-A029 is a separate pending review with 40/40 required candidate claims, 48 matching returned values and 36/36 frozen reference claims; recognized unit errors/omissions zero. Legacy review/variance token flags are preserved and still block strict approval. The matched live case exercises no required null values; null behavior is offline regression evidence. Thirteen actual responses remain pending (twelve from D47 plus this pilot); prior rejections and D46 scoped reference adoptions remain intact. The one-attempt paid window is closed with a fresh halt. Dataset provisional; Phase 5, Phase 4/blind/business/release gates retain their respective pending scopes. Exact actual text/paths/accounting: runs/phase5-corrected-E2E-D48/PILOT_REVIEW.html.
 

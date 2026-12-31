@@ -1,8 +1,22 @@
-# Local interface
+# Interface guide
 
-A thin Streamlit page over the existing command. It is an early build recorded under [D49](DECISION_LOG.md); the roadmap's Phase 7 acceptance is not claimed.
+A web page over the ActuCheck engine. It runs the checks, shows the reports, and has screens for approving corrections, mapping unfamiliar columns and reviewing draft summaries. Recorded under [D49 and D50](DECISION_LOG.md).
 
-## Start it
+**Live demo:** https://actucheck.streamlit.app/ — nothing to install. It uses the synthetic sample files. Please do not upload real data there.
+
+## The hosted demo and the local copy
+
+| | Hosted demo | On your own computer |
+| --- | --- | --- |
+| Set-up | None | Python 3.13 and the two commands below |
+| Who can reach it | Anyone with the link | Only you |
+| Files you submit | Sent to the hosting service and discarded when the app restarts | Stay on your computer under `runs/ui` |
+| AI demo panel | Off unless a key is added in the app's Secrets | On when a key is in your `.env` file |
+| First load | May take a minute if the app has been asleep | Immediate |
+
+The hosted copy is deployed from the `main` branch with `ui/app.py` as the main file and the packages in `ui/requirements.txt`. It updates itself shortly after each push.
+
+## Start it locally
 
 From the repository root, with the virtual environment active:
 
@@ -25,7 +39,7 @@ The page shows the exit code and its meaning, finding counts, the dataset status
 ## What it does and does not do
 
 - It calls the same entry point as `python -m src.actucheck` and shows the reports that command wrote. It calculates nothing itself. `tests/test_ui_service.py` compares both paths cell by cell.
-- Submitted files are saved unchanged under `runs/ui/<timestamp>-<id>/inputs`, and reports under `output` beside them. `runs/` is excluded from Git. Each run gets a new folder; nothing is overwritten.
+- Submitted files are saved unchanged under `runs/ui/<timestamp>-<id>/inputs`, and reports under `output` beside them. `runs/` is excluded from Git. Each run gets a new folder; nothing is overwritten. On the hosted demo this storage is temporary and is cleared when the app restarts.
 - Started as shown above it is reachable only from this computer, and it sends no usage statistics. It makes no network or model call unless you use the optional AI demo described below. The audited Phase 5 provider adapter is not reachable from it.
 - Table cells are shown as inert text. Downloads are the published files, byte for byte.
 - Exit codes keep their command-line meaning: 0 clean, 1 review findings, 2 blocked, 3 could not complete.
@@ -97,7 +111,7 @@ Recorded under [D50](DECISION_LOG.md). Off until you add a key. It is separate f
 **Limits to be aware of**
 
 - Free services may keep what they receive. Use synthetic data only; the page asks you to confirm this each time.
-- The request limits protect one local user. The page has no sign-in, so a shared deployment would need per-user limits.
+- The request limits protect one local user. The page has no sign-in. If a key is added to the hosted demo, every visitor shares the same daily allowance, and the counter starts again whenever the app restarts.
 - The first real call has to be made by you with your own key. The automated tests use stand-in replies and never reach a provider.
 
 ## Test it yourself

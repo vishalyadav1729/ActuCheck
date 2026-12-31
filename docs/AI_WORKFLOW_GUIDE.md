@@ -1,5 +1,7 @@
 # Local AI workflow, Phase 5A
 
+> The same request, draft and review steps are available as screens in the [interface](UI_GUIDE.md) (Column mapping and Explanation review). The commands below remain the reference.
+
 Authorization is recorded under D20, dated 2026-12-25. All examples are local and synthetic. No provider SDK, key or external model call is required. The [contracts](AI_CONTRACTS.md) define the formats; the [integration proposal](AI_INTEGRATION_PROPOSAL.md) awaits separate approval.
 
 ## One-command offline demonstration
