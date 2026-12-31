@@ -1,12 +1,10 @@
 # ActuCheck
 
-**A month-end safety net for insurance data.** ActuCheck checks policy and claim spreadsheets row by row, proves the totals add up to the cent, and keeps a record of every change a person approved. AI helps with the reading and the writing. It never touches the numbers.
+AI-assisted insurance data validation, reconciliation and audit engine with independent software verification, automated quality controls and human oversight.
 
-## The problem
+## Business problem
 
-At month end, an insurer's figures usually arrive as three separate Excel files: one from the policy team, one from claims, and one from finance with the control totals.
-
-Small mistakes hide well in files like these. A claim pasted twice, a row dated in the wrong month, or an amount typed as 350 instead of 250 still produces a total that looks reasonable. Checking by hand is slow, and a second person can rarely reproduce exactly what the first one did.
+Personal auto policy, claims and finance teams often work from separate Excel extracts. A repeated row, mismatched reporting period or omitted claim can change a total that appears plausible. Manual checks take time and can be difficult for a second reviewer to reproduce. ActuCheck aims to make those checks repeatable and show how each exception, correction and reconciliation result was produced.
 
 ```mermaid
 flowchart LR
@@ -19,6 +17,14 @@ flowchart LR
     M --> Q[/"Looks plausible. Is it right?"/]
     Q --> H[Slow manual checks nobody can reproduce]
 ```
+
+## Objectives
+
+- Automate routine workbook validation, preparation and cross-file reconciliation.
+- Detect missing, inconsistent, duplicate and logically invalid records while allowing legitimate insurance exceptions to be reviewed.
+- Preserve source workbooks and record the evidence behind every approved correction.
+- Recalculate and reconcile financial totals using deterministic Python, then verify the implementation independently.
+- Use AI to assist with interpretation, documentation and reporting. Consequential decisions remain with a human reviewer.
 
 ## What ActuCheck does
 
@@ -57,7 +63,7 @@ The two AI steps sit at the edges. Everything between them is ordinary, repeatab
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -e ".[test,ui]"
-streamlit run ui/app.py
+streamlit run ui/app.py --server.address localhost
 ```
 
 On Windows PowerShell, activate with `.venv\Scripts\Activate.ps1` instead. Python 3.13 is required.

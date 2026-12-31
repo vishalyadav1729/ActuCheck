@@ -1,6 +1,6 @@
-# Local-only settings for the ActuCheck interface.
+# Settings for the ActuCheck interface.
+# For local use, start with --server.address localhost so only this computer can reach it.
 [server]
-address = "localhost"
 headless = true
 maxUploadSize = 50
 

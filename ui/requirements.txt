@@ -1,0 +1,4 @@
+# Used by Streamlit Community Cloud, which reads the requirements file beside the page.
+# Keep these pins equal to pyproject.toml.
+openpyxl==3.1.5
+streamlit==1.69.0

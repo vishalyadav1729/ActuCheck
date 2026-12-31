@@ -8,7 +8,7 @@ From the repository root, with the virtual environment active:
 
 ```bash
 pip install -e ".[test,ui]"
-streamlit run ui/app.py
+streamlit run ui/app.py --server.address localhost
 ```
 
 Open http://localhost:8501. Stop it with Ctrl+C in the terminal.
@@ -26,7 +26,7 @@ The page shows the exit code and its meaning, finding counts, the dataset status
 
 - It calls the same entry point as `python -m src.actucheck` and shows the reports that command wrote. It calculates nothing itself. `tests/test_ui_service.py` compares both paths cell by cell.
 - Submitted files are saved unchanged under `runs/ui/<timestamp>-<id>/inputs`, and reports under `output` beside them. `runs/` is excluded from Git. Each run gets a new folder; nothing is overwritten.
-- It runs on localhost only and sends no usage statistics. It makes no network or model call unless you use the optional AI demo described below. The audited Phase 5 provider adapter is not reachable from it.
+- Started as shown above it is reachable only from this computer, and it sends no usage statistics. It makes no network or model call unless you use the optional AI demo described below. The audited Phase 5 provider adapter is not reachable from it.
 - Table cells are shown as inert text. Downloads are the published files, byte for byte.
 - Exit codes keep their command-line meaning: 0 clean, 1 review findings, 2 blocked, 3 could not complete.
 - The page does not authenticate reviewers. Identity is recorded as typed, exactly as on the command line.

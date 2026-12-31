@@ -1,6 +1,6 @@
 """Thin local interface for ActuCheck.
 
-Start it from the repository root:  streamlit run ui/app.py
+Start it from the repository root:  streamlit run ui/app.py --server.address localhost
 
 Every result shown here is read from the reports that the existing commands
 published. The page performs no calculation or inference of its own and makes
