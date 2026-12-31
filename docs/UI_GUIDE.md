@@ -119,6 +119,7 @@ In Explanation review, **What the AI draft should cover** chooses between the wh
 
 - Only the text shown is sent: column headers and field names for a mapping, calculated facts for an explanation. No workbook file, file path or cell data row is sent.
 - One request every 10 seconds, 10 an hour and 30 a day, kept in `runs/demo-ai/rate_limit.json` so restarting does not reset it. When a limit is reached the page says when to come back. Failed attempts count. Nothing retries automatically, including when the provider answers "too many requests".
+- **List models** has the same limits, counted separately in `runs/demo-ai/rate_limit_model_list.json`, so looking up the list does not delay the send that follows.
 - Only the two fixed provider addresses can be contacted, over HTTPS, with no redirects, a 30-second timeout and size caps on what is sent and received.
 - The key is read from the environment or `.env`, sent only in the request header, and never displayed, logged or saved. `runs/demo-ai/calls.jsonl` records the time, provider, model, sizes, fingerprints and outcome of each attempt.
 - A reply is parsed as data and never executed. The page fills in the request identity and exact header text from the request, so a reply cannot attach itself to a different request. The model's judgments are passed through unchanged, and the raw reply is kept beside the draft.
@@ -128,7 +129,8 @@ In Explanation review, **What the AI draft should cover** chooses between the wh
 
 - Free services may keep what they receive. Use synthetic data only; the page asks you to confirm this each time.
 - The request limits protect one local user. The page has no sign-in. If a key is added to the hosted demo, every visitor shares the same daily allowance, and the counter starts again whenever the app restarts.
-- The first real call has to be made by you with your own key. The automated tests use stand-in replies and never reach a provider.
+- The automated tests use stand-in replies and never reach a provider.
+- A live model does not reliably produce a summary that passes the checks. In ten trial summaries on the synthetic samples, about half were flagged for stating a figure or status word without citing it, and a flagged draft can only be rejected. For a dependable demonstration use the test double; a flagged live draft shows the checks working.
 
 ## Engine timing
 

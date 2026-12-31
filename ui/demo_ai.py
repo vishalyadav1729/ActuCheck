@@ -26,7 +26,7 @@ import urllib.request
 ROOT = Path(__file__).resolve().parents[1]
 STATE = ROOT / "runs" / "demo-ai"
 ENV_FILE = ROOT / ".env"
-PROMPT_VERSION = "ui-demo-v2"
+PROMPT_VERSION = "ui-demo-v3"
 
 PROVIDERS = {
     "groq": {"label": "Groq", "key": "GROQ_API_KEY", "model": "ACTUCHECK_DEMO_GROQ_MODEL",
@@ -120,22 +120,25 @@ def _now():
     return datetime.now(timezone.utc)
 
 
-def _recent():
-    path = STATE / "rate_limit.json"
+LIMIT_FILE, LIST_LIMIT_FILE = "rate_limit.json", "rate_limit_model_list.json"
+
+
+def _recent(name=LIMIT_FILE):
+    path = STATE / name
     if not path.is_file():
         return []
     try:
         stamps = [datetime.fromisoformat(item) for item in json.loads(path.read_text(encoding="utf-8"))["attempts"]]
     except (ValueError, KeyError, TypeError):
         # An unreadable record must not open the gate.
-        raise DemoError("The demo rate-limit record is unreadable. Inspect runs/demo-ai/rate_limit.json before continuing.")
+        raise DemoError(f"The demo rate-limit record is unreadable. Inspect runs/demo-ai/{name} before continuing.")
     cutoff = _now() - timedelta(days=1)
     return sorted(stamp for stamp in stamps if stamp > cutoff)
 
 
-def limit_status():
+def limit_status(name=LIMIT_FILE):
     """Attempts left and, when blocked, the time another attempt becomes possible."""
-    now, stamps = _now(), _recent()
+    now, stamps = _now(), _recent(name)
     hour = [stamp for stamp in stamps if stamp > now - timedelta(hours=1)]
     retry_at = None
     if len(stamps) >= MAX_PER_DAY:
@@ -148,17 +151,17 @@ def limit_status():
             "retry_at": retry_at}
 
 
-def _reserve():
+def _reserve(name=LIMIT_FILE):
     """Count the attempt before sending, so failures and interruptions still count."""
-    status = limit_status()
+    status = limit_status(name)
     if status["retry_at"] is not None:
         raise LimitReached("The demo request limit is reached. Stop for now; another request is possible after "
                            + status["retry_at"].astimezone().strftime("%Y-%m-%d %H:%M:%S") + ".", status["retry_at"])
     STATE.mkdir(parents=True, exist_ok=True)
-    stamps = [*_recent(), _now()]
-    temporary = STATE / "rate_limit.json.tmp"
+    stamps = [*_recent(name), _now()]
+    temporary = STATE / (name + ".tmp")
     temporary.write_text(json.dumps({"attempts": [stamp.isoformat() for stamp in stamps]}) + "\n", encoding="utf-8")
-    temporary.replace(STATE / "rate_limit.json")
+    temporary.replace(STATE / name)
 
 
 def _log(entry):
@@ -207,9 +210,11 @@ def explanation_task(request, focus=None):
         "task": "Write a short plain-language summary (at most 90 words) of this reconciliation run for a reviewer, "
                 "using only the facts given. Cover the overall dataset status and the financial totals; leave out "
                 "hashes and dates. Every fact in the text needs a matching claim copied exactly from the facts: "
-                "for each amount you mention, a claim on that fact's verified_cents field (an integer number of cents; "
+                "for each amount you mention, a claim on that fact's verified_cents field (a JSON number such as 45000, "
+                "never a quoted string; "
                 "write it in the text as the currency code and amount, so 45000 is CAD 450.00); for each status word "
-                "such as matched, variance or indeterminate, a claim on that fact's status field; for the currency "
+                "such as matched, variance or indeterminate, a claim on that fact's status field; for any word describing the run as a whole, such as clean, review, "
+                "blocked or provisional, a claim on the run fact's field holding that exact word; for the currency "
                 "code, a claim on a currency field. Never state an amount whose verified_cents is null. "
                 "Do not add causes, advice or anything the facts do not state.",
         "facts": [{"evidence_id": fact["evidence_id"], "kind": fact["kind"], "values": fact["values"]}
@@ -238,6 +243,9 @@ def list_models(provider):
         raise DemoError(f"No key found. Add {config['key']} to the local .env file.")
     headers = ({"Authorization": "Bearer " + secret} if config["models_auth"] == "bearer"
                else {config["models_auth"]: secret})
+    # Model-list lookups carry no project data but still reach the provider, so they have the same limits,
+    # counted separately so that looking up the list does not delay the one send that follows it.
+    _reserve(LIST_LIMIT_FILE)
     status, content = send("GET", config["models"], headers)
     if status != 200:
         raise DemoError(f"The provider refused the model list (HTTP {status}).")

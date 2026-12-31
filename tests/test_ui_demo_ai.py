@@ -191,7 +191,7 @@ def test_model_explanation_with_a_wrong_number_is_flagged_and_cannot_be_approved
     clean = service.model_draft(session, demo_ai.ask("groq", "m", session.request))
     assert clean["exit_code"] == 1 and clean["draft"]["issues"] == []
     judgments["claims"][0]["value"] = 45001
-    monkeypatch.setattr(demo_ai, "_recent", lambda: [])
+    monkeypatch.setattr(demo_ai, "_recent", lambda *args: [])
     provider(monkeypatch, json.dumps(judgments))
     wrong = service.model_draft(session, demo_ai.ask("groq", "m", session.request))
     assert "AI_INCONSISTENT_CLAIM" in [issue["code"] for issue in wrong["draft"]["issues"]]
@@ -213,3 +213,17 @@ def test_single_finding_request_sends_only_that_finding_and_the_run_facts(tmp_pa
     assert "finding:0001" in sent["task"]
     with pytest.raises(demo_ai.DemoError, match="not part of this run"):
         demo_ai.outbound("groq", "m", session.request, "finding:9999")
+
+
+def test_model_list_lookups_are_rate_limited_too_and_counted_apart_from_sends(monkeypatch, key, s02):
+    calls = []
+    monkeypatch.setattr(demo_ai, "send", lambda *a, **k: calls.append(a) or (200, b'{"data": [{"id": "m"}]}'))
+    assert demo_ai.list_models("groq") == ["m"]
+    with pytest.raises(demo_ai.LimitReached, match="Stop for now"):
+        demo_ai.list_models("groq")  # inside the minimum interval
+    assert len(calls) == 1  # the refused lookup never reached the provider
+    assert demo_ai.limit_status()["left_today"] == demo_ai.MAX_PER_DAY  # sends are counted separately
+    (demo_ai.STATE / demo_ai.LIST_LIMIT_FILE).write_text("not json")
+    with pytest.raises(demo_ai.DemoError, match="unreadable"):
+        demo_ai.list_models("groq")
+    assert len(calls) == 1
