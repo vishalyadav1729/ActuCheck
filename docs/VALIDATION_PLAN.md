@@ -305,7 +305,7 @@ Preservation verification checks 428 earlier files, all ten ledger entries, orig
 
 ## D34 persistent allowance and final offline preparation
 
-The owner resumed offline work and explicitly confirmed the six-attempt D31 allowance baseline and every-later-project-call scope. Reconciliation verifies that the first six current ledger entries equal D31's preserved prefix; attempts 007?010 occurred after its authorization and count USD 0.0206025. All ten ledger entries and USD 0.9405 unknown reservations are unchanged. Current allowance remaining is USD 0.3993975, shared remaining USD 1.027004, with the USD 5 outer ceiling and forty attempts unchanged. Missing final invoices alone do not block conservative estimate-based checks; confirmed charges/fees are unverified, not zero. No API call or dependency change occurred.
+The owner resumed offline work and explicitly confirmed the six-attempt D31 allowance baseline and every-later-project-call scope. Reconciliation verifies that the first six current ledger entries equal D31's preserved prefix; attempts 007–010 occurred after its authorization and count USD 0.0206025. All ten ledger entries and USD 0.9405 unknown reservations are unchanged. Current allowance remaining is USD 0.3993975, shared remaining USD 1.027004, with the USD 5 outer ceiling and forty attempts unchanged. Missing final invoices alone do not block conservative estimate-based checks; confirmed charges/fees are unverified, not zero. No API call or dependency change occurred.
 
 Verification commands and observed results:
 

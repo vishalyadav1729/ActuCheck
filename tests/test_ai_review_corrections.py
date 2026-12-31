@@ -15,6 +15,15 @@ from src.actucheck.ai_contracts import read_json
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = read_json(ROOT / "evaluation/ai_spec_v1.json")
 HEADERS = next(c for c in SPEC["cases"] if c["case_id"] == "M03")["headers"]
+LOCAL_EVIDENCE = (
+    "runs/phase5bc-packet/workbooks/manifest.json",
+    "runs/phase5bc-remaining-D30/workbooks/M03/Claims.xlsx",
+    "runs/phase5bc-m03-v3-D34-final/cases/M03/request.json",
+)
+needs_local_evidence = pytest.mark.skipif(
+    not all((ROOT / path).exists() for path in LOCAL_EVIDENCE),
+    reason="Retained Phase 5 evidence under runs/ is local-only and absent from this checkout.",
+)
 
 
 def pair(tmp_path, defect=None):
@@ -102,6 +111,7 @@ CLAIMS_SHARED_DEFINITIONS = {
 }
 
 
+@needs_local_evidence
 def test_m03_shared_definitions_use_claims_section_without_controls_overwrite():
     proof = m03_evidence(ROOT)
     assert proof["verification_status"] == "verified"
@@ -111,6 +121,7 @@ def test_m03_shared_definitions_use_claims_section_without_controls_overwrite():
         assert actual["line"] == line and actual["required"] == "Yes"
 
 
+@needs_local_evidence
 def test_m03_reference_and_reviewer_evidence_cite_claims_definitions(tmp_path):
     book = ReviewBook(ROOT, tmp_path)
     case = book.mapping["M03"]
@@ -130,6 +141,7 @@ def test_claims_lookup_does_not_fall_back_to_another_workbook_role():
     assert definitions["currency"]["definition"] == "Claims currency."
 
 
+@needs_local_evidence
 def test_corrected_m03_definitions_render_in_reference_and_actual_views(tmp_path):
     book = ReviewBook(ROOT, tmp_path)
     book.mapping_references()
@@ -149,6 +161,7 @@ def test_corrected_m03_definitions_render_in_reference_and_actual_views(tmp_path
     assert len(book.items) == 84  # 72 references + 12 actual drafts; combined view adds no items.
 
 
+@needs_local_evidence
 def test_guide_refresh_keeps_one_definition_block_and_current_source_binding():
     proof = m03_evidence(ROOT)
     source = (ROOT / "docs/AI_REFERENCE_REVIEW_GUIDE.md").read_text(encoding="utf-8")

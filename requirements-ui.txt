@@ -1,0 +1,2 @@
+# Optional local interface. Not needed for the command line or the tests of the core.
+streamlit==1.69.0

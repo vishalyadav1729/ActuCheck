@@ -1,10 +1,10 @@
 # Local validation and reconciliation commands
 
-See the [Phase 5B/5C guide](AI_LIVE_GUIDE.md) for the authorized isolated SDK, owner execution hold, exact synthetic packet, actual-output report and reviewed mapping-to-narrative commands. Current live outputs and model cost are zero. Deterministic commands below retain their behavior.
+See the [Phase 5B/5C guide](AI_LIVE_GUIDE.md) for the authorized isolated SDK, owner execution hold, exact synthetic packet, actual-output report and reviewed mapping-to-narrative commands. Actual live results and current budget totals are recorded in that guide and the [decision log](DECISION_LOG.md). Deterministic commands below retain their behavior.
 
 Phase 5A adds a separate [local AI review workflow](AI_WORKFLOW_GUIDE.md). It uses explicit offline test doubles and versioned request/response JSON. The deterministic command accepts optional `--policies-mapping`, `--claims-mapping` and `--controls-mapping` paths to explicitly approved schema mappings. Original headers and source cells remain traceable in Mappings sheets and evidence.json. Canonical commands below retain their behavior. The [integration proposal](AI_INTEGRATION_PROPOSAL.md) requires separate approval for provider dependencies and external calls. Live AI quality, Phase 4 finding-mapping approval, blind evaluation and D16/D18 decisions remain pending.
 
-Run these commands in PowerShell from the repository root using the Python environment with the declared dependencies. The verified environment uses Python 3.13.5, openpyxl 3.1.5 and pytest 8.3.4. The existing package runs directly through `python -m src.actucheck`.
+Run these commands in PowerShell from the repository root using the Python environment with the declared dependencies. The verified environment uses Python 3.13.5, openpyxl 3.1.5 and pytest 8.3.4. On macOS or Linux, run the same commands in bash or zsh: replace each trailing backtick with `\`, write `$name = "value"` assignments as `name="value"`, and read the exit code with `echo $?` instead of `$LASTEXITCODE`. The [README](../README.md#quick-start) has ready-to-run bash examples. The existing package runs directly through `python -m src.actucheck`.
 
 The command accepts the three XLSX paths, selected worksheet names, portfolio label, calendar month in `YYYY-MM` format and an output directory. Worksheet flags default to Policies, Claims and Controls. The examples specify them explicitly.
 

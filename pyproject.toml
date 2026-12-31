@@ -1,0 +1,43 @@
+# Local development packaging for ActuCheck.
+#
+# Install in editable mode from the repository root:  pip install -e ".[test]"
+#
+# ActuCheck is designed to run from its repository checkout. The application package
+# keeps its existing import name, src.actucheck, so `python -m src.actucheck` and the
+# new `actucheck` command run exactly the same code. A non-editable install or a
+# published distribution is not supported: evidence, fixtures and the local-only
+# budget ledger are resolved relative to the checkout.
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "actucheck"
+version = "0.1.0"
+description = "AI-assisted insurance data validation, reconciliation and audit engine with human oversight."
+readme = "README.md"
+requires-python = ">=3.13"
+# Keep these pins identical to requirements.txt; tests/test_packaging.py checks them.
+dependencies = ["openpyxl==3.1.5"]
+
+[project.optional-dependencies]
+test = ["pytest==8.3.4", "jsonschema==4.26.0"]
+# Local Streamlit interface; keep identical to requirements-ui.txt.
+ui = ["streamlit==1.69.0"]
+# The provider SDK is deliberately not offered as an extra. It is declared only in
+# requirements-ai.txt and needs separate owner authorization before installation.
+
+[project.scripts]
+# Deterministic validation and reconciliation; same entry point as `python -m src.actucheck`.
+actucheck = "src.actucheck.cli:main"
+# Local, offline AI review workflow; same entry point as `python -m src.actucheck.ai_cli`.
+# The live-call entry point is intentionally given no command.
+actucheck-ai = "src.actucheck.ai_cli:main"
+
+[tool.setuptools]
+packages = ["src", "src.actucheck"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

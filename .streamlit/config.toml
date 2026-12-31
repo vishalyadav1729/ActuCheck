@@ -1,0 +1,12 @@
+# Local-only settings for the ActuCheck interface.
+[server]
+address = "localhost"
+headless = true
+maxUploadSize = 50
+
+[browser]
+# Do not send usage statistics anywhere.
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"

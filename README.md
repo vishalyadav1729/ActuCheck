@@ -1,77 +1,173 @@
 # ActuCheck
 
-AI-assisted insurance data validation, reconciliation and audit engine with independent software verification, automated quality controls and human oversight.
+**A month-end safety net for insurance data.** ActuCheck checks policy and claim spreadsheets row by row, proves the totals add up to the cent, and keeps a record of every change a person approved. AI helps with the reading and the writing. It never touches the numbers.
 
-## Business problem
+## The problem
 
-Personal auto policy, claims and finance teams often work from separate Excel extracts. A repeated row, mismatched reporting period or omitted claim can change a total that appears plausible. Manual checks take time and can be difficult for a second reviewer to reproduce. ActuCheck aims to make those checks repeatable and show how each exception, correction and reconciliation result was produced.
+At month end, an insurer's figures usually arrive as three separate Excel files: one from the policy team, one from claims, and one from finance with the control totals.
 
-## Objectives
+Small mistakes hide well in files like these. A claim pasted twice, a row dated in the wrong month, or an amount typed as 350 instead of 250 still produces a total that looks reasonable. Checking by hand is slow, and a second person can rarely reproduce exactly what the first one did.
 
-- Automate routine workbook validation, preparation and cross-file reconciliation.
-- Detect missing, inconsistent, duplicate and logically invalid records while allowing legitimate insurance exceptions to be reviewed.
-- Preserve source workbooks and record the evidence behind every approved correction.
-- Recalculate and reconcile financial totals using deterministic Python, then verify the implementation independently.
-- Measure time saved on the same tasks and against the same accuracy criteria, including the time spent reviewing exceptions.
-- Use AI to assist with interpretation, documentation and reporting. Consequential decisions remain with a human reviewer.
+```mermaid
+flowchart LR
+    P[Policies file] --> M{{Month-end totals}}
+    C[Claims file] --> M
+    F[Finance control totals] --> M
+    E1([Claim pasted twice]) -.-> C
+    E2([350 typed for 250]) -.-> C
+    E3([Row dated in the wrong month]) -.-> P
+    M --> Q[/"Looks plausible. Is it right?"/]
+    Q --> H[Slow manual checks nobody can reproduce]
+```
 
-## Scope and planned capabilities
+## What ActuCheck does
 
-The confirmed MVP uses synthetic personal auto data from policy, claims and independently prepared financial control workbooks in Excel.
+1. **Reads the three files safely.** Values only. Formulas, macros and links are never run, and the original files are never edited.
+2. **Checks every row.** Missing amounts, bad dates, duplicates and unknown identifiers are each reported with the exact file, sheet, row and column.
+3. **Links every claim to its policy.** A claim must fall inside a real policy's coverage dates. Claims that match nothing, or match more than one policy, are flagged.
+4. **Reconciles to the cent.** Premium, paid losses, reserves, incurred losses and record counts are compared with finance's control totals. Either they match exactly or the difference is shown.
+5. **Lets a person fix things, on the record.** A correction needs a named reviewer, a reason and a source. It is applied to a copy, and the before and after values go into an audit trail.
+6. **Uses AI for the two jobs it is good at.** It suggests what unfamiliar column headers mean, and it drafts a plain-language summary of a run. Both are only drafts until a person approves them.
 
-The planned first release uses a local Python command line to check workbook schemas and values, match claims to coverage, reconcile submitted amounts and export exception, reconciliation and audit evidence. The approved scope is one synthetic portfolio, one calendar month and CAD in exact cents. It will reconcile independent record counts alongside financial totals and distinguish provisional cleaned data from approved data. The final portfolio release requires AI-assisted interpretation of unfamiliar schemas, column-mapping suggestions, plain-language exception explanations and audit summaries. Approved rules, transformations and calculations remain deterministic. Streamlit follows verification and benchmarking. External API use requires explicit authorization.
+```mermaid
+flowchart TD
+    A[Three spreadsheets] --> B[Read safely: values only, originals untouched]
+    B --> K{Column headers recognised?}
+    K -- No --> AI1[AI suggests what each column means]
+    AI1 --> R1[Person confirms every column]
+    R1 --> C
+    K -- Yes --> C[Check every row]
+    C --> D[Link each claim to its policy]
+    D --> E[Reconcile totals to the cent]
+    E --> G{Anything wrong?}
+    G -- Yes --> H[Finding with the exact cell]
+    H --> I[Person approves a correction: who, why, source]
+    I --> C
+    G -- No --> J[Reports and audit trail]
+    J --> AI2[AI drafts a plain-language summary]
+    AI2 --> V[Every stated fact checked against the results]
+    V --> R2[Person reads and approves or rejects]
+```
 
-## Development status
+The two AI steps sit at the edges. Everything between them is ordinary, repeatable code.
 
-D48 integrates and executes the exact owner-authorized corrected E2E wire once, attempt 029/no retries. [Actual EXP-A029 review](runs/phase5-corrected-E2E-D48/PILOT_REVIEW.html): provider accepted the schema; 40/40 required candidate claims, 48/48 returned values and 36/36 frozen reference claims match, with no omissions/unit errors. Legacy review/variance token flags remain and still block strict approval; free prose is pending human review. New estimate USD 0.0075375; cumulative USD 0.20053575 plus USD 0.9405 unknown reservations. Controls/baseline and prior evidence remain preserved; the paid window is closed with a fresh halt. No explanation/release approval; dataset provisional and Phase 5 incomplete. Earlier candidate-unregistered/status passages are historical.
+## See it in two minutes
 
-D47 records eight explicit rejections: seven D44 explanations for missing financial-basis claims (two also have cents/dollars errors), and failed MAP-A012 for processing. [Remaining recommendations](runs/phase5-offline-remediation-D47/PROPOSED_DECISIONS.md) cover twelve owner-pending responses; no further decisions are inferred. An isolated future by-fact schema/coverage/unit checker passed 153 offline regressions while preserving legacy validation/scores. [One corrected E2E pilot proposal](runs/phase5-offline-remediation-D47/E2E_PILOT_PROPOSAL/OUTBOUND_PREVIEW.md) is held, unexecuted and not enabled in the live adapter. No API call, budget change or reservation release; D46 references and the provisional dataset are unchanged.
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e ".[test,ui]"
+streamlit run ui/app.py
+```
 
-D46 records the owner's explicit adoption of the assistant-assisted reference review: 72 mapping labels, 26 Phase 5 crosswalk labels, and eight scoped explanation-reference fact approvals. The [decision index](runs/phase5-reference-adoption-D46/ADOPTION_INDEX.json) preserves frozen D38 bindings, M03 qualifications, the post-execution M04 clarification and every D45 scope exclusion. This is not personal authentication of all files/hashes/execution and approves no actual output. [Twenty actual-response reviews](runs/phase5-reference-adoption-D46/REMAINING_ACTUAL_REVIEWS.md) remain pending; separate Phase 4/blind/D16/D18/release gates remain open. Budgets, reservations and API halt are unchanged; Phase 5 remains incomplete. Earlier reference-pending status entries are historical.
+On Windows PowerShell, activate with `.venv\Scripts\Activate.ps1` instead. Python 3.13 is required.
 
-D44 implements/tests the owner's explicit USD 0.56 total allowance amendment against the unchanged six-attempt baseline and executes the seven exact D43 payloads once each, with no retries. [Actual outcomes and accounting](runs/phase5-live-D44/EXECUTION_REPORT.md): seven structured outputs, USD 0.070179 new usage estimate; cumulative USD 0.19299825 plus USD 0.9405 unresolved reservations. All seven lack four required financial basis claims; E06-2/E2E-1 prose also confuses cents with dollars. [Current pending reviews](runs/phase5-live-D44/PENDING_REVIEWS.md) adds EXP-A022–EXP-A028, preserving prior decisions and reference gates. The execution window is closed and API halt active. Dataset provisional; Phase 5/release unapproved. Earlier entries below retain their historical status.
+Open http://localhost:8501 and try this:
 
-D43 prepares one [seven-output execution budget proposal](runs/phase5-execution-proposal-D43/PROPOSAL.md), referencing unchanged existing payloads. Proposed total allowance caps USD 0.56 / 0.58 / 0.70 are unapplied, scenario-dependent planning values; existing USD 0.42/2/5 caps, ledger/reservations and API halt are unchanged. The fourteen-attempt retry stress case exceeds the retained D35 entry-repeat policy and is not executable authority. M01 reference review begins in the existing D38 file; all nine labels remain pending. No duplicate review packet or completed evaluation was regenerated.
+1. Leave the sample case on `golden` and select **Run**. Everything passes: premium CAD 450.00, paid CAD 550.00, reserves CAD 300.00, incurred CAD 850.00, zero variance.
+2. Switch the sample case to `development/B04` and run again. One claim amount is wrong, so the run is blocked and the finding points at the cell.
+3. Open **Approve corrections**, change that amount from 350 to 250 with a reason and your name, and approve. The run passes, and the audit trail shows the change.
+4. Open **Column mapping** and pick a demonstration layout to see how headers the tool has never seen get mapped and approved.
+5. Open **Explanation review** to see a draft summary checked fact by fact against the calculated results.
 
-D42 records the owner's [manual verification of D41 outputs](runs/phase5-d41-followup-D42/D41_MANUAL_VERIFICATION.json) and prepares a [held exact dataset narrative](runs/phase5-narrative-D42/OUTBOUND_PREVIEW.html). Current ledger accounting still blocks another USD 0.3135 reservation: allowance remaining USD 0.30907425. No API call or budget change. Native identifier_status remains not_supplied; the supplementary identifier check stays separate. [All remaining review IDs and exact paths](runs/phase5-d41-followup-D42/REMAINING_REVIEWS.md) distinguish available responses from unsubmitted cases. Dataset provisional; references/release unapproved.
+Hover over the **?** beside any control to see what it means. The [interface guide](docs/UI_GUIDE.md) has the full walkthrough.
 
-D41 ran the [reviewed local end-to-end workflow](runs/phase5-reviewed-D41/e2e_processing_result.json) with MAP-A006/MAP-A011/MAP-A015. Both driver/application exited 0; CAD 450/550/300/850, five policy terms, four claims and four exact claim-policy links match the accepted golden reference. The sole finding is informational INT007 at Policies Export!J1. The dataset remains provisional; no API call, correction, reference approval or release. See [manual paths and inspection cells](runs/phase5-reviewed-D41-verification/MANUAL_INSPECTION.md).
+## How I approached it, and why
 
-D40 records the owner's [MAP-A015 Controls processing-mapping approval](runs/phase5-human-decisions-D40/MAP-A015/approval_receipt.json). The [timestamped current status](runs/phase5-human-decisions-D40/CURRENT_STATUS.md) supplies a complete AI description and shows five completed/119 pending decisions. The existing M03 manual-comparison rationale and approval receipt are preserved; visual observations and software binding checks remain distinct. References, financial-value changes and release remain unapproved. No API calls; budgets and halt unchanged.
+**The numbers are plain code, not AI.**
+Every check and every total is ordinary Python working in whole cents. The same input always gives the same answer, and anyone can rerun it. A language model can sound right while being wrong, and that is not acceptable for a financial total.
 
-D39 records the owner's [MAP-A011 processing-mapping approval](runs/phase5-human-decisions-D39/MAP-A011/approval_receipt.json) against the exact D38 draft/schema/reviewed version. Original flags, scores and rejection remain intact. The [current decision table](runs/phase5-human-decisions-D39/CURRENT_DECISIONS.md) has four completed/120 pending; [M07 / MAP-A015 is prepared for review](runs/phase5-human-decisions-D39/M07_REVIEW.html) and remains pending. References, values and dataset release are not approved. No API calls; halt and budgets unchanged.
+**AI suggests. A person decides.**
+A model is useful for reading messy column headers and for writing a readable summary. So that is all it does. Its output arrives as a draft, passes strict format checks, and waits for a named reviewer. An unclear suggestion starts blank, so the reviewer has to make the call.
 
-D38 supplies the [M03 Claims-definition correction packet v3](runs/phase5-human-review-D38/REVIEW.html) and [combined M03 reference/MAP-A011 choices](runs/phase5-human-review-D38/08_M03_REFERENCE_AND_MAPPING_CHOICES.md), retaining D37 unchanged. Stable IDs and all existing decisions are preserved; new choices remain pending. Frozen file/snapshot bindings are verified. A final current-source recheck is pending release of an exclusively locked corrected-pilot Claims workbook; see [current delivery status](runs/phase5-review-corrections-D38/current_delivery_status.json). No API calls; halt unchanged.
+**Every claim in a summary is checked against the results.**
+A draft summary must list each fact it states. The tool compares each one with the calculated value. If the draft says CAD 540.00 where the result is CAD 450.00, it is flagged and cannot be approved.
 
-D37 corrects the [reference guide](docs/AI_REFERENCE_REVIEW_GUIDE.md) and delivers a [new standalone human-review packet v2](runs/phase5-human-review-D37/REVIEW.html), retaining D36 unchanged. M03 source lineage is verified row by row; M04 flags, M06 processing blocks and M07 blank-cell semantics are clarified without changing frozen references or scores. The missing ChatGPT attachment comparison remains pending. No API calls or new approvals; financial halt unchanged.
+**Nothing is fixed quietly.**
+A missing amount stays a finding. The tool never fills a gap or adds a balancing figure to make totals agree. Every correction carries who, why, when and from what source.
 
-D36 prepares the [complete offline human-review pack](runs/phase5-human-review-D36/REVIEW.html) and [decision table](runs/phase5-human-review-D36/DECISIONS.md): 72 mapping labels, 8 explanation references, 26 finding labels, 12 actual mapping responses and 6 actual explanations. Three prior decisions remain completed; all 121 other items are pending. API execution remains halted under the unchanged allowance guard. No new human approval is recorded. Earlier status entries below are historical.
+**The original files are evidence.**
+Inputs are copied byte for byte and fingerprinted. Corrections go to a derived copy. You can always show what was received and what was changed.
 
-**Current D34 status:** Offline work is explicitly resumed. The owner confirmed the six-attempt D31 allowance baseline and all-later-project-call scope. Attempts 007?010 count USD 0.0206025 against USD 0.42, leaving USD 0.3993975. Persistent controls enforce that allowance, the unchanged USD 2 shared cap, USD 5 outer ceiling and forty attempts before each maximum reservation. All USD 0.9405 unknown reservations remain intact. Missing final invoices alone do not stop offline work or estimate-based checks; known supported billing/fees count separately without double counting. No API call is authorized or made, and the sixteen-request pause remains. The M03 v3 path is implemented/tested locally with the exact reviewed D32 wire and a separately held pilot for authorization review. See [budget controls and review preparation](docs/AI_BUDGET_CONTROLS.md). Earlier status entries below are historical.
+**I tested the software separately from the data.**
+Checking the data is the product. Checking the product is a separate job. The expected answers for the reference cases were worked out independently, and the test suite also plants deliberate bugs to confirm the tests catch them.
 
-**Current D32 owner decision (2026-12-27 UTC):** The owner rejected actual M03 for its consistency-contract failure, approving neither financial mapping. The exact hash-bound rejection is retained with no field choices. All sixteen remaining requests are explicitly paused, with an additive guard that overrides the earlier D31 resume before SDK initialization. No new API call was made. Original responses, failed scores, usage, all ten ledger entries and the USD 0.9405 unknown-usage reservation remain unchanged; USD 1.027004 remains within the shared USD 2/40-attempt limits. The [offline consistency proposal](docs/AI_M03_CONSISTENCY_PROPOSAL.md) removes only redundant model-generated inventories for future v3 output, deriving them before the unchanged strict validator. It does not repair retained v2 M03, integrate the candidate live or authorize revised outbound bytes. Human M03/M07 mappings, independent references, remaining evaluation, mapped processing and separately authorized narration remain pending; Phase 5 is incomplete. Earlier entries below are historical.
+**The interface adds no logic.**
+The web page calls the same engine as the command line and shows the reports it wrote. Tests confirm both give identical results, so the page cannot show a number the engine did not produce.
 
-D31 explicitly authorized the remaining packet. It stopped after four new attempts: M01 and M02 repetitions 2/3 succeeded; M03 returned contradictory unmapped inventories and failed strict normalization. Sixteen requests remain unsubmitted. The revised cohort has five received outputs including the approved pilot, four usable, with candidate-reference precision 36/36 and recall 36/45 including the malformed response. All M02 field choices/ambiguity flags agree across three outputs; wording/confidence varies. No explanations were called. Ten shared attempts now leave USD 1.027004 under the original cap; the USD 0.9405 reservation and original evidence remain intact. Calls stopped under D31; D32 subsequently records the rejection and explicit pause. Phase 5 remains incomplete.
+## The optional AI demo, and its guardrails
 
-D30 records the owner's approval of the revised M02 pilot's ten mapping choices; its ambiguity false positive remains unchanged. The remaining revised cohort is prepared as 20 new calls plus reuse of that approved pilot, with exact request hashes and cost assumptions in runs/phase5bc-remaining-D30/AUTHORIZATION_REVIEW.md. The packet is held pending explicit outbound authorization; no new calls were made. An [independent reference-review guide](docs/AI_REFERENCE_REVIEW_GUIDE.md) lists the candidate labels and source calculations still needing separate review. M03/M07 approval, mapped processing and the separately authorized narrative remain pending.
+By default nothing leaves your computer. If you want to see a real model at work, the review screens have an optional panel that asks a free-tier model (Groq or Google Gemini) for a draft.
 
-D29 authorized one separately hash-bound revised M02 pilot. It completed and stopped after one new attempt: provider schema accepted, all ten columns present, column 10 explicitly null and nine business mappings matching the reference. The extra column has one ambiguity false positive; the new draft awaits owner review. Pilot usage was 2587 input/696 output tokens, estimated USD 0.00507225. Six shared attempts now leave USD 1.0476065 under the original cap, with all USD 0.9405 prior reservations intact. Original M02 rejection/scores are preserved separately. No broader batch or mapping approval followed; Phase 5 remains incomplete.
+To turn it on, copy `.env.example` to `.env` and add your own key. Keys are never typed into the page.
 
-Earlier D28 work recorded rejection of original M02 and prepared a [separate response-format proposal](docs/AI_MAPPING_FORMAT_PROPOSAL.md), passing 111 offline checks. D29 supplied authorization for only the completed pilot described above. Original responses, scores, usage and strict validation remain preserved; the original broader batch stays paused.
+| Guardrail | What it means |
+| --- | --- |
+| Synthetic data only | The panel is for the sample data. You confirm this before each send. |
+| You see what is sent | The exact text is shown first. For mappings it is the column headers; for summaries it is the calculated facts. No file is uploaded. |
+| Request limits | At most one request every 10 seconds, 10 an hour and 30 a day. When a limit is reached, the page says when to come back. Failed attempts count, and nothing retries by itself. |
+| Fixed destinations | Only two provider addresses can be contacted. No address can be typed in. |
+| Key safety | The key is read from a local file Git ignores. It is never shown, logged or saved. |
+| Replies are data | A reply is never run as code. It must pass the same checks, and a person still approves or rejects it. |
 
-Historical original-packet execution under D27 produced 2/21 received outputs, one usable: controlled attempt 004 succeeded for M01, while attempt 005 produced incomplete M02 and stopped. That original report and its USD 0.00682125 usage estimate remain preserved separately from the D29 pilot. Phases 5B/5C implementation/preparation are authorized under D21, with pinned SDK/tokenizer installed under D22. The [live evaluation guide](docs/AI_LIVE_GUIDE.md) records actual results and current shared-budget totals. Phase 5 remains incomplete; human reviews, independent reference approval and existing Phase 4/business gates remain pending.
+This is a demonstration set-up. Free services may keep what they receive, which is why only synthetic data is used. For real company data the same design points at a model hosted inside the company, with its own access controls and logging.
 
-The owner authorized Phase 5A on 2026-12-25. The [local AI workflow](docs/AI_WORKFLOW_GUIDE.md) provides versioned mapping/explanation contracts, explicit reviewer decisions, approved schema mapping at intake and evidence checks for draft narratives. Offline demonstrations use explicit file-response test doubles and supply no live-model quality evidence. The [integration proposal](docs/AI_INTEGRATION_PROPOSAL.md) awaits separate authorization for provider dependencies and external requests. Phase 4 finding-mapping approval, blind evaluation and D16/D18 eligibility decisions remain pending.
+## What you get from a run
 
-The owner accepted Phase 2 for its reviewed scope and authorized Phase 3 on 2026-12-24. The [local command](docs/CLI_GUIDE.md) adds approved corrections, independent population checks and exact-cent reconciliation with `--reconcile`. It retains validation-only behavior, source evidence and the accepted [golden reference](tests/fixtures/golden/REFERENCE.md), [Phase 1B cases](tests/fixtures/development/README.md), and [Phase 1C reference cases](tests/fixtures/phase1c/REVIEW_GUIDE.md). Derived datasets remain provisional until exact-version release approval.
+| File | What it holds |
+| --- | --- |
+| `Exception_Report.xlsx` | Every finding, and which policy each claim matched. |
+| `Reconciliation_Report.xlsx` | Totals and counts beside the control figures, with any differences. |
+| `Audit_Trail.xlsx` | Every approved change, with before and after values. |
+| `Cleaned_Policies.xlsx`, `Cleaned_Claims.xlsx` | The checked data, each row traced back to its source. |
+| `evidence.json`, `run_receipt.json` | Full cell-level evidence and fingerprints of every output. |
 
-The owner authorized Phase 4 on 2026-12-24. The [evaluation guide](docs/EVALUATION_GUIDE.md) provides one command that executes the CLI, compares exported reports with the [versioned evaluation reference](evaluation/SPECIFICATION_v1.md), runs eight isolated mutations and the full test suite, and publishes Validation_Report.html with machine-readable results. New finding mappings remain candidates pending independent review. Blind evaluation and unresolved business eligibility decisions remain open gates.
+A run ends in one of four ways: **clean** (code 0), **needs review** (1), **blocked** (2) or **could not run** (3).
 
-## Project documents
+## Prefer the command line?
 
-- [Project specification](docs/PROJECT_SPECIFICATION.md) defines the requirements, proposed architecture and run behavior.
-- [Data dictionary](docs/DATA_DICTIONARY.md) defines row grain, fields, keys, relationships and financial bases.
-- [Validation plan](docs/VALIDATION_PLAN.md) explains how to verify software behavior, reconciliation accuracy and productivity.
-- [Roadmap](docs/ROADMAP.md) lays out the work and acceptance criteria by phase.
-- [Decision log](docs/DECISION_LOG.md) records owner approvals, proposed details and alternatives.
-- [Development instructions](AGENTS.md) govern AI-assisted changes, evidence and human approval.
+```bash
+actucheck \
+  --policies tests/fixtures/golden/Policies.xlsx \
+  --claims   tests/fixtures/golden/Claims.xlsx \
+  --controls tests/fixtures/golden/Controls.xlsx \
+  --portfolio DEMO_AUTO --month 2025-01 \
+  --reconcile --output-dir runs/golden-demo
+```
+
+The [CLI guide](docs/CLI_GUIDE.md) covers corrections, duplicate handling and release approval.
+
+## Run the tests
+
+```bash
+python -m pytest -q
+```
+
+This takes a few minutes. Some tests check evidence files that are kept only on the original development machine, and some need an optional package. Those are reported as skipped, which means not run, not passed.
+
+## Scope and limits
+
+- All data is synthetic. No real customer data has been used.
+- It covers one portfolio, one calendar month and Canadian dollars.
+- Checked data stays marked `provisional` until a reviewer signs a release approval.
+- The request limits in the AI demo protect one local user. A shared deployment would need sign-in and per-user limits.
+
+## Where things live
+
+```text
+src/actucheck/   The engine: intake, checks, claim linking, reconciliation, approvals, reports
+ui/              The web page, and the optional AI demo client
+tests/           Test suite and synthetic sample files
+evaluation/      Independent evaluation of the engine and of AI output
+docs/            Specification, guides and the full decision history
+```
+
+## Learn more
+
+- [Interface guide](docs/UI_GUIDE.md): using the web page step by step.
+- [CLI guide](docs/CLI_GUIDE.md): commands and reviewer files.
+- [Data dictionary](docs/DATA_DICTIONARY.md): every field and rule.
+- [Project specification](docs/PROJECT_SPECIFICATION.md): requirements and design.
+- [Validation plan](docs/VALIDATION_PLAN.md): how the software itself was verified.
+- [Decision log](docs/DECISION_LOG.md), [roadmap](docs/ROADMAP.md) and [status history](docs/STATUS_HISTORY.md): how the project got here, step by step.
+- [Development instructions](AGENTS.md): the rules for anyone, human or AI, changing this code.
