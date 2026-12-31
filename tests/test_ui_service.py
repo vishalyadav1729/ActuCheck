@@ -392,3 +392,83 @@ def test_explanation_approval_is_refused_after_the_run_reports_change(tmp_path):
         handle.write(b"\n")
     refused = decide(session, draft)
     assert refused["exit_code"] == 3 and refused["decision_file"] is None
+
+
+# --- Duplicates, display helpers and the one-page summary -------------------------
+
+def b02_decision(result, row=2):
+    group, = service.duplicate_groups(result)
+    return {"role": group["role"], "key": group["key"], "retained_row": row,
+            "rationale": "Interface test.", "evidence_ref": "tests/fixtures/development/B02; synthetic"}
+
+
+def test_duplicate_decision_resolves_b02_and_keeps_every_original_row(tmp_path):
+    base = service.execute(service.sample_request("development/B02"), tmp_path)
+    group, = service.duplicate_groups(base)
+    assert (group["role"], [record["row"] for record in group["rows"]]) == ("Claims", [2, 6])
+    document = service.build_corrections(base, [], REVIEWER, dispositions=[b02_decision(base)])
+    action, = json.loads(document)["duplicate_dispositions"]
+    assert action["retained_row"] == 2 and [row["row"] for row in action["rows"]] == [2, 6]
+    assert action["reviewer"] == REVIEWER and "corrections" not in json.loads(document)
+    fixed = service.rerun_with_corrections(base, document, tmp_path)
+    assert fixed.exit_code == 0 and all(item["status"] == "matched" for item in service.totals(fixed))
+    headers, rows = service.read_sheet(fixed.output_dir / "Audit_Trail.xlsx", "Original_Rows")
+    assert sum(row[headers.index("workbook_role")] == "Claims" for row in rows) == 5
+    assert (FIXTURES / "development/B02/Claims.xlsx").read_bytes() == base.request.workbooks["claims"][1]
+
+
+@pytest.mark.parametrize("change, message", [
+    ({"retained_row": None}, "which one row"),
+    ({"retained_row": 3}, "which one row"),
+    ({"rationale": " "}, "rationale"),
+    ({"evidence_ref": ""}, "evidence ref"),
+    ({"key": "C999 / 2025-01-31"}, "not part of this run"),
+])
+def test_incomplete_duplicate_decisions_are_refused_before_any_run(tmp_path, change, message):
+    base = service.execute(service.sample_request("development/B02"), tmp_path)
+    with pytest.raises(ValueError, match=message):
+        service.build_corrections(base, [], REVIEWER, dispositions=[{**b02_decision(base), **change}])
+
+
+def test_clean_run_has_no_duplicate_groups(tmp_path):
+    assert service.duplicate_groups(service.execute(service.sample_request("golden"), tmp_path)) == []
+
+
+def test_totals_shown_are_the_published_cents_and_blank_stays_blank(tmp_path):
+    blocked = service.execute(service.sample_request("development/B02"), tmp_path)
+    published = json.loads((blocked.output_dir / "evidence.json").read_text())["phase3"]["financial"]
+    shown = service.totals(blocked)
+    assert [(item["metric"], item["verified_cents"], item["status"]) for item in shown] == \
+           [(item["metric"], item["verified_cents"], item["status"]) for item in published]
+    assert any(item["verified_cents"] is None for item in shown)
+    assert service.money(None) == "" and service.money(0) == "0.00" and service.money(5) == "0.05"
+    assert service.money(45000) == "450.00" and service.money(-10000) == "-100.00" and service.money(123456789) == "1,234,567.89"
+
+
+def test_finding_points_at_its_source_row(tmp_path):
+    result = service.execute(service.sample_request("development/B04"), tmp_path)
+    found = service.findings(result)
+    assert found and all(item["rule_id"] == "REC001" for item in found)
+    assert ("Claims", 4, "paid_loss_to_date") in [(ref["role"], ref["row"], ref["field"]) for ref in found[0]["related"]]
+    assert str(service.source_row(result, "Claims", 4)["paid_loss_to_date"]) == "350"
+    assert service.source_row(result, "Claims", 99) is None and result.seconds > 0
+
+
+def test_one_page_summary_reports_published_values_and_escapes_everything(tmp_path):
+    from ui import report
+    blocked = service.execute(service.sample_request("development/B04"), tmp_path)
+    page = report.build(blocked).decode("utf-8")
+    assert "Blocked" in page and "650.00" in page and "100.00" in page and "REC001" in page
+    assert "Approved changes (0)" in page
+    change = {"role": "Claims", "row": 4, "field": "paid_loss_to_date", "replacement": "250", "replacement_type": "number",
+              "rationale": "<script>alert(1)</script>", "evidence_ref": "Test only."}
+    fixed = service.rerun_with_corrections(blocked, service.build_corrections(blocked, [change], "<b>Reviewer</b>"), tmp_path)
+    page = report.build(fixed).decode("utf-8")
+    assert "All checks passed" in page and "Approved changes (1)" in page
+    assert "<script>" not in page and "&lt;script&gt;" in page and "<b>Reviewer</b>" not in page
+    session = service.explanation_start(fixed, tmp_path)
+    draft = service.explanation_draft(session, ("response.json", service.demonstration_explanation(session)))
+    decided = service.explanation_decide(session, draft, "approve", True, True, REVIEWER, "Test.", "Test only.")
+    with_text = report.build(fixed, json.loads(decided["decision_file"].read_text())).decode("utf-8")
+    assert "Reviewed summary" in with_text and "Earned premium is CAD 450.00" in with_text
+    assert "not a dataset release approval" in with_text and "Reviewed summary" not in page

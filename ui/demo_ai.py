@@ -26,7 +26,7 @@ import urllib.request
 ROOT = Path(__file__).resolve().parents[1]
 STATE = ROOT / "runs" / "demo-ai"
 ENV_FILE = ROOT / ".env"
-PROMPT_VERSION = "ui-demo-v1"
+PROMPT_VERSION = "ui-demo-v2"
 
 PROVIDERS = {
     "groq": {"label": "Groq", "key": "GROQ_API_KEY", "model": "ACTUCHECK_DEMO_GROQ_MODEL",
@@ -187,12 +187,30 @@ def mapping_task(request):
     }
 
 
-def explanation_task(request):
+def explanation_task(request, focus=None):
+    if focus is not None:
+        chosen = [fact for fact in request["facts"] if fact["evidence_id"] in ("run", focus)]
+        if not any(fact["evidence_id"] == focus for fact in chosen):
+            raise DemoError("That finding is not part of this run.")
+        return {
+            "task": f"Explain the one finding with evidence_id {focus} in plain language (at most 80 words) for a reviewer "
+                    "who is not a specialist: what was found. Use only the facts given, and only fields that exist in "
+                    "them. Every claim must copy one field and its exact value from the facts: the finding's rule_id "
+                    "and severity, and any run field you mention. Do not restate numbers from the finding's explanation "
+                    "text, and do not use the words matched, variance or indeterminate or any currency code. "
+                    "Do not suggest a cause or a fix.",
+            "facts": [{"evidence_id": fact["evidence_id"], "kind": fact["kind"], "values": fact["values"]} for fact in chosen],
+            "output_format": {"draft_text": "the explanation", "evidence_refs": ["evidence_id of each fact used"],
+                              "claims": [{"evidence_id": "evidence_id", "field": "field name", "value": "exact value"}]},
+        }
     return {
-        "task": "Write a short plain-language summary (at most 120 words) of this reconciliation run for a reviewer, "
-                "using only the facts given. List every fact you state as a claim with its exact value. Money values "
-                "are integer cents in claims; in the text write them as the currency code and the amount, for example "
-                "CAD 450.00. Any currency code, status word or rule identifier in the text must also be a claim. "
+        "task": "Write a short plain-language summary (at most 90 words) of this reconciliation run for a reviewer, "
+                "using only the facts given. Cover the overall dataset status and the financial totals; leave out "
+                "hashes and dates. Every fact in the text needs a matching claim copied exactly from the facts: "
+                "for each amount you mention, a claim on that fact's verified_cents field (an integer number of cents; "
+                "write it in the text as the currency code and amount, so 45000 is CAD 450.00); for each status word "
+                "such as matched, variance or indeterminate, a claim on that fact's status field; for the currency "
+                "code, a claim on a currency field. Never state an amount whose verified_cents is null. "
                 "Do not add causes, advice or anything the facts do not state.",
         "facts": [{"evidence_id": fact["evidence_id"], "kind": fact["kind"], "values": fact["values"]}
                   for fact in request["facts"]],
@@ -201,9 +219,9 @@ def explanation_task(request):
     }
 
 
-def outbound(provider, model, request):
+def outbound(provider, model, request, focus=None):
     """The exact request body for this request. The page shows it before anything is sent."""
-    task = mapping_task(request) if request["kind"] == "mapping_request" else explanation_task(request)
+    task = mapping_task(request) if request["kind"] == "mapping_request" else explanation_task(request, focus)
     body = {"model": model, "temperature": 0, "max_tokens": MAX_OUTPUT_TOKENS,
             "response_format": {"type": "json_object"},
             "messages": [{"role": "system", "content": SYSTEM},
@@ -232,7 +250,7 @@ def list_models(provider):
     return sorted(str(name) for name in names)
 
 
-def ask(provider, model, request):
+def ask(provider, model, request, focus=None):
     """Make one counted attempt. Returns the raw reply text with truthful metadata; nothing is interpreted here."""
     if provider not in PROVIDERS:
         raise DemoError("Unknown provider.")
@@ -241,7 +259,7 @@ def ask(provider, model, request):
         raise DemoError(f"No key found. Add {config['key']} to the local .env file.")
     if not model or len(model) > 100 or any(ch.isspace() for ch in model):
         raise DemoError("Enter the model name.")
-    body = outbound(provider, model, request)
+    body = outbound(provider, model, request, focus)
     if len(body) > MAX_REQUEST_BYTES:
         raise DemoError("The request is larger than the demo limit and was not sent.")
     _reserve()

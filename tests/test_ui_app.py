@@ -232,3 +232,78 @@ def test_model_demo_needs_consent_and_its_reply_is_only_a_labelled_draft(page, m
     assert any("demo_groq" in item.value and "demo_free_tier_live_call" in item.value for item in app.caption)
     assert app.session_state["approved"] == {}
     assert widget(app.radio, "Decision").options == ["reject"]
+
+
+def test_guided_tour_runs_the_samples_and_leaves_the_approval_to_the_person(page):
+    widget(page.button, "Take the two-minute guided tour").click().run()
+    widget(page.button, "Run the clean sample").click().run()
+    assert any("Exit code 0: clean" in text for text in texts(page, "success"))
+    widget(page.button, "Run the sample with an error").click().run()
+    assert any("Exit code 2: blocked" in text for text in texts(page, "error"))
+    widget(page.button, "Take me to the fix").click().run()
+    assert not page.exception and page.radio(key="view").value == "Approve corrections"
+    assert widget(page.selectbox, "Workbook").value == "Claims"
+    assert widget(page.selectbox, "Field").value == "paid_loss_to_date"
+    assert "350" in [code.value for code in page.code]
+    # Nothing is typed or approved for the person.
+    assert widget(page.text_input, "Replacement value").value == "" and page.session_state["pending"] == []
+
+
+def test_fix_shortcut_from_a_finding_opens_the_cell_without_prefilling_a_value(page):
+    app = run_sample(page, "development/B04")
+    widget(app.selectbox, "Cell involved").select(("Claims", 4, "paid_loss_to_date")).run()
+    widget(app.button, "Fix this cell").click().run()
+    assert not app.exception and app.radio(key="view").value == "Approve corrections"
+    assert widget(app.selectbox, "Excel row").value["row"] == 4
+    assert widget(app.text_input, "Replacement value").value == ""
+
+
+def test_duplicate_is_resolved_on_screen_only_after_an_explicit_choice(page):
+    app = run_sample(page, "development/B02")
+    app.radio(key="view").set_value("Approve corrections").run()
+    keep = widget(app.radio, "Row to keep")
+    assert keep.value is None and widget(app.button, "Add duplicate decision to batch").disabled
+    keep.set_value(2)
+    widget(app.text_input, "Why this row").set_value("Synthetic interface test.")
+    widget(app.text_input, "Source evidence for the duplicate decision").set_value("Test only; no owner approval.")
+    app.run()
+    widget(app.button, "Add duplicate decision to batch").click().run()
+    assert len(app.session_state["dispositions"]) == 1 and widget(app.button, "Approve and rerun").disabled
+    widget(app.text_input, "Reviewer identity").set_value("Synthetic interface test reviewer").run()
+    app.checkbox[-1].check().run()
+    widget(app.button, "Approve and rerun").click().run()
+    assert not app.exception and any("Exit code 0: clean" in text for text in texts(app, "success"))
+    assert [run.status for run in app.session_state["history"]] == ["blocked", "clean"]
+
+
+def test_history_keeps_every_run_and_offers_the_summary_download(page):
+    app = run_sample(run_sample(page, "golden"), "development/B04")
+    history = app.session_state["history"]
+    assert [run.label for run in history] == ["golden", "development/B04"]
+    assert history[0].run_dir != history[1].run_dir and all(run.seconds > 0 for run in history)
+    assert widget(app.selectbox, "Compare with").value == 1
+    assert any("Checked in" in item.value for item in app.caption)
+
+
+def test_full_mapping_approval_through_the_column_cards(page):
+    app = start_s02(page)
+    assert widget(app.selectbox, "Field for column 9").value == "" and widget(app.selectbox, "Field for column 1").value == "claim_id"
+    widget(app.selectbox, "Field for column 9").select("paid_loss_to_date")
+    widget(app.selectbox, "Field for column 10").select("case_reserve")
+    widget(app.text_input, "Reason for column 9").set_value("Synthetic test: layout note names paid.")
+    widget(app.text_input, "Reason for column 10").set_value("Synthetic test: layout note names reserve.")
+    app.run()
+    app = decide(app, "approve")  # the shared reason is still empty
+    assert any("Not recorded" in text and "Enter a reason for column 1" in text for text in texts(app, "error"))
+    widget(app.text_input, "One reason for every clear suggestion you keep").set_value("Synthetic test: header matches the layout.").run()
+    widget(app.button, "Record decision").click().run()
+    assert not app.exception and any("Approval recorded" in text for text in texts(app, "success"))
+    assert "claims" in app.session_state["approved"]
+
+
+def test_explaining_one_finding_opens_explanation_review_focused_on_it(page):
+    app = run_sample(page, "development/B04")
+    widget(app.button, "Explain this finding").click().run()
+    assert not app.exception and app.radio(key="view").value == "Explanation review"
+    assert widget(app.selectbox, "What the AI draft should cover").value == "finding:0001"
+    assert app.session_state["explanation"]["draft"] is None

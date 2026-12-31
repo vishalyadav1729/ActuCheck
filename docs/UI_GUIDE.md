@@ -30,11 +30,21 @@ Open http://localhost:8501. Stop it with Ctrl+C in the terminal.
 ## Use it
 
 1. In the sidebar choose **Sample case** to run a synthetic fixture, or **Upload** to supply Policies, Claims and Controls workbooks with their worksheet names, a portfolio label and a month in `YYYY-MM` form.
-2. Leave **Reconcile totals and counts** on for the full run, or turn it off for validation and claim linkage only.
-3. Optionally add signed reviewer documents (expected inventory, approved corrections, release approval). Their formats are in the [CLI guide](CLI_GUIDE.md#phase-3-optional-documents).
-4. Select **Run**.
+2. Select **Run**.
 
-The page shows the exit code and its meaning, finding counts, the dataset status and version, and tabs for findings, claim links, reconciliation, audit trail, run details and downloads.
+Rarely needed settings sit under **Advanced options** in the sidebar: the portfolio and month of a sample case, the **Reconcile totals and counts** switch (off means validation and claim linkage only), and signed reviewer documents (expected inventory, approved corrections, release approval) whose formats are in the [CLI guide](CLI_GUIDE.md#phase-3-optional-documents).
+
+New here? Select **Take the two-minute guided tour** on the start screen. It runs the clean sample, then the sample with one wrong amount, and takes you to the correction screen with that cell selected. It types nothing and approves nothing for you.
+
+The page shows the exit code and its meaning, finding counts, the dataset status and version, how long the run took, and these tabs:
+
+- **Overview**: a chart and table of each total against finance's control figure, then a closer look at any finding: its source row with the cell highlighted, and buttons to **Fix this cell**, **Resolve this duplicate** or **Explain this finding**. The chart is drawn from the published cents; the table beside it shows the exact figures. A total the run could not establish has no bar and is labelled as such.
+- **Findings**, **Claim links**, **Reconciliation**, **Audit trail**, **Run details** and **Downloads**: the published reports as they are.
+- **History**: every run of this session, with **Show run** to go back to one and **Compare with** to put two runs' totals side by side, for example before and after a correction.
+
+**Download one-page summary** gives a single HTML page with the result, totals, findings and approved changes, built only from the published reports. Print it to PDF from a browser if needed. An explanation appears on it only after you approved it for that same run.
+
+The line under the title (Check, Fix, Summarise) shows where the session stands.
 
 ## What it does and does not do
 
@@ -56,7 +66,11 @@ Use this after a run, when independent evidence shows a source cell is wrong.
 
 The page writes the correction file described in the [CLI guide](CLI_GUIDE.md#phase-3-approved-correction) and reruns the same submitted files with it. The command checks the file against the source hash, row and original value and rejects anything stale or incomplete. Original workbooks are never edited. Before and after values appear under **Audit trail**, and the correction file is under **Downloads**. A correction does not release the dataset and cannot force a reconciliation to match.
 
-Nothing is filled in for you: reviewer, rationale and evidence reference start empty. Duplicate dispositions and exclusions are not built in the page; prepare those files as the CLI guide describes and upload them in the sidebar.
+**Duplicates.** When the same record appears more than once, the screen shows the copies side by side under **Duplicate rows**. Choose the **Row to keep**, give a reason and an evidence reference, and select **Add duplicate decision to batch**. No row is preselected. Every copy stays in the audit trail.
+
+**Fix this cell** on the Results view opens this screen with the workbook, row and field already selected. It never suggests a replacement value.
+
+Nothing is filled in for you: reviewer, rationale and evidence reference start empty. Exclusions are not built in the page; prepare that file as the CLI guide describes and upload it under Advanced options.
 
 ## Column mapping
 
@@ -64,7 +78,7 @@ Use this for a workbook whose headers differ from the canonical ones.
 
 1. Open **Column mapping**. Choose an offline demonstration layout, or upload a workbook and give its role and worksheet. Select **Read headers**.
 2. Supply a suggestion. For a demonstration layout, select **Use the demonstration test double**; that is hand-written test material, not model output. Otherwise download the mapping request and upload a response file written for exactly that request.
-3. In the table, set **your choice** and **your rationale** for every column. Columns the suggestion marked ambiguous or left unmapped start blank. Choose `(leave unmapped)` for a column that maps to nothing. Every canonical field must be chosen exactly once.
+3. Each column has its own card. Columns the suggestion could not settle are listed first under **Needs your decision** and start blank. Clear suggestions are grouped below; check them and change any that are wrong. Every column needs a reason: write one per column, or type one shared reason for the clear suggestions you keep. Choose `(leave unmapped)` for a column that maps to nothing. Every canonical field must be chosen exactly once.
 4. Enter your reviewer identity, an overall rationale and an evidence reference, pick **approve** or **reject**, and select **Record decision**.
 
 The page runs the existing `mapping-request`, `mapping-draft` and `mapping-review` commands from the [AI workflow guide](AI_WORKFLOW_GUIDE.md). It runs no model and has no access to one. After an approval, the sidebar offers the reviewed workbook with its approved mapping for the next run. Approving a mapping changes no values and releases no dataset.
@@ -99,6 +113,8 @@ Recorded under [D50](DECISION_LOG.md). Off until you add a key. It is separate f
 3. Read **Exactly what will be sent**, tick the confirmation, and select **Send**.
 4. The reply appears as a draft labelled `demo_groq` or `demo_gemini`. Review it like any other draft.
 
+In Explanation review, **What the AI draft should cover** chooses between the whole run and one finding. For one finding, only that finding's facts and the run's identifying facts are sent. **Explain this finding** on the Results view opens the screen with that finding chosen; it sends nothing by itself.
+
 **Guardrails**
 
 - Only the text shown is sent: column headers and field names for a mapping, calculated facts for an explanation. No workbook file, file path or cell data row is sent.
@@ -114,10 +130,15 @@ Recorded under [D50](DECISION_LOG.md). Off until you add a key. It is separate f
 - The request limits protect one local user. The page has no sign-in. If a key is added to the hosted demo, every visitor shares the same daily allowance, and the counter starts again whenever the app restarts.
 - The first real call has to be made by you with your own key. The automated tests use stand-in replies and never reach a provider.
 
+## Engine timing
+
+`python scripts/benchmark_engine.py --repeats 5 --output runs/benchmark/engine_timing.md` times the engine on every sample case and writes a table. It measures the tool only. The manual-time column is left empty: fill it in from a timed manual check of the same files before quoting any time saved.
+
 ## Test it yourself
 
 1. Start the page and run the `golden` sample: all checks pass.
 2. Run `development/B04`: blocked. In **Approve corrections** pick Claims, Excel row 4, `paid_loss_to_date`, replace 350 with 250, add a reason, evidence and your name, and approve: the run passes.
-3. In **Column mapping** pick layout S02, read the headers, use the test double, choose a field for the two blank columns, give each row a rationale, and approve. Then run with the reviewed workbook ticked in the sidebar.
+3. In **Column mapping** pick layout S02, read the headers, use the test double, choose a field for the two blank columns, type one shared reason for the clear suggestions, and approve. Then run with the reviewed workbook ticked in the sidebar.
 4. In **Explanation review**, after a `golden` run, read the facts, use the test double, tick both confirmations and approve.
-5. With a key in `.env`, repeat steps 3 and 4 using the AI demo panel instead of the test double.
+5. Run `development/B02`: blocked by a duplicate claim. In **Approve corrections** choose the row to keep, add a reason and evidence, and approve: the run passes. Open **History** to compare before and after.
+6. With a key in `.env`, repeat steps 3 and 4 using the AI demo panel instead of the test double.

@@ -14,6 +14,7 @@ from io import StringIO
 from pathlib import Path
 import json
 import re
+import time
 import uuid
 
 from openpyxl import load_workbook
@@ -67,6 +68,8 @@ class RunResult:
     argv: list
     inputs: dict
     request: RunRequest = None
+    seconds: float = None
+    label: str = ""
 
     @property
     def artifacts(self):
@@ -152,9 +155,11 @@ def execute(request, base_dir=None):
             inputs[kind] = {"file": path.name, "sha256": sha256(content).hexdigest(), "bytes": len(content)}
             argv += [flag, str(path)]
     argv += ["--output-dir", str(output_dir)]
+    started = time.perf_counter()
     code, out, err = call(cli_main, argv)
+    seconds = time.perf_counter() - started
     status, meaning = EXIT_MEANING.get(code, EXIT_MEANING[3])
-    return RunResult(code, status, meaning, out, err, run_dir, output_dir, argv, inputs, request)
+    return RunResult(code, status, meaning, out, err, run_dir, output_dir, argv, inputs, request, seconds)
 
 
 def call(entry_point, argv):
@@ -223,7 +228,7 @@ def source_records(result):
     evidence = json.loads(path.read_text(encoding="utf-8"))
     return [{"role": record["source"]["role"], "worksheet": record["source"]["worksheet"],
              "row": record["source"]["row"], "sha256": record["source"]["sha256"],
-             "raw": record["raw"], "cell_types": record["cell_types"]}
+             "raw": record["raw"], "cell_types": record["cell_types"], "duplicate": bool(record.get("duplicate"))}
             for record in evidence["records"]]
 
 
@@ -241,11 +246,11 @@ def json_literal(value, cell_type, what):
     raise ValueError(f"{what} has a cell type the page cannot bind. Prepare the correction file by hand.")
 
 
-def build_corrections(result, changes, reviewer, approved_at=None):
+def build_corrections(result, changes, reviewer, approved_at=None, dispositions=()):
     """Return correction-document bytes from explicit reviewer entries. Nothing is defaulted."""
     if not isinstance(reviewer, str) or not reviewer.strip():
         raise ValueError("Enter the reviewer identity.")
-    if not changes:
+    if not changes and not dispositions:
         raise ValueError("Add at least one correction.")
     records = {(item["role"], item["row"]): item for item in source_records(result)}
     approved_at = approved_at or now_utc()
@@ -285,9 +290,108 @@ def build_corrections(result, changes, reviewer, approved_at=None):
             ("evidence_ref", json.dumps(change["evidence_ref"].strip(), ensure_ascii=True)),
         ]
         actions.append("    {\n" + ",\n".join(f"      {json.dumps(k)}: {v}" for k, v in fields) + "\n    }")
-    text = '{\n  "version": 1,\n  "corrections": [\n' + ",\n".join(actions) + "\n  ]\n}\n"
+    sections = []
+    if actions:
+        sections.append('  "corrections": [\n' + ",\n".join(actions) + "\n  ]")
+    decided = _dispositions(result, dispositions, reviewer.strip(), approved_at)
+    if decided:
+        sections.append('  "duplicate_dispositions": [\n' + ",\n".join(decided) + "\n  ]")
+    text = '{\n  "version": 1,\n' + ",\n".join(sections) + "\n}\n"
     json.loads(text)  # the assembled document must be valid JSON
     return text.encode("utf-8")
+
+
+def duplicate_groups(result):
+    """Source rows the run flagged as duplicates, grouped by workbook and business key."""
+    from src.actucheck.schema import KEYS
+    groups = {}
+    for record in source_records(result):
+        if record["duplicate"]:
+            key = tuple(str(record["raw"].get(name)) for name in KEYS[record["role"]])
+            groups.setdefault((record["role"], key), []).append(record)
+    return [{"role": role, "key": " / ".join(key), "rows": sorted(rows, key=lambda item: item["row"])}
+            for (role, key), rows in groups.items() if len(rows) > 1]
+
+
+def _dispositions(result, dispositions, reviewer, approved_at):
+    """Duplicate decisions in the documented format: the whole group, one retained row chosen by the reviewer."""
+    groups = {(group["role"], group["key"]): group for group in duplicate_groups(result)} if dispositions else {}
+    actions = []
+    for item in dispositions:
+        group = groups.get((item["role"], item["key"]))
+        if group is None:
+            raise ValueError("That duplicate group is not part of this run.")
+        numbers = [record["row"] for record in group["rows"]]
+        if type(item.get("retained_row")) is not int or item["retained_row"] not in numbers:
+            raise ValueError("Choose which one row of the duplicate group to keep.")
+        for label in ("rationale", "evidence_ref"):
+            if not str(item.get(label) or "").strip():
+                raise ValueError(f"Each duplicate decision needs a {label.replace('_', ' ')}.")
+        rows = []
+        for record in group["rows"]:
+            values = ", ".join(f"{json.dumps(name)}: " + json_literal(value, record["cell_types"].get(name),
+                               f"{item['role']} row {record['row']} {name}") for name, value in record["raw"].items())
+            rows.append(f'        {{"row": {int(record["row"])}, "original_values": {{{values}}}}}')
+        first = group["rows"][0]
+        fields = [
+            ("action_id", json.dumps(f"ui-{item['role']}-duplicate-r{'-'.join(map(str, numbers))}")),
+            ("workbook_role", json.dumps(item["role"])),
+            ("input_sha256", json.dumps(first["sha256"])),
+            ("worksheet", json.dumps(first["worksheet"], ensure_ascii=True)),
+            ("rows", "[\n" + ",\n".join(rows) + "\n      ]"),
+            ("retained_row", str(item["retained_row"])),
+            ("reviewer", json.dumps(reviewer, ensure_ascii=True)),
+            ("approved_at", json.dumps(approved_at)),
+            ("rationale", json.dumps(item["rationale"].strip(), ensure_ascii=True)),
+            ("evidence_ref", json.dumps(item["evidence_ref"].strip(), ensure_ascii=True)),
+        ]
+        actions.append("    {\n" + ",\n".join(f"      {json.dumps(k)}: {v}" for k, v in fields) + "\n    }")
+    return actions
+
+
+# --- Reading a run for display --------------------------------------------------
+
+def evidence(result):
+    path = result.output_dir / "evidence.json"
+    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else None
+
+
+def findings(result):
+    """Findings exactly as the run published them, with their source location."""
+    data = evidence(result)
+    return [] if data is None else [
+        {"rule_id": item["rule_id"], "severity": item["severity"], "explanation": item["explanation"],
+         "role": item["source"]["role"], "worksheet": item["source"]["worksheet"], "row": item["source"]["row"],
+         "field": item["source"]["field"], "value": item.get("source_value"),
+         "related": [{"role": ref["role"], "row": ref["row"], "field": ref["field"]} for ref in item["related_sources"]]}
+        for item in data["findings"]]
+
+
+def source_row(result, role, row):
+    """One source row as read, for showing a finding in context."""
+    data = evidence(result)
+    for record in ([] if data is None else data["records"]):
+        if record["source"]["role"] == role and record["source"]["row"] == row:
+            return record["raw"]
+    return None
+
+
+def totals(result):
+    """Published financial comparisons. Cents are the run's own exact integers; blank stays blank."""
+    data = evidence(result)
+    if data is None or "phase3" not in data:
+        return []
+    return [{"metric": item["metric"], "status": item["status"], "control_cents": item["control_cents"],
+             "verified_cents": item["verified_cents"], "variance_cents": item["variance_cents"],
+             "subtotal_cents": item.get("diagnostic_subtotal_cents")} for item in data["phase3"]["financial"]]
+
+
+def money(cents):
+    """Display text for exact integer cents. Formatting only; no arithmetic on the amount."""
+    if cents is None:
+        return ""
+    sign, digits = ("-" if cents < 0 else ""), f"{abs(cents):03d}"
+    return f"{sign}{int(digits[:-2]):,}.{digits[-2:]}"
 
 
 def rerun_with_corrections(result, corrections, base_dir=None):

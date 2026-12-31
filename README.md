@@ -72,13 +72,14 @@ streamlit run ui/app.py --server.address localhost
 
 On Windows PowerShell, activate with `.venv\Scripts\Activate.ps1` instead. Python 3.13 is required.
 
-Open http://localhost:8501 and try this:
+Open http://localhost:8501. The fastest start is **Take the two-minute guided tour** on the first screen: it runs a clean month, then a month with one wrong number, and takes you to the fix. Or step through it yourself:
 
 1. Leave the sample case on `golden` and select **Run**. Everything passes: premium CAD 450.00, paid CAD 550.00, reserves CAD 300.00, incurred CAD 850.00, zero variance.
-2. Switch the sample case to `development/B04` and run again. One claim amount is wrong, so the run is blocked and the finding points at the cell.
+2. Switch the sample case to `development/B04` and run again. One claim amount is wrong, so the run is blocked. The chart shows which totals are off, and the finding shows the source row with the cell highlighted.
 3. Open **Approve corrections**, change that amount from 350 to 250 with a reason and your name, and approve. The run passes, and the audit trail shows the change.
 4. Open **Column mapping** and pick a demonstration layout to see how headers the tool has never seen get mapped and approved.
 5. Open **Explanation review** to see a draft summary checked fact by fact against the calculated results.
+6. Run `development/B02` to see a duplicated claim, choose which copy counts, then compare before and after under **History** and download the one-page summary.
 
 Hover over the **?** beside any control to see what it means. The [interface guide](docs/UI_GUIDE.md) has the full walkthrough.
 

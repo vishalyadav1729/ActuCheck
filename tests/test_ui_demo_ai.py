@@ -203,3 +203,13 @@ def test_demo_state_stays_out_of_the_audited_budget_evidence():
     assert demo_ai.ROOT / "runs" / "demo-ai" != demo_ai.ROOT / "runs" / "phase5-shared-budget"
     source = (demo_ai.ROOT / "ui" / "demo_ai.py").read_text()
     assert "provider_budget" not in source and "provider_openai" not in source and "import openai" not in source
+
+
+def test_single_finding_request_sends_only_that_finding_and_the_run_facts(tmp_path):
+    result = service.execute(service.sample_request("development/B04"), tmp_path)
+    session = service.explanation_start(result, tmp_path)
+    sent = json.loads(json.loads(demo_ai.outbound("groq", "m", session.request, "finding:0001"))["messages"][1]["content"])
+    assert [fact["evidence_id"] for fact in sent["facts"]] == ["run", "finding:0001"]
+    assert "finding:0001" in sent["task"]
+    with pytest.raises(demo_ai.DemoError, match="not part of this run"):
+        demo_ai.outbound("groq", "m", session.request, "finding:9999")
