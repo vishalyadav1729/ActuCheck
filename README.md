@@ -2,6 +2,8 @@
 
 AI-assisted insurance data validation, reconciliation and audit engine with independent software verification, automated quality controls and human oversight.
 
+**Live demo: [actucheck.streamlit.app](https://actucheck.streamlit.app/)** (synthetic sample data only; please do not upload real data)
+
 ## Business problem
 
 Personal auto policy, claims and finance teams often work from separate Excel extracts. A repeated row, mismatched reporting period or omitted claim can change a total that appears plausible. Manual checks take time and can be difficult for a second reviewer to reproduce. ActuCheck aims to make those checks repeatable and show how each exception, correction and reconciliation result was produced.
@@ -58,6 +60,8 @@ flowchart TD
 The two AI steps sit at the edges. Everything between them is ordinary, repeatable code.
 
 ## See it in two minutes
+
+The quickest way is the [live demo](https://actucheck.streamlit.app/), which needs no install. To run it on your own computer:
 
 ```bash
 python3 -m venv .venv
