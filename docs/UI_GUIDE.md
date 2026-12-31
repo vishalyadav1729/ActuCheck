@@ -130,7 +130,7 @@ In Explanation review, **What the AI draft should cover** chooses between the wh
 - Free services may keep what they receive. Use synthetic data only; the page asks you to confirm this each time.
 - The request limits protect one local user. The page has no sign-in. If a key is added to the hosted demo, every visitor shares the same daily allowance, and the counter starts again whenever the app restarts.
 - The automated tests use stand-in replies and never reach a provider.
-- A live model does not reliably produce a summary that passes the checks. In ten trial summaries on the synthetic samples, about half were flagged for stating a figure or status word without citing it, and a flagged draft can only be rejected. For a dependable demonstration use the test double; a flagged live draft shows the checks working.
+- A live model does not reliably produce a summary that passes the checks. In ten trial summaries on the synthetic samples, six were flagged for stating a figure or status word without citing it, and a flagged draft can only be rejected. For a dependable demonstration use the test double; a flagged live draft shows the checks working.
 
 ## Engine timing
 
